@@ -1,0 +1,27 @@
+.curso-ciberred .argumentos { display: flex; gap: .5rem; align-items: center; margin-bottom: .65rem; }
+.curso-ciberred input { min-width: 0; max-width: 100%; font: inherit; }
+.curso-ciberred .guia canvas { flex: 0 0 47px; width: 47px; height: 47px; image-rendering: pixelated; }
+.curso-ciberred .bocadillo strong { color: #3ec6ff; }
+.curso-ciberred #final-curso canvas { margin-inline: auto; }
+.curso-ciberred #nix-final { width: 96px; height: 96px; image-rendering: pixelated; }
+.curso-ciberred #progreso-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+.curso-ciberred #progreso-temas li { display: grid; gap: .35rem; }
+.curso-ciberred #progreso-temas progress { width: 100%; accent-color: var(--acento); }
+.curso-ciberred .terminal pre { color: #8fe3ff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.curso-ciberred .terminal .error { color: #ff9a9a; }
+.curso-ciberred .terminal .guia-error { color: #c0bdc7; }
+.curso-ciberred #archivos { padding-inline-start: .5em; list-style: none; font-family: monospace; overflow-wrap: anywhere; }
+.curso-ciberred #archivos .nuevo { color: #8fe3ff; }
+.curso-ciberred #archivos .modificado { color: #ffe5a0; }
+.curso-ciberred #archivos .borrado { color: #ff9a9a; text-decoration: line-through; }
+.curso-ciberred #resumen pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tarjeta.portada-ciberred {
+  --marco: #35507a;
+  --tema: #3ec6ff;
+  --escena: #0b1726;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-ciberred .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-ciberred .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }
+.curso-ciberred { --acento: #3ec6ff; --fondo: #0e1824; }

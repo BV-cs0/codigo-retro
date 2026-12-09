@@ -46,16 +46,26 @@ const datos = [
     ["e","Chaining search and filter","find supports -exec to run a command on each result: this combines a file search with a text filter in a single line, without saving intermediate results.","find . -name \"*.log\" -exec grep -l FAIL {} \\;",{"fs":{"a.log":"1 OK\n2 FAIL\n","b.log":"1 OK\n2 OK\n"}}],
     ["r","Audit report","Write a script that prints, in this order: 1) every line of access.log with FAIL, regardless of case; 2) every path with the SUID bit set on the system; 3) the message hidden in base64 inside payload.txt.","# Combine grep, find and base64","grep -i FAIL access.log\nfind / -perm -4000\nbase64 -d payload.txt","08:05 FAIL root\n/usr/bin/legacy\nconnection to 10.0.0.9 confirmed\n",{"fs":{"access.log":"08:00 OK ana\n08:05 FAIL root\n08:10 OK leo\n","/usr/bin/legacy":{"contenido":"","suid":true,"dueno":"root","permisos":"rwsr-xr-x"},"payload.txt":"Y29ubmVjdGlvbiB0byAxMC4wLjAuOSBjb25maXJtZWQK\n"}}],
     ["s","Full audit cheat sheet","The final report at a glance: reconnaissance, permissions and obfuscation, one after another.","grep -i FAIL access.log\nfind / -perm -4000\nfind / -perm -o+w\nbase64 -d payload.txt\nsha256sum report.txt",{"fs":{"access.log":"08:00 OK ana\n08:05 FAIL root\n","payload.txt":"c2VjcmV0\n","report.txt":"version\n"}}]
+  ]],
+  ["Hunting in the logs", [
+    ["e","The access log","auth.log records every login attempt: IP address, result and user. Your job is to find who is guessing passwords.","cat auth.log",{"fs":{"auth.log":"10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 FAIL admin\n10.0.0.7 FAIL leo\n10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}],
+    ["e","Keep the IPs","cut splits each line on the -d separator and keeps field -f. Field 1 is the IP address.","cut -d' ' -f1 auth.log",{"fs":{"auth.log":"10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 FAIL admin\n10.0.0.7 FAIL leo\n10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}],
+    ["e","Count the repeats","sort puts equal lines together and uniq -c counts them. That shows how many times each IP appears.","cut -d' ' -f1 auth.log | sort | uniq -c",{"fs":{"auth.log":"10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 FAIL admin\n10.0.0.7 FAIL leo\n10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}],
+    ["p","Without sorting first","uniq only groups equal lines that sit next to each other. That is why it almost always comes after sort.","printf \"a\\nb\\na\\n\" | uniq -c",["Three lines, each counted only once","a appears once, counted twice","An error because sort is missing"]],
+    ["r","Who fails the most?","Show how many FAIL attempts each IP made, from most to least, in the uniq -c format.","cut -d' ' -f1 auth.log","grep FAIL auth.log | cut -d' ' -f1 | sort | uniq -c | sort -rn","      3 10.0.0.9\n      1 10.0.0.7\n",{"fs":{"auth.log":"10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 FAIL admin\n10.0.0.7 FAIL leo\n10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"},"casos":[{"fs":{"auth.log":"10.0.0.2 FAIL a\n10.0.0.3 FAIL b\n10.0.0.3 FAIL c\n"},"salida":"      2 10.0.0.3\n      1 10.0.0.2\n"}]}],
+    ["r","Did they get in?","Print ALERT if 10.0.0.9 has any OK access in auth.log, and CLEAR if it does not.","echo CLEAR","if grep \"^10.0.0.9 OK\" auth.log > /dev/null; then\n  echo ALERT\nelse\n  echo CLEAR\nfi","ALERT\n",{"fs":{"auth.log":"10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 FAIL admin\n10.0.0.7 FAIL leo\n10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"},"requiere":["if"],"casos":[{"fs":{"auth.log":"10.0.0.2 FAIL a\n10.0.0.3 FAIL b\n10.0.0.3 FAIL c\n"},"salida":"CLEAR\n"}]}],
+    ["s","Log hunting cheat sheet","Many failures in a row and then an OK from the same IP: that is what a successful brute-force attack looks like. To stop it, limit attempts and use two-factor login.","cut -d' ' -f1 auth.log\nsort | uniq -c\nsort -rn\ngrep \"^10.0.0.9 OK\" auth.log",{"fs":{"auth.log":"10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 FAIL admin\n10.0.0.7 FAIL leo\n10.0.0.9 FAIL root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}]
   ]]
 ];
 const frases = [
   'Explore the target system before acting.',
   'Detect misconfigured access and privileges.',
   'Encode, decode and verify data like an analyst.',
-  'Combine reconnaissance, permissions and obfuscation into a single report.'
+  'Combine reconnaissance, permissions and obfuscation into a single report.',
+  'Search a log for who is trying to get in and whether they managed it.'
 ];
 function temaBashCiber(titulo, pasos, indice) {
-  const proyecto = indice === frases.length - 1;
+  const proyecto = indice === 3;
   const necesita = proyecto ? 'All of the previous topics.' :
     indice === 0 ? 'No previous step.' : datos[indice - 1][0] + '.';
   return { titulo, frase: frases[indice], necesita, proyecto, pasos: pasos.map(ficha) };

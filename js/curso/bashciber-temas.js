@@ -46,16 +46,26 @@ const datos = [
     ["e","Encadenar búsqueda y filtro","find admite -exec para ejecutar una orden sobre cada resultado: así combinas la búsqueda de archivos con un filtro de texto en una sola línea, sin guardar resultados intermedios.","find . -name \"*.log\" -exec grep -l FALLO {} \\;",{"fs":{"a.log":"1 OK\n2 FALLO\n","b.log":"1 OK\n2 OK\n"}}],
     ["r","Informe de auditoría","Escribe un script que imprima, en este orden: 1) cada línea de acceso.log con FALLO, sin importar mayúsculas; 2) cada ruta con el bit SUID activo en el sistema; 3) el mensaje oculto en base64 dentro de payload.txt.","# Une grep, find y base64","grep -i FALLO acceso.log\nfind / -perm -4000\nbase64 -d payload.txt","08:05 FALLO root\n/usr/bin/legado\nconexion con 10.0.0.9 confirmada\n",{"fs":{"acceso.log":"08:00 OK ana\n08:05 FALLO root\n08:10 OK leo\n","/usr/bin/legado":{"contenido":"","suid":true,"dueno":"root","permisos":"rwsr-xr-x"},"payload.txt":"Y29uZXhpb24gY29uIDEwLjAuMC45IGNvbmZpcm1hZGEK\n"}}],
     ["s","Chuleta de la auditoría completa","El informe final en un vistazo: reconocimiento, permisos y ofuscación, uno detrás de otro.","grep -i FALLO acceso.log\nfind / -perm -4000\nfind / -perm -o+w\nbase64 -d payload.txt\nsha256sum informe.txt",{"fs":{"acceso.log":"08:00 OK ana\n08:05 FALLO root\n","payload.txt":"c2VjcmV0bw==\n","informe.txt":"version\n"}}]
+  ]],
+  ["Caza en los registros", [
+    ["e","El registro de accesos","auth.log apunta cada intento de entrar: dirección IP, resultado y usuario. Tu trabajo es encontrar al que está probando contraseñas.","cat auth.log",{"fs":{"auth.log":"10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 FALLO admin\n10.0.0.7 FALLO leo\n10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}],
+    ["e","Quédate con las IP","cut parte cada línea por el separador -d y se queda con el campo -f. El campo 1 es la dirección IP.","cut -d' ' -f1 auth.log",{"fs":{"auth.log":"10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 FALLO admin\n10.0.0.7 FALLO leo\n10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}],
+    ["e","Cuenta las repeticiones","sort junta las líneas iguales y uniq -c las cuenta. Así ves cuántas veces aparece cada IP.","cut -d' ' -f1 auth.log | sort | uniq -c",{"fs":{"auth.log":"10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 FALLO admin\n10.0.0.7 FALLO leo\n10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}],
+    ["p","Sin ordenar antes","uniq solo agrupa líneas iguales que están seguidas. Por eso casi siempre va detrás de sort.","printf \"a\\nb\\na\\n\" | uniq -c",["Tres líneas, cada una contada una sola vez","La a sale una vez, contada dos veces","Un error porque falta sort"]],
+    ["r","¿Quién falla más?","Muestra cuántos intentos con FALLO hizo cada IP, de más a menos, con el formato de uniq -c.","cut -d' ' -f1 auth.log","grep FALLO auth.log | cut -d' ' -f1 | sort | uniq -c | sort -rn","      3 10.0.0.9\n      1 10.0.0.7\n",{"fs":{"auth.log":"10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 FALLO admin\n10.0.0.7 FALLO leo\n10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"},"casos":[{"fs":{"auth.log":"10.0.0.2 FALLO a\n10.0.0.3 FALLO b\n10.0.0.3 FALLO c\n"},"salida":"      2 10.0.0.3\n      1 10.0.0.2\n"}]}],
+    ["r","¿Consiguió entrar?","Escribe ALERTA si 10.0.0.9 tiene algún acceso OK en auth.log, y TRANQUILO si no.","echo TRANQUILO","if grep \"^10.0.0.9 OK\" auth.log > /dev/null; then\n  echo ALERTA\nelse\n  echo TRANQUILO\nfi","ALERTA\n",{"fs":{"auth.log":"10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 FALLO admin\n10.0.0.7 FALLO leo\n10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"},"requiere":["if"],"casos":[{"fs":{"auth.log":"10.0.0.2 FALLO a\n10.0.0.3 FALLO b\n10.0.0.3 FALLO c\n"},"salida":"TRANQUILO\n"}]}],
+    ["s","Chuleta de caza en registros","Muchos fallos seguidos y luego un OK desde la misma IP: así se ve un ataque de fuerza bruta que ha funcionado. Para frenarlo, limita los intentos y usa doble factor.","cut -d' ' -f1 auth.log\nsort | uniq -c\nsort -rn\ngrep \"^10.0.0.9 OK\" auth.log",{"fs":{"auth.log":"10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 FALLO admin\n10.0.0.7 FALLO leo\n10.0.0.9 FALLO root\n10.0.0.4 OK ana\n10.0.0.9 OK root\n"}}]
   ]]
 ];
 const frases = [
   'Explora el sistema objetivo antes de actuar.',
   'Detecta accesos y privilegios mal configurados.',
   'Codifica, decodifica y verifica datos como un analista.',
-  'Combina reconocimiento, permisos y ofuscación en un solo informe.'
+  'Combina reconocimiento, permisos y ofuscación en un solo informe.',
+  'Busca en un registro quién intenta entrar y si lo ha conseguido.'
 ];
 function temaBashCiber(titulo, pasos, indice) {
-  const proyecto = indice === frases.length - 1;
+  const proyecto = indice === 3;
   const necesita = proyecto ? 'Todos los temas anteriores.' :
     indice === 0 ? 'Ningún paso previo.' : datos[indice - 1][0] + '.';
   return { titulo, frase: frases[indice], necesita, proyecto, pasos: pasos.map(ficha) };

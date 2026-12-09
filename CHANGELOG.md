@@ -1,5 +1,11 @@
 # Novedades
 
+## 1.6.0 (2026-12-10)
+
+- Red ofensiva: curso nuevo de 4 temas y 24 pasos, en español e inglés. Reconocimiento de red, peticiones con `curl`, acceso remoto con `ssh` y un informe final.
+- Web ofensivo: curso nuevo de 4 temas y 24 pasos, en español e inglés. Cabeceras, cookies, IDOR y una auditoría final de una web simulada, con la forma de arreglar cada fallo.
+- Bash ofensivo y Python ofensivo: tema nuevo, «Caza en los registros», para encontrar un ataque de fuerza bruta. Ahora tienen 31 pasos; el progreso que ya tenías se conserva.
+
 ## 1.5.0 (2026-12-09)
 
 - Bash ofensivo: 4 temas y 24 pasos con Nix, en español e inglés. Reconocimiento, permisos y escalada, ofuscación e integridad, y un informe de auditoría final.

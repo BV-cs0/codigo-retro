@@ -120,7 +120,38 @@
     ])
   ] };
 
-  const TemasPyCiber = [temaContrasenas, temaCesar, temaGeneracion, temaProyecto];
+  const temaRegistros = { nombre: 'Caza en los registros', frase: 'Encuentra en un registro quién está intentando entrar.', necesita: 'Contraseñas y fuerza bruta.', pasos: [
+    explica('Partir una línea', 'Cada línea de un registro trae una dirección IP, un resultado y un usuario. `split()` la parte por los espacios.',
+      'linea = "10.0.0.9 FALLO root"\npartes = linea.split()\nprint(partes[0])\nprint(partes[1])'),
+    explica('Quedarte con los fallos', 'Recorre las líneas y mira el segundo trozo de cada una. Solo te interesan los intentos que fallaron.',
+      'registro = ["10.0.0.9 FALLO root", "10.0.0.4 OK ana", "10.0.0.9 FALLO admin"]\nfor linea in registro:\n    partes = linea.split()\n    if partes[1] == "FALLO":\n        print(partes[0], partes[2])'),
+    explica('Contar con un diccionario', '`cuenta.get(ip, 0)` da lo que llevas contado de esa IP, o 0 si es la primera vez que aparece.',
+      'ips = ["10.0.0.9", "10.0.0.4", "10.0.0.9"]\ncuenta = {}\nfor ip in ips:\n    cuenta[ip] = cuenta.get(ip, 0) + 1\nprint(cuenta)'),
+    predice('La primera vez', 'El diccionario todavía está vacío.',
+      'cuenta = {}\nprint(cuenta.get("10.0.0.9", 0))',
+      ['0', 'None', 'KeyError'], '`get` devuelve su segundo valor cuando la clave no existe, así que no hay error.'),
+    reto('Escribe contar_fallos(registro)', 'Define `contar_fallos(registro)` para que devuelva un diccionario con cuántas líneas FALLO tiene cada IP.',
+      'def contar_fallos(registro):\n    pass',
+      'def contar_fallos(registro):\n    cuenta = {}\n    for linea in registro:\n        partes = linea.split()\n        if partes[1] == "FALLO":\n            cuenta[partes[0]] = cuenta.get(partes[0], 0) + 1\n    return cuenta',
+      ['Empieza con un diccionario vacío y devuélvelo al final.', 'Parte cada línea con `split()` y suma solo si el segundo trozo es "FALLO".'],
+      { requiere: ['def', 'for', 'if'], pruebas: [
+        { codigo: 'print(contar_fallos(["1.1.1.1 FALLO a", "1.1.1.1 FALLO b", "2.2.2.2 OK c", "3.3.3.3 FALLO d"]))', salida: "{'1.1.1.1': 2, '3.3.3.3': 1}" },
+        { codigo: 'print(contar_fallos(["2.2.2.2 OK c"]))', salida: '{}' }
+      ] }),
+    reto('Señala a quién bloquear', 'Imprime `Bloquear <ip>` para cada IP de `fallos` que tenga 3 fallos o más.',
+      'fallos = {"10.0.0.9": 5, "10.0.0.4": 1, "10.0.0.7": 3}\n',
+      'fallos = {"10.0.0.9": 5, "10.0.0.4": 1, "10.0.0.7": 3}\nfor ip in fallos:\n    if fallos[ip] >= 3:\n        print(f"Bloquear {ip}")',
+      ['Recorre el diccionario con `for ip in fallos`.', '`fallos[ip] >= 3` te dice si hay que bloquearla.'],
+      { requiere: ['for', 'if'], salidaEsperada: 'Bloquear 10.0.0.9\nBloquear 10.0.0.7\n' }),
+    resumen('Chuleta de caza en registros', ['Así se detecta un ataque de fuerza bruta: muchos fallos desde la misma IP. Para frenarlo, limita los intentos y usa doble factor.'], [
+      ['linea.split()', 'Parte la línea por los espacios.'],
+      ['cuenta.get(ip, 0) + 1', 'Suma uno, empezando desde cero.'],
+      ['for ip in fallos', 'Recorre las claves del diccionario.'],
+      ['if fallos[ip] >= 3', 'Filtra las que pasan del límite.']
+    ])
+  ] };
+
+  const TemasPyCiber = [temaContrasenas, temaCesar, temaGeneracion, temaProyecto, temaRegistros];
   if (typeof module !== 'undefined') module.exports = TemasPyCiber;
   else window.CR.TemasPyCiber = TemasPyCiber;
 })();

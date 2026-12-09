@@ -1,6 +1,6 @@
 (function (CR) {
   'use strict';
-  CR.VERSION = '1.5.0';
+  CR.VERSION = '1.6.0';
   // GitHub Pages guarda el HTML hasta 10 minutos. Si una página antigua recibe ya los archivos
   // nuevos (su ?v= no coincide con CR.VERSION), se recarga una sola vez para traer el HTML nuevo.
   (function comprobarVersion() {

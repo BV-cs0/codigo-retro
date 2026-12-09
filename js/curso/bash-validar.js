@@ -38,7 +38,8 @@ function marcas(script) {
 function casos(paso) {
   const { home } = CR.Shell.SFA.identidad(paso.idioma);
   const opciones = { fs: paso.fs || {}, args: paso.args || [], entradas: paso.entradas || [],
-    idioma: paso.idioma, cwd: paso.cwd || home, archivo: paso.archivo || 'script.sh' };
+    idioma: paso.idioma, cwd: paso.cwd || home, archivo: paso.archivo || 'script.sh',
+    red: paso.red, remoto: paso.remoto, reto: paso.reto };
   const base = { ...opciones, salida: paso.salidaEsperada, codigo: 0, archivos: paso.archivos };
   return [base, ...(paso.casos || []).map(caso => ({ ...opciones, codigo: 0, ...caso }))];
 }

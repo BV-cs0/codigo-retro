@@ -16,8 +16,10 @@ Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no insta
 | **Taller de ejercicios** | 130 ejercicios (83 de Python, 31 de Bash y 16 de SQL), con un tema de ciberseguridad que mezcla los tres lenguajes, de tipo *crea*, *diseña*, *completa*, *ordena* y *arregla*. El juego te dice si tu solución está bien y por qué. |
 | **El Faro** | Juego de terminal Linux con 12 capítulos y 60 misiones. La segunda temporada añade procesos, entorno, enlaces, espacio en disco y una red simulada. |
 | **Operación Atalaya** | 26 retos CTF de ciberseguridad con la lechuza Nix: reconocimiento, criptografía, análisis de logs, permisos y escalada, web y forense. Todo pasa en un sistema simulado, con aviso ético al empezar. |
-| **Bash ofensivo** | 4 temas y 24 pasos con Nix: reconocimiento, permisos y escalada, ofuscación e integridad, y un informe de auditoría final que combina los tres. |
-| **Python ofensivo** | 4 temas y 24 pasos con Nix: contraseñas y fuerza bruta, cifrado César, generación de contraseñas y listas de palabras, y un proyecto final que reúne las tres técnicas. |
+| **Bash ofensivo** | 5 temas y 31 pasos con Nix: reconocimiento, permisos y escalada, ofuscación e integridad, un informe de auditoría y caza de ataques en registros. |
+| **Python ofensivo** | 5 temas y 31 pasos con Nix: contraseñas y fuerza bruta, cifrado César, generación de listas de palabras, un proyecto final y caza de ataques en registros. |
+| **Red ofensiva** | 4 temas y 24 pasos con Nix: reconocimiento de red, `curl`, acceso remoto con `ssh` y un informe final. |
+| **Web ofensivo** | 4 temas y 24 pasos con Nix: cabeceras, cookies, IDOR y una auditoría de una web simulada, con la defensa de cada fallo. |
 | **Demos** | *Pico en la mina*, *El hechizo de Brasa* y *Granja de Bina*: guía a un personaje escribiendo Python. Cada demo tiene 5 niveles. |
 
 En cada paso puedes:

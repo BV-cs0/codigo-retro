@@ -120,7 +120,39 @@
     ])
   ] };
 
-  const TemasPyCiberEn = [temaPasswords, temaCaesar, temaGeneration, temaProject];
+  const temaLogs = { nombre: 'Hunting in the logs', frase: 'Search a log for who is trying to get in.', necesita: 'Passwords and brute force.', pasos: [
+    explica('Split a line', 'Each line of a log holds an IP address, a result and a user. `split()` breaks it apart on the spaces.',
+      'line = "10.0.0.9 FAIL root"\nparts = line.split()\nprint(parts[0])\nprint(parts[1])'),
+    explica('Keep the failures', 'Go through the lines and look at the second piece of each one. You only care about the attempts that failed.',
+      'log = ["10.0.0.9 FAIL root", "10.0.0.4 OK ana", "10.0.0.9 FAIL admin"]\nfor line in log:\n    parts = line.split()\n    if parts[1] == "FAIL":\n        print(parts[0], parts[2])'),
+    explica('Count with a dictionary', '`count.get(ip, 0)` gives what you have counted so far for that IP, or 0 the first time it shows up.',
+      'ips = ["10.0.0.9", "10.0.0.4", "10.0.0.9"]\ncount = {}\nfor ip in ips:\n    count[ip] = count.get(ip, 0) + 1\nprint(count)'),
+    predice('The first time', 'The dictionary is still empty.',
+      'count = {}\nprint(count.get("10.0.0.9", 0))',
+      ['0', 'None', 'KeyError'], '`get` returns its second value when the key does not exist, so there is no error.',
+      { pregunta: 'What will you see in the console?' }),
+    reto('Write count_failures(log)', 'Define `count_failures(log)` so it returns a dictionary with how many FAIL lines each IP has.',
+      'def count_failures(log):\n    pass',
+      'def count_failures(log):\n    count = {}\n    for line in log:\n        parts = line.split()\n        if parts[1] == "FAIL":\n            count[parts[0]] = count.get(parts[0], 0) + 1\n    return count',
+      ['Start with an empty dictionary and return it at the end.', 'Split each line with `split()` and add only if the second piece is "FAIL".'],
+      { requiere: ['def', 'for', 'if'], pruebas: [
+        { codigo: 'print(count_failures(["1.1.1.1 FAIL a", "1.1.1.1 FAIL b", "2.2.2.2 OK c", "3.3.3.3 FAIL d"]))', salida: "{'1.1.1.1': 2, '3.3.3.3': 1}" },
+        { codigo: 'print(count_failures(["2.2.2.2 OK c"]))', salida: '{}' }
+      ] }),
+    reto('Pick who to block', 'Print `Block <ip>` for every IP in `failures` with 3 failures or more.',
+      'failures = {"10.0.0.9": 5, "10.0.0.4": 1, "10.0.0.7": 3}\n',
+      'failures = {"10.0.0.9": 5, "10.0.0.4": 1, "10.0.0.7": 3}\nfor ip in failures:\n    if failures[ip] >= 3:\n        print(f"Block {ip}")',
+      ['Go through the dictionary with `for ip in failures`.', '`failures[ip] >= 3` tells you whether to block it.'],
+      { requiere: ['for', 'if'], salidaEsperada: 'Block 10.0.0.9\nBlock 10.0.0.7\n' }),
+    resumen('Log hunting cheat sheet', ['This is how a brute-force attack shows up: many failures from the same IP. To stop it, limit attempts and use two-factor login.'], [
+      ['line.split()', 'Splits the line on the spaces.'],
+      ['count.get(ip, 0) + 1', 'Adds one, starting from zero.'],
+      ['for ip in failures', 'Goes through the dictionary keys.'],
+      ['if failures[ip] >= 3', 'Keeps the ones over the limit.']
+    ])
+  ] };
+
+  const TemasPyCiberEn = [temaPasswords, temaCaesar, temaGeneration, temaProject, temaLogs];
   if (typeof module !== 'undefined') module.exports = TemasPyCiberEn;
   else window.CR.TemasPyCiberEn = TemasPyCiberEn;
 })();

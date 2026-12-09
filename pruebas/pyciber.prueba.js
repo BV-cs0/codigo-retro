@@ -13,8 +13,8 @@ function estructura(temas) {
 }
 
 function probarCurso(prueba, etiqueta, Temas) {
-  prueba(etiqueta + ' · 4 temas', () => {
-    assert.equal(Temas.length, 4);
+  prueba(etiqueta + ' · 5 temas, 31 pasos', () => {
+    assert.deepEqual(Temas.map(t => t.pasos.length), [7, 7, 7, 3, 7]);
   });
   for (const t of Temas) t.pasos.forEach((p, i) => prueba(etiqueta + ' · ' + t.nombre + ' · ' + (i + 1) + ' · ' + p.titulo, () => {
     if (p.tipo === 'resumen') {
