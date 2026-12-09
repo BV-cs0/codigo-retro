@@ -20,6 +20,7 @@ Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no insta
 | **Python ofensivo** | 5 temas y 31 pasos con Nix: contraseñas y fuerza bruta, cifrado César, generación de listas de palabras, un proyecto final y caza de ataques en registros. |
 | **Red ofensiva** | 4 temas y 24 pasos con Nix: reconocimiento de red, `curl`, acceso remoto con `ssh` y un informe final. |
 | **Web ofensivo** | 4 temas y 24 pasos con Nix: cabeceras, cookies, IDOR y una auditoría de una web simulada, con la defensa de cada fallo. |
+| **Defensa SOC** | 4 temas y 24 pasos con Nix: triaje de alertas, un correo de phishing, la reconstrucción de un ataque y el informe del incidente. |
 | **Demos** | *Pico en la mina*, *El hechizo de Brasa* y *Granja de Bina*: guía a un personaje escribiendo Python. Cada demo tiene 5 niveles. |
 
 En cada paso puedes:

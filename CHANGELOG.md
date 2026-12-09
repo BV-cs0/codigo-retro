@@ -1,5 +1,9 @@
 # Novedades
 
+## 1.7.0 (2026-12-10)
+
+- Defensa SOC: curso nuevo de 4 temas y 24 pasos con Nix, en español e inglés. Triaje de alertas, análisis de un correo de phishing, reconstrucción de un ataque con los registros y el informe del incidente.
+
 ## 1.6.0 (2026-12-10)
 
 - Red ofensiva: curso nuevo de 4 temas y 24 pasos, en español e inglés. Reconocimiento de red, peticiones con `curl`, acceso remoto con `ssh` y un informe final.

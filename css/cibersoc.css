@@ -1,0 +1,27 @@
+.curso-cibersoc .argumentos { display: flex; gap: .5rem; align-items: center; margin-bottom: .65rem; }
+.curso-cibersoc input { min-width: 0; max-width: 100%; font: inherit; }
+.curso-cibersoc .guia canvas { flex: 0 0 47px; width: 47px; height: 47px; image-rendering: pixelated; }
+.curso-cibersoc .bocadillo strong { color: #ffcf5c; }
+.curso-cibersoc #final-curso canvas { margin-inline: auto; }
+.curso-cibersoc #nix-final { width: 96px; height: 96px; image-rendering: pixelated; }
+.curso-cibersoc #progreso-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+.curso-cibersoc #progreso-temas li { display: grid; gap: .35rem; }
+.curso-cibersoc #progreso-temas progress { width: 100%; accent-color: var(--acento); }
+.curso-cibersoc .terminal pre { color: #ffe9ad; white-space: pre-wrap; overflow-wrap: anywhere; }
+.curso-cibersoc .terminal .error { color: #ff9a9a; }
+.curso-cibersoc .terminal .guia-error { color: #c0bdc7; }
+.curso-cibersoc #archivos { padding-inline-start: .5em; list-style: none; font-family: monospace; overflow-wrap: anywhere; }
+.curso-cibersoc #archivos .nuevo { color: #ffe9ad; }
+.curso-cibersoc #archivos .modificado { color: #ffe5a0; }
+.curso-cibersoc #archivos .borrado { color: #ff9a9a; text-decoration: line-through; }
+.curso-cibersoc #resumen pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tarjeta.portada-cibersoc {
+  --marco: #7a6430;
+  --tema: #ffcf5c;
+  --escena: #261d0a;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-cibersoc .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-cibersoc .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }
+.curso-cibersoc { --acento: #ffcf5c; --fondo: #1c170d; }
