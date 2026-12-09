@@ -148,6 +148,79 @@ const ejercicios = [
       "while"
     ],
     "ejemplo": "1 → 2 → 4 takes two steps."
+  },
+  {
+    "id": "bucles-7",
+    "tema": "bucles",
+    "tipo": "crea",
+    "dificultad": 1,
+    "titulo": "Sum of even numbers",
+    "enunciado": [
+      "Print the sum of the even numbers from 1 to 20, without sum()."
+    ],
+    "codigo": "",
+    "solucion": "total = 0\nfor n in range(2, 21, 2):\n    total += n\nprint(total)",
+    "salidaEsperada": "110",
+    "pistas": [
+      "range accepts a step of 2.",
+      "Add each even number to the total."
+    ],
+    "requiere": [
+      "bucle"
+    ],
+    "prohibe": [
+      "sum"
+    ],
+    "ejemplo": "2 + 4 + … + 20 → 110"
+  },
+  {
+    "id": "bucles-8",
+    "tema": "bucles",
+    "tipo": "disena",
+    "dificultad": 2,
+    "titulo": "Is it prime?",
+    "enunciado": [
+      "Design is_prime(n) for integers of zero or more. Return True if n is a prime number."
+    ],
+    "codigo": "",
+    "solucion": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True",
+    "pruebas": [
+      {
+        "llamada": "is_prime(2)",
+        "salida": "True",
+        "codigo": "print(is_prime(2))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_prime(1)",
+        "salida": "False",
+        "codigo": "print(is_prime(1))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_prime(17)",
+        "salida": "True",
+        "codigo": "print(is_prime(17))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_prime(15)",
+        "salida": "False",
+        "codigo": "print(is_prime(15))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_prime(0)",
+        "salida": "False",
+        "codigo": "print(is_prime(0))",
+        "tipo": "bool"
+      }
+    ],
+    "pistas": [
+      "Numbers below 2 are not prime.",
+      "Look for divisors up to the square root of n."
+    ],
+    "ejemplo": "is_prime(17) → True"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

@@ -4,9 +4,9 @@ const ejercicios = require('./datos-ejercicios');
 const { comprobar, ejecutar } = require('../js/ejercicios/validar');
 const orden = require('../js/ejercicios/ordenar');
 function probarEjercicios(prueba, fichas, idioma) {
-  prueba('Taller ' + idioma + ' · 55 ejercicios con identificadores únicos', () => {
-    assert.equal(fichas.length, 55);
-    assert.equal(new Set(fichas.map(e => e.id)).size, 55);
+  prueba('Taller ' + idioma + ' · 75 ejercicios con identificadores únicos', () => {
+    assert.equal(fichas.length, 75);
+    assert.equal(new Set(fichas.map(e => e.id)).size, 75);
   });
   for (const e of fichas) {
     prueba(idioma + ' · ' + e.id + ' acepta la solución', () => {

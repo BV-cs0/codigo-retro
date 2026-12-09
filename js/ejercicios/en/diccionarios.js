@@ -176,6 +176,64 @@ const ejercicios = [
       "Create an empty list for each new first letter."
     ],
     "ejemplo": "['sun', 'moon', 'salt'] → {'s': ['sun', 'salt'], 'm': ['moon']}"
+  },
+  {
+    "id": "diccionarios-6",
+    "tema": "diccionarios",
+    "tipo": "completa",
+    "dificultad": 1,
+    "titulo": "Is the key there?",
+    "enunciado": [
+      "Fill in the operator to check whether \"Ana\" is in grades."
+    ],
+    "codigo": "grades = {\"Ana\": 8}\nprint(\"Ana\" ___ grades)",
+    "solucion": "grades = {\"Ana\": 8}\nprint(\"Ana\" in grades)",
+    "salidaEsperada": "True",
+    "pistas": [
+      "Use in to check for a key.",
+      "in returns True or False."
+    ],
+    "ejemplo": "{\"Ana\": 8} → True"
+  },
+  {
+    "id": "diccionarios-7",
+    "tema": "diccionarios",
+    "tipo": "disena",
+    "dificultad": 2,
+    "titulo": "Sum of the values",
+    "enunciado": [
+      "Design total_values(d). Return the sum of the dictionary's values without using sum()."
+    ],
+    "codigo": "",
+    "solucion": "def total_values(d):\n    total = 0\n    for value in d.values():\n        total += value\n    return total",
+    "prohibe": [
+      "sum"
+    ],
+    "pruebas": [
+      {
+        "llamada": "total_values({\"a\": 1, \"b\": 2})",
+        "salida": "3",
+        "codigo": "print(total_values({\"a\": 1, \"b\": 2}))",
+        "tipo": "numero"
+      },
+      {
+        "llamada": "total_values({})",
+        "salida": "0",
+        "codigo": "print(total_values({}))",
+        "tipo": "numero"
+      },
+      {
+        "llamada": "total_values({\"x\": -5})",
+        "salida": "-5",
+        "codigo": "print(total_values({\"x\": -5}))",
+        "tipo": "numero"
+      }
+    ],
+    "pistas": [
+      "Go through the values with values().",
+      "Add each value to the total."
+    ],
+    "ejemplo": "total_values({\"a\": 1, \"b\": 2}) → 3"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

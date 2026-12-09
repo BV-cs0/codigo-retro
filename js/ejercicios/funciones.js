@@ -156,6 +156,92 @@
       "ejemplo": "saludo(\"Ana\", True) → Buenos días, Ana"
     },
     {
+      "id": "funciones-6",
+      "tema": "funciones",
+      "tipo": "disena",
+      "dificultad": 1,
+      "titulo": "¿Es par?",
+      "enunciado": [
+        "Diseña es_par(n). Devuelve True si n es par."
+      ],
+      "codigo": "",
+      "solucion": "def es_par(n):\n    return n % 2 == 0",
+      "pruebas": [
+        {
+          "llamada": "es_par(4)",
+          "salida": "True",
+          "codigo": "print(es_par(4))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_par(7)",
+          "salida": "False",
+          "codigo": "print(es_par(7))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_par(0)",
+          "salida": "True",
+          "codigo": "print(es_par(0))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_par(-2)",
+          "salida": "True",
+          "codigo": "print(es_par(-2))",
+          "tipo": "bool"
+        }
+      ],
+      "pistas": [
+        "Usa % para obtener el resto.",
+        "El resto de un número par es cero."
+      ],
+      "ejemplo": "es_par(4) → True"
+    },
+    {
+      "id": "funciones-7",
+      "tema": "funciones",
+      "tipo": "disena",
+      "dificultad": 2,
+      "titulo": "La distancia entre dos puntos",
+      "enunciado": [
+        "Diseña distancia(x1, y1, x2, y2). Devuelve la distancia entre los dos puntos con math.sqrt."
+      ],
+      "codigo": "",
+      "solucion": "import math\ndef distancia(x1, y1, x2, y2):\n    return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)",
+      "pruebas": [
+        {
+          "llamada": "distancia(0, 0, 3, 4)",
+          "salida": "5.0",
+          "codigo": "print(distancia(0, 0, 3, 4))",
+          "tipo": "float"
+        },
+        {
+          "llamada": "distancia(0, 0, 0, 0)",
+          "salida": "0.0",
+          "codigo": "print(distancia(0, 0, 0, 0))",
+          "tipo": "float"
+        },
+        {
+          "llamada": "distancia(1, 1, 4, 5)",
+          "salida": "5.0",
+          "codigo": "print(distancia(1, 1, 4, 5))",
+          "tipo": "float"
+        },
+        {
+          "llamada": "distancia(2, 3, 2, 3)",
+          "salida": "0.0",
+          "codigo": "print(distancia(2, 3, 2, 3))",
+          "tipo": "float"
+        }
+      ],
+      "pistas": [
+        "Importa math.",
+        "Eleva al cuadrado la diferencia de cada coordenada."
+      ],
+      "ejemplo": "distancia(0, 0, 3, 4) → 5.0"
+    },
+    {
       "id": "funciones-5",
       "tema": "funciones",
       "tipo": "ordena",

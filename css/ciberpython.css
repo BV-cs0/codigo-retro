@@ -1,0 +1,19 @@
+.curso-pyciber .guia canvas { flex: 0 0 47px; width: 47px; height: 47px; image-rendering: pixelated; margin-top: .5rem; }
+.curso-pyciber .bocadillo strong { color: #39ff88; }
+.curso-pyciber #final-curso canvas { margin-inline: auto; }
+.curso-pyciber #nix-final { width: 96px; height: 96px; image-rendering: pixelated; }
+.curso-pyciber #progreso-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+.curso-pyciber #progreso-temas li { display: grid; gap: .35rem; background: var(--fondo); padding: .85rem; }
+.curso-pyciber #progreso-temas progress { width: 100%; accent-color: var(--acento); }
+.curso-pyciber .terminal pre { color: #7cf2a0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.curso-pyciber #resumen pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.curso-pyciber { --acento: #39ff88; --fondo: #0d1512; }
+.tarjeta.portada-pyciber {
+  --marco: #2f6b4f;
+  --tema: #39ff88;
+  --escena: #0f2318;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-pyciber .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-pyciber .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }

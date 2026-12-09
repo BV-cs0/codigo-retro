@@ -8,9 +8,9 @@ const predicciones = [
   ['Se detiene al alcanzar el límite', '', 2], ['Ana', 'Ana\n'], ['5, 5 y 0', '5\n5\n0\n'], ['3', '3\n']
 ];
 module.exports = prueba => {
-  prueba('Bash · 8 temas, 66 pasos, 15 ejercicios y al menos 150 casos', () => {
+  prueba('Bash · 8 temas, 66 pasos, 25 ejercicios y al menos 150 casos', () => {
     assert.deepEqual(CursoBash.map(t => t.pasos.length), [7, 9, 8, 10, 9, 8, 7, 8]);
-    assert.equal(EjerciciosBash.length, 15);
+    assert.equal(EjerciciosBash.length, 25);
     assert.ok(motor.length >= 150);
   });
   for (const c of motor) prueba(c.id + ' · ' + c.script.split('\n')[0], () => {

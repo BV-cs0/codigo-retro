@@ -23,7 +23,7 @@ function crear(almacen) {
     resolver: (id, puntos, pistas) => guardar({ mejores: { [id]: puntos * Math.max(.5, 1 - pistas * .25) } }),
     resumen() {
       const valores = Object.values(datos.mejores ?? {}).filter(p => Number.isFinite(p) && p > 0);
-      return { hechas: valores.length, total: 20, puntos: valores.reduce((a, b) => a + b, 0) };
+      return { hechas: valores.length, total: 26, puntos: valores.reduce((a, b) => a + b, 0) };
     }
   };
 }

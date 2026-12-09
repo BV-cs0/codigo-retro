@@ -171,9 +171,13 @@
   }
   function predecir(i) {
     const acierto = i === ficha.correcta;
+    const botones = [...$('opciones').children];
+    botones.forEach(b => b.classList.remove('acierto', 'error'));
+    botones[i].classList.add(acierto ? 'acierto' : 'error');
     const explicacion = acierto && ficha.explicacion ? [texto(ficha.explicacion)] : [];
     $('respuesta').replaceChildren(nodo('p', t(acierto ? 'acierto' : 'reintento')), ...explicacion);
     if (acierto) {
+      botones.forEach(b => b.disabled = true);
       completar();
       ejecutar();
     }

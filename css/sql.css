@@ -18,6 +18,7 @@
 .curso-sql input { max-width: 100%; margin-block: .3rem; font: inherit; }
 .curso-sql #campos { margin-bottom: .6rem; }
 .curso-sql .traza-activa { background: #426045; }
-.portada-sql { --acento: #a8e894; }
-.portada-sql .escena { background: #253d2b; }
+.portada-sql { --acento: #a8e894; --marco: #5e8f63; --tema: #a8e894; display: grid; grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr); }
+.portada-sql .escena { background: #253d2b; min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-sql .escena canvas { width: min(90%, 100px); }
 

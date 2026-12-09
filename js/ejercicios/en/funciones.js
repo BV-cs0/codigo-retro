@@ -156,6 +156,92 @@ const ejercicios = [
     "ejemplo": "greet(\"Ana\", True) → Good morning, Ana"
   },
   {
+    "id": "funciones-6",
+    "tema": "funciones",
+    "tipo": "disena",
+    "dificultad": 1,
+    "titulo": "Is it even?",
+    "enunciado": [
+      "Design is_even(n). Return True if n is even."
+    ],
+    "codigo": "",
+    "solucion": "def is_even(n):\n    return n % 2 == 0",
+    "pruebas": [
+      {
+        "llamada": "is_even(4)",
+        "salida": "True",
+        "codigo": "print(is_even(4))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_even(7)",
+        "salida": "False",
+        "codigo": "print(is_even(7))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_even(0)",
+        "salida": "True",
+        "codigo": "print(is_even(0))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_even(-2)",
+        "salida": "True",
+        "codigo": "print(is_even(-2))",
+        "tipo": "bool"
+      }
+    ],
+    "pistas": [
+      "Use % to get the remainder.",
+      "An even number's remainder is zero."
+    ],
+    "ejemplo": "is_even(4) → True"
+  },
+  {
+    "id": "funciones-7",
+    "tema": "funciones",
+    "tipo": "disena",
+    "dificultad": 2,
+    "titulo": "Distance between two points",
+    "enunciado": [
+      "Design distance(x1, y1, x2, y2). Return the distance between the two points using math.sqrt."
+    ],
+    "codigo": "",
+    "solucion": "import math\ndef distance(x1, y1, x2, y2):\n    return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)",
+    "pruebas": [
+      {
+        "llamada": "distance(0, 0, 3, 4)",
+        "salida": "5.0",
+        "codigo": "print(distance(0, 0, 3, 4))",
+        "tipo": "float"
+      },
+      {
+        "llamada": "distance(0, 0, 0, 0)",
+        "salida": "0.0",
+        "codigo": "print(distance(0, 0, 0, 0))",
+        "tipo": "float"
+      },
+      {
+        "llamada": "distance(1, 1, 4, 5)",
+        "salida": "5.0",
+        "codigo": "print(distance(1, 1, 4, 5))",
+        "tipo": "float"
+      },
+      {
+        "llamada": "distance(2, 3, 2, 3)",
+        "salida": "0.0",
+        "codigo": "print(distance(2, 3, 2, 3))",
+        "tipo": "float"
+      }
+    ],
+    "pistas": [
+      "Import math.",
+      "Square the difference of each coordinate."
+    ],
+    "ejemplo": "distance(0, 0, 3, 4) → 5.0"
+  },
+  {
     "id": "funciones-5",
     "tema": "funciones",
     "tipo": "ordena",

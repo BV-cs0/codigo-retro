@@ -122,6 +122,48 @@ const ejercicios = [
       "fstring"
     ],
     "ejemplo": "Ana, 20, Lima → I am Ana. I am 20 years old and I live in Lima."
+  },
+  {
+    "id": "variables-6",
+    "tema": "variables",
+    "tipo": "completa",
+    "dificultad": 1,
+    "titulo": "Centimeters to meters",
+    "enunciado": [
+      "Fill in the gap to print cm converted to meters."
+    ],
+    "codigo": "cm = 150\nprint(___)",
+    "solucion": "cm = 150\nprint(cm / 100)",
+    "salidaEsperada": "1.5",
+    "pistas": [
+      "One meter is 100 centimeters.",
+      "Divide cm by 100."
+    ],
+    "ejemplo": "150 → 1.5"
+  },
+  {
+    "id": "variables-7",
+    "tema": "variables",
+    "tipo": "crea",
+    "dificultad": 2,
+    "titulo": "Area from a list",
+    "enunciado": [
+      "Read the width and height from data. Print the rectangle's area. Keep the first line."
+    ],
+    "codigo": "data = [4, 5]",
+    "solucion": "data = [4, 5]\nwidth = data[0]\nheight = data[1]\nprint(width * height)",
+    "salidaEsperada": "20",
+    "datos": [
+      {
+        "linea": "data = [3, 7]",
+        "salida": "21"
+      }
+    ],
+    "pistas": [
+      "The width is the first item.",
+      "Multiply width by height."
+    ],
+    "ejemplo": "[4, 5] → 20"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

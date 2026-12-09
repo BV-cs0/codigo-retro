@@ -76,6 +76,45 @@ const ejercicios = [
       "Put the whole greeting in one string."
     ],
     "ejemplo": "Output → Hello world"
+  },
+  {
+    "id": "primeros-5",
+    "tema": "primeros",
+    "tipo": "completa",
+    "dificultad": 1,
+    "titulo": "Integer division",
+    "enunciado": [
+      "Fill in the gap with an operation that uses // and gives 2."
+    ],
+    "codigo": "print(___)",
+    "solucion": "print(20 // 7)",
+    "salidaEsperada": "2",
+    "pistas": [
+      "20 divided by 7 gives 2 with //.",
+      "// drops the decimal part."
+    ],
+    "requiere": [
+      "//"
+    ],
+    "ejemplo": "20 // 7 → 2"
+  },
+  {
+    "id": "primeros-6",
+    "tema": "primeros",
+    "tipo": "crea",
+    "dificultad": 1,
+    "titulo": "The shopping list",
+    "enunciado": [
+      "Print three items, one per line: Bread, Milk, and Eggs."
+    ],
+    "codigo": "",
+    "solucion": "print(\"Bread\")\nprint(\"Milk\")\nprint(\"Eggs\")",
+    "salidaEsperada": "Bread\nMilk\nEggs",
+    "pistas": [
+      "Use one print call per item.",
+      "Write each name inside quotes."
+    ],
+    "ejemplo": "First line → Bread"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

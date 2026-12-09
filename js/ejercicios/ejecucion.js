@@ -29,6 +29,22 @@
     mostrar({ variables: Object.fromEntries(Object.entries(r.variables).filter(([, v]) => v !== undefined)), llamadas: [] });
   }
 
+  function tablaTexto(resultado) {
+    if (!resultado.columnas.length) return traducir("ejercicios.filas_cambiadas") + resultado.cambios + '\n';
+    const filas = [resultado.columnas, ...resultado.filas.map(f => f.map(v => v === null ? 'NULL' : String(v)))];
+    const anchos = resultado.columnas.map((_, i) => Math.max(...filas.map(f => f[i].length)));
+    const linea = f => f.map((v, i) => v.padEnd(anchos[i])).join(' | ').trimEnd();
+    return [linea(filas[0]), anchos.map(n => '-'.repeat(n)).join('-+-'), ...filas.slice(1).map(linea)].join('\n') + '\n';
+  }
+
+  function ejecutarSQL(codigo, ficha) {
+    const r = window.CR.SQL.crear(ficha.bd).ejecutar(codigo, ficha.parametros);
+    $('salida').textContent = r.resultados.map(tablaTexto).join('\n');
+    $('error-consola').textContent = r.error ? r.error.mensaje : '';
+    $('error-original').textContent = r.error && r.error.explicacion !== r.error.mensaje ? r.error.explicacion : '';
+    mostrar({ variables: {}, llamadas: [] });
+  }
+
   function conectarEntrada(ciclo, activo) {
     $('entrada-terminal').onsubmit = e => {
       e.preventDefault();
@@ -78,6 +94,7 @@
       limpiar();
       Sonido.activar();
       if (ficha?.lenguaje === 'bash') return ejecutarBash(codigo, ficha);
+      if (ficha?.lenguaje === 'sql') return ejecutarSQL(codigo, ficha);
       programa = Py.ejecutar(codigo);
       bloqueo(true);
       ciclo();

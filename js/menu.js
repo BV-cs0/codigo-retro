@@ -22,7 +22,7 @@
     SpritesFaro.retrato(lumen, cuadro);
     SpritesFaro.terminalBash(bash, cuadro);
   });
-  window.CR.Nix.animar(document.getElementById('nix-menu'));
+  window.CR.Nix.animar(document.getElementById('nix-menu'), document.getElementById('nix-ciberbash-menu'), document.getElementById('nix-pyciber-menu'));
   const actualizar = () => {
     document.getElementById('total-atalaya').textContent =
       traducir('atalaya.total', window.CR.ProgresoAtalaya.navegador().resumen());
@@ -30,6 +30,8 @@
     document.getElementById('total-faro').textContent = ProgresoFaro.total() + traducir("menu.60_misiones");
     document.getElementById('resueltos-menu').textContent = window.CR.ProgresoTaller.total() + traducir("menu.70_resueltos");
     document.getElementById('total-bash').textContent = window.CR.ProgresoBash.total() + traducir("menu.66_pasos");
+    document.getElementById('total-ciberbash').textContent = window.CR.ProgresoBashCiber.total() + traducir("ciberbash.24_pasos");
+    document.getElementById('total-pyciber').textContent = window.CR.ProgresoPyCiber.total() + traducir("pyciber.24_pasos");
     const sql = window.CR.ProgresoSQL;
     const pasosSQL = sql.pasos();
     document.getElementById('total-sql').textContent =

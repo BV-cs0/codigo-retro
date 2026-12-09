@@ -122,6 +122,48 @@
         "fstring"
       ],
       "ejemplo": "Ana, 20, Lima → Soy Ana, tengo 20 años y vivo en Lima."
+    },
+    {
+      "id": "variables-6",
+      "tema": "variables",
+      "tipo": "completa",
+      "dificultad": 1,
+      "titulo": "Centímetros a metros",
+      "enunciado": [
+        "Completa el hueco para imprimir cm convertido a metros."
+      ],
+      "codigo": "cm = 150\nprint(___)",
+      "solucion": "cm = 150\nprint(cm / 100)",
+      "salidaEsperada": "1.5",
+      "pistas": [
+        "Un metro son 100 centímetros.",
+        "Divide cm entre 100."
+      ],
+      "ejemplo": "150 → 1.5"
+    },
+    {
+      "id": "variables-7",
+      "tema": "variables",
+      "tipo": "crea",
+      "dificultad": 2,
+      "titulo": "Área desde una lista",
+      "enunciado": [
+        "Lee la base y la altura de datos. Imprime el área del rectángulo. Conserva la primera línea."
+      ],
+      "codigo": "datos = [4, 5]",
+      "solucion": "datos = [4, 5]\nbase = datos[0]\naltura = datos[1]\nprint(base * altura)",
+      "salidaEsperada": "20",
+      "datos": [
+        {
+          "linea": "datos = [3, 7]",
+          "salida": "21"
+        }
+      ],
+      "pistas": [
+        "La base es el primer elemento.",
+        "Multiplica base por altura."
+      ],
+      "ejemplo": "[4, 5] → 20"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

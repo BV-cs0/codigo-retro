@@ -53,7 +53,7 @@ module.exports = prueba => {
   const es = [...python, ...EjerciciosBash];
   const en = [...python.en, ...bashEn];
   prueba('Taller · la estructura española e inglesa coincide', () => {
-    assert.equal(bashEn.length, 15);
+    assert.equal(bashEn.length, 25);
     assert.deepEqual(en.map(estructura), es.map(estructura));
   });
   prueba('Taller · los textos y el código en inglés no contienen palabras españolas', () => {

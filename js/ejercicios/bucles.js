@@ -148,6 +148,79 @@
         "while"
       ],
       "ejemplo": "1 → 2 → 4 son dos pasos."
+    },
+    {
+      "id": "bucles-7",
+      "tema": "bucles",
+      "tipo": "crea",
+      "dificultad": 1,
+      "titulo": "Suma de pares",
+      "enunciado": [
+        "Imprime la suma de los números pares del 1 al 20, sin sum()."
+      ],
+      "codigo": "",
+      "solucion": "total = 0\nfor n in range(2, 21, 2):\n    total += n\nprint(total)",
+      "salidaEsperada": "110",
+      "pistas": [
+        "range admite un paso de 2.",
+        "Suma cada número par al total."
+      ],
+      "requiere": [
+        "bucle"
+      ],
+      "prohibe": [
+        "sum"
+      ],
+      "ejemplo": "2 + 4 + … + 20 → 110"
+    },
+    {
+      "id": "bucles-8",
+      "tema": "bucles",
+      "tipo": "disena",
+      "dificultad": 2,
+      "titulo": "¿Es primo?",
+      "enunciado": [
+        "Diseña es_primo(n) para enteros de cero o más. Devuelve True si n es un número primo."
+      ],
+      "codigo": "",
+      "solucion": "def es_primo(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True",
+      "pruebas": [
+        {
+          "llamada": "es_primo(2)",
+          "salida": "True",
+          "codigo": "print(es_primo(2))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_primo(1)",
+          "salida": "False",
+          "codigo": "print(es_primo(1))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_primo(17)",
+          "salida": "True",
+          "codigo": "print(es_primo(17))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_primo(15)",
+          "salida": "False",
+          "codigo": "print(es_primo(15))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_primo(0)",
+          "salida": "False",
+          "codigo": "print(es_primo(0))",
+          "tipo": "bool"
+        }
+      ],
+      "pistas": [
+        "Los números menores que 2 no son primos.",
+        "Busca divisores hasta la raíz cuadrada de n."
+      ],
+      "ejemplo": "es_primo(17) → True"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

@@ -89,12 +89,16 @@
     $('prediccion').hidden = ficha.tipo !== 'predice';
     $('respuesta').textContent = '';
     $('pregunta').textContent = ficha.pregunta || '';
-    $('opciones').replaceChildren(...(ficha.opciones || []).map((t, i) => boton(t, () => {
-      respuesta = i;
-      for (const b of $('opciones').children) b.disabled = true;
-      iniciar(ficha.codigo, ficha.entradas || []);
-      procesar(true);
-    })));
+    $('opciones').replaceChildren(...(ficha.opciones || []).map((t, i) => {
+      const b = boton(t, () => {
+        respuesta = i;
+        for (const o of $('opciones').children) o.disabled = true;
+        b.classList.add(i === ficha.correcta ? 'acierto' : 'error');
+        iniciar(ficha.codigo, ficha.entradas || []);
+        procesar(true);
+      });
+      return b;
+    }));
   }
   function leccion() {
     $('texto').replaceChildren(...ficha.texto.map(t => parrafo(t)));

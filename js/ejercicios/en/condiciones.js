@@ -167,6 +167,64 @@ const ejercicios = [
       "Use == inside the if."
     ],
     "ejemplo": "1234 → Access allowed"
+  },
+  {
+    "id": "condiciones-6",
+    "tema": "condiciones",
+    "tipo": "completa",
+    "dificultad": 1,
+    "titulo": "Even number?",
+    "enunciado": [
+      "Fill in the condition with % to check whether n is even."
+    ],
+    "codigo": "n = 8\nif ___:\n    print(\"Even\")\nelse:\n    print(\"Odd\")",
+    "solucion": "n = 8\nif n % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")",
+    "salidaEsperada": "Even",
+    "pistas": [
+      "An even number has a remainder of zero when divided by 2.",
+      "Use % to get the remainder."
+    ],
+    "requiere": [
+      "%"
+    ],
+    "ejemplo": "8 → Even"
+  },
+  {
+    "id": "condiciones-7",
+    "tema": "condiciones",
+    "tipo": "disena",
+    "dificultad": 2,
+    "titulo": "The largest of three",
+    "enunciado": [
+      "Design largest(a, b, c). Return the largest of the three numbers."
+    ],
+    "codigo": "",
+    "solucion": "def largest(a, b, c):\n    if a >= b and a >= c:\n        return a\n    if b >= c:\n        return b\n    return c",
+    "pruebas": [
+      {
+        "llamada": "largest(1, 2, 3)",
+        "salida": "3",
+        "codigo": "print(largest(1, 2, 3))",
+        "tipo": "numero"
+      },
+      {
+        "llamada": "largest(5, 2, 3)",
+        "salida": "5",
+        "codigo": "print(largest(5, 2, 3))",
+        "tipo": "numero"
+      },
+      {
+        "llamada": "largest(1, 2, 2)",
+        "salida": "2",
+        "codigo": "print(largest(1, 2, 2))",
+        "tipo": "numero"
+      }
+    ],
+    "pistas": [
+      "Compare a with the other two first.",
+      "If a is not the largest, compare b with c."
+    ],
+    "ejemplo": "largest(5, 2, 3) → 5"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

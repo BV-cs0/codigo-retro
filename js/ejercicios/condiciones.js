@@ -167,6 +167,64 @@
         "Usa == dentro del if."
       ],
       "ejemplo": "1234 → Acceso permitido"
+    },
+    {
+      "id": "condiciones-6",
+      "tema": "condiciones",
+      "tipo": "completa",
+      "dificultad": 1,
+      "titulo": "¿Número par?",
+      "enunciado": [
+        "Completa la condición con % para comprobar si n es par."
+      ],
+      "codigo": "n = 8\nif ___:\n    print(\"Par\")\nelse:\n    print(\"Impar\")",
+      "solucion": "n = 8\nif n % 2 == 0:\n    print(\"Par\")\nelse:\n    print(\"Impar\")",
+      "salidaEsperada": "Par",
+      "pistas": [
+        "Un número par tiene resto cero al dividir por 2.",
+        "Usa % para obtener el resto."
+      ],
+      "requiere": [
+        "%"
+      ],
+      "ejemplo": "8 → Par"
+    },
+    {
+      "id": "condiciones-7",
+      "tema": "condiciones",
+      "tipo": "disena",
+      "dificultad": 2,
+      "titulo": "El mayor de tres",
+      "enunciado": [
+        "Diseña mayor(a, b, c). Devuelve el mayor de los tres números."
+      ],
+      "codigo": "",
+      "solucion": "def mayor(a, b, c):\n    if a >= b and a >= c:\n        return a\n    if b >= c:\n        return b\n    return c",
+      "pruebas": [
+        {
+          "llamada": "mayor(1, 2, 3)",
+          "salida": "3",
+          "codigo": "print(mayor(1, 2, 3))",
+          "tipo": "numero"
+        },
+        {
+          "llamada": "mayor(5, 2, 3)",
+          "salida": "5",
+          "codigo": "print(mayor(5, 2, 3))",
+          "tipo": "numero"
+        },
+        {
+          "llamada": "mayor(1, 2, 2)",
+          "salida": "2",
+          "codigo": "print(mayor(1, 2, 2))",
+          "tipo": "numero"
+        }
+      ],
+      "pistas": [
+        "Compara a con los otros dos primero.",
+        "Si a no es el mayor, compara b con c."
+      ],
+      "ejemplo": "mayor(5, 2, 3) → 5"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

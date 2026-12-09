@@ -185,6 +185,67 @@
         "join"
       ],
       "ejemplo": "hoy sale el sol → sol el sale hoy"
+    },
+    {
+      "id": "textos-6",
+      "tema": "textos",
+      "tipo": "completa",
+      "dificultad": 1,
+      "titulo": "Todo en mayúsculas",
+      "enunciado": [
+        "Completa el método para mostrar palabra en mayúsculas."
+      ],
+      "codigo": "palabra = \"sol\"\nprint(palabra.___())",
+      "solucion": "palabra = \"sol\"\nprint(palabra.upper())",
+      "salidaEsperada": "SOL",
+      "pistas": [
+        "Busca el método que convierte a mayúsculas.",
+        "Usa upper()."
+      ],
+      "ejemplo": "sol → SOL"
+    },
+    {
+      "id": "textos-7",
+      "tema": "textos",
+      "tipo": "disena",
+      "dificultad": 2,
+      "titulo": "¿Es un palíndromo?",
+      "enunciado": [
+        "Diseña es_palindromo(texto). Ignora mayúsculas y espacios al comparar el texto con su reverso."
+      ],
+      "codigo": "",
+      "solucion": "def es_palindromo(texto):\n    limpio = texto.lower().replace(\" \", \"\")\n    return limpio == limpio[::-1]",
+      "pruebas": [
+        {
+          "llamada": "es_palindromo(\"Anita lava la tina\")",
+          "salida": "True",
+          "codigo": "print(es_palindromo(\"Anita lava la tina\"))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_palindromo(\"Hola\")",
+          "salida": "False",
+          "codigo": "print(es_palindromo(\"Hola\"))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_palindromo(\"\")",
+          "salida": "True",
+          "codigo": "print(es_palindromo(\"\"))",
+          "tipo": "bool"
+        },
+        {
+          "llamada": "es_palindromo(\"A\")",
+          "salida": "True",
+          "codigo": "print(es_palindromo(\"A\"))",
+          "tipo": "bool"
+        }
+      ],
+      "pistas": [
+        "Quita los espacios y pon todo en minúsculas primero.",
+        "Compara el texto con su versión invertida."
+      ],
+      "ejemplo": "es_palindromo(\"Anita lava la tina\") → True"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

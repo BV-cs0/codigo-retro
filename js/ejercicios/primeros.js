@@ -76,6 +76,45 @@
         "Todo el saludo va dentro de la misma cadena."
       ],
       "ejemplo": "Salida → Hola mundo"
+    },
+    {
+      "id": "primeros-5",
+      "tema": "primeros",
+      "tipo": "completa",
+      "dificultad": 1,
+      "titulo": "División entera",
+      "enunciado": [
+        "Completa el hueco con una operación que use // y dé 2."
+      ],
+      "codigo": "print(___)",
+      "solucion": "print(20 // 7)",
+      "salidaEsperada": "2",
+      "pistas": [
+        "20 dividido entre 7 da 2 con //.",
+        "// descarta la parte decimal."
+      ],
+      "requiere": [
+        "//"
+      ],
+      "ejemplo": "20 // 7 → 2"
+    },
+    {
+      "id": "primeros-6",
+      "tema": "primeros",
+      "tipo": "crea",
+      "dificultad": 1,
+      "titulo": "La lista de la compra",
+      "enunciado": [
+        "Imprime tres productos, uno por línea: Pan, Leche y Huevos."
+      ],
+      "codigo": "",
+      "solucion": "print(\"Pan\")\nprint(\"Leche\")\nprint(\"Huevos\")",
+      "salidaEsperada": "Pan\nLeche\nHuevos",
+      "pistas": [
+        "Usa un print por producto.",
+        "Escribe cada nombre entre comillas."
+      ],
+      "ejemplo": "Primera línea → Pan"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

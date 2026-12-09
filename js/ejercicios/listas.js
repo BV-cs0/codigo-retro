@@ -152,6 +152,64 @@
         "range ya excluye su límite final."
       ],
       "ejemplo": "[\"sol\", \"luna\"] → sol y luna, en líneas separadas."
+    },
+    {
+      "id": "listas-6",
+      "tema": "listas",
+      "tipo": "completa",
+      "dificultad": 1,
+      "titulo": "El último elemento",
+      "enunciado": [
+        "Completa el índice para imprimir el último número de numeros."
+      ],
+      "codigo": "numeros = [4, 8, 15]\nprint(numeros[___])",
+      "solucion": "numeros = [4, 8, 15]\nprint(numeros[-1])",
+      "salidaEsperada": "15",
+      "pistas": [
+        "Los índices negativos cuentan desde el final.",
+        "El índice -1 es el último elemento."
+      ],
+      "ejemplo": "[4, 8, 15] → 15"
+    },
+    {
+      "id": "listas-7",
+      "tema": "listas",
+      "tipo": "disena",
+      "dificultad": 2,
+      "titulo": "La suma de una lista",
+      "enunciado": [
+        "Diseña suma_lista(lista). Devuelve la suma de sus elementos sin usar sum()."
+      ],
+      "codigo": "",
+      "solucion": "def suma_lista(lista):\n    total = 0\n    for n in lista:\n        total += n\n    return total",
+      "prohibe": [
+        "sum"
+      ],
+      "pruebas": [
+        {
+          "llamada": "suma_lista([1, 2, 3])",
+          "salida": "6",
+          "codigo": "print(suma_lista([1, 2, 3]))",
+          "tipo": "numero"
+        },
+        {
+          "llamada": "suma_lista([])",
+          "salida": "0",
+          "codigo": "print(suma_lista([]))",
+          "tipo": "numero"
+        },
+        {
+          "llamada": "suma_lista([-5, 5])",
+          "salida": "0",
+          "codigo": "print(suma_lista([-5, 5]))",
+          "tipo": "numero"
+        }
+      ],
+      "pistas": [
+        "Empieza el total en cero.",
+        "Suma cada elemento al total."
+      ],
+      "ejemplo": "suma_lista([1, 2, 3]) → 6"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

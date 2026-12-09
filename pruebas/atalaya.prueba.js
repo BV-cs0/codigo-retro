@@ -29,9 +29,9 @@ function probarHerramientas(prueba) {
 function probarRetos(prueba) {
   const es = Atalaya.lista('es'), en = Atalaya.lista('en');
   prueba('Atalaya · estructura bilingüe y plazas reservadas', () => {
-    assert.deepEqual(es.map(r => r.id), ['A','B','C','D','E'].flatMap(c => [1, 2, 3, 4].map(n => c + n)));
+    assert.deepEqual(es.map(r => r.id), [...['A','B','C','D','E'].flatMap(c => [1, 2, 3, 4].map(n => c + n)), 'F1', 'F2', 'F3', 'F4', 'F5', 'F6']);
     assert.deepEqual(es.map(r => r.puntos), en.map(r => r.puntos));
-    assert.equal(es.reduce((suma, r) => suma + r.puntos, 0), 4700);
+    assert.equal(es.reduce((suma, r) => suma + r.puntos, 0), 6300);
     assert.deepEqual(es.map(estructura), en.map(estructura));
   });
   for (const idioma of ['es', 'en']) for (const reto of Atalaya.lista(idioma)) {
@@ -42,7 +42,7 @@ function probarRetos(prueba) {
       let evidencia = '';
       for (const orden of reto.solucion.slice(0, -1)) {
         const r = s.ejecutar(orden);
-        assert.equal(r.codigo, 0, r.error || orden);
+        assert.equal(r.codigo, /^diff /.test(orden.split('| ').at(-1)) ? 1 : 0, r.error || orden);
         evidencia += r.salida;
       }
       assert.ok(evidencia.includes(reto.bandera.slice(5, -1)), evidencia);
@@ -143,6 +143,6 @@ module.exports = prueba => {
     assert.equal(p.mejor('B4'), 150);
     p.resolver('B4', 300, 1);
     p.resolver('B4', 300, 2);
-    assert.deepEqual(ProgresoAtalaya.crear(almacen).resumen(), { hechas: 1, total: 20, puntos: 225 });
+    assert.deepEqual(ProgresoAtalaya.crear(almacen).resumen(), { hechas: 1, total: 26, puntos: 225 });
   });
 };

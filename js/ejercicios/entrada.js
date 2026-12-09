@@ -263,6 +263,86 @@
         "input"
       ],
       "ejemplo": "2, 4, fin → 3.0"
+    },
+    {
+      "id": "entrada-5",
+      "tema": "entrada",
+      "tipo": "disena",
+      "dificultad": 1,
+      "titulo": "El área de un círculo",
+      "enunciado": [
+        "Diseña area_circulo(radio). Usa math.pi para devolver el área redondeada a dos decimales."
+      ],
+      "codigo": "",
+      "solucion": "import math\ndef area_circulo(radio):\n    return round(math.pi * radio ** 2, 2)",
+      "pruebas": [
+        {
+          "llamada": "area_circulo(1)",
+          "salida": "3.14",
+          "codigo": "print(area_circulo(1))",
+          "tipo": "float"
+        },
+        {
+          "llamada": "area_circulo(2)",
+          "salida": "12.57",
+          "codigo": "print(area_circulo(2))",
+          "tipo": "float"
+        },
+        {
+          "llamada": "area_circulo(0)",
+          "salida": "0.0",
+          "codigo": "print(area_circulo(0))",
+          "tipo": "float"
+        }
+      ],
+      "pistas": [
+        "Eleva el radio al cuadrado.",
+        "Redondea con round() a dos decimales."
+      ],
+      "ejemplo": "area_circulo(1) → 3.14"
+    },
+    {
+      "id": "entrada-6",
+      "tema": "entrada",
+      "tipo": "crea",
+      "dificultad": 2,
+      "titulo": "Confirmar contraseña",
+      "enunciado": [
+        "Lee dos textos con input() sin mensajes. Imprime Coincide si son iguales, o No coincide si no."
+      ],
+      "codigo": "",
+      "solucion": "p1 = input()\np2 = input()\nif p1 == p2:\n    print(\"Coincide\")\nelse:\n    print(\"No coincide\")",
+      "requiere": [
+        "input"
+      ],
+      "casos": [
+        {
+          "entradas": [
+            "abc",
+            "abc"
+          ],
+          "salida": "Coincide"
+        },
+        {
+          "entradas": [
+            "abc",
+            "xyz"
+          ],
+          "salida": "No coincide"
+        },
+        {
+          "entradas": [
+            "",
+            ""
+          ],
+          "salida": "Coincide"
+        }
+      ],
+      "pistas": [
+        "Lee cada texto con una llamada distinta.",
+        "Compara los dos textos con =="
+      ],
+      "ejemplo": "abc, abc → Coincide"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

@@ -1,5 +1,12 @@
 # Novedades
 
+## 1.5.0 (2026-12-09)
+
+- Bash ofensivo: 4 temas y 24 pasos con Nix, en español e inglés. Reconocimiento, permisos y escalada, ofuscación e integridad, y un informe de auditoría final.
+- Python ofensivo: 4 temas y 24 pasos con Nix, en español e inglés. Contraseñas y fuerza bruta, cifrado César, generación de contraseñas y listas de palabras, y un proyecto final.
+- Taller de ejercicios: 60 ejercicios nuevos (28 de Python, 16 de Bash y 16 de SQL), incluido un tema de ciberseguridad que combina los tres lenguajes.
+- Operación Atalaya: 6 retos nuevos de forense (categoría F).
+
 ## 1.4.0 (2026-11-27)
 
 - Consultas con SQL: 8 temas y 66 pasos con Bina en español e inglés. Incluye un motor SQL simulado, resultados en tablas, consultas paso a paso y un informe de la granja.

@@ -13,9 +13,11 @@ Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no insta
 | **Curso de Python** | 11 temas y 114 pasos: variables, condiciones, bucles, listas, funciones, textos, diccionarios, errores, `input()` y un proyecto final, *Adivina el número*. |
 | **Scripting con Bash** | 8 temas y 66 pasos: variables y comillas, argumentos, `if` y `case`, bucles, funciones, tuberías y un proyecto final, *el informe del faro*. |
 | **Consultas con SQL** | 8 temas y 66 pasos con Bina: selecciona, filtra, ordena, agrupa, une tablas y cambia datos en una granja simulada. Incluye consultas paso a paso, un informe de la granja y un tema de seguridad: la inyección SQL y cómo evitarla con parámetros. |
-| **Taller de ejercicios** | 70 ejercicios (55 de Python y 15 de Bash) de tipo *crea*, *diseña*, *completa*, *ordena* y *arregla*. El juego te dice si tu solución está bien y por qué. |
+| **Taller de ejercicios** | 130 ejercicios (83 de Python, 31 de Bash y 16 de SQL), con un tema de ciberseguridad que mezcla los tres lenguajes, de tipo *crea*, *diseña*, *completa*, *ordena* y *arregla*. El juego te dice si tu solución está bien y por qué. |
 | **El Faro** | Juego de terminal Linux con 12 capítulos y 60 misiones. La segunda temporada añade procesos, entorno, enlaces, espacio en disco y una red simulada. |
-| **Operación Atalaya** | 20 retos CTF de ciberseguridad con la lechuza Nix: reconocimiento, criptografía, análisis de logs, permisos y escalada, y web. Todo pasa en un sistema simulado, con aviso ético al empezar. |
+| **Operación Atalaya** | 26 retos CTF de ciberseguridad con la lechuza Nix: reconocimiento, criptografía, análisis de logs, permisos y escalada, web y forense. Todo pasa en un sistema simulado, con aviso ético al empezar. |
+| **Bash ofensivo** | 4 temas y 24 pasos con Nix: reconocimiento, permisos y escalada, ofuscación e integridad, y un informe de auditoría final que combina los tres. |
+| **Python ofensivo** | 4 temas y 24 pasos con Nix: contraseñas y fuerza bruta, cifrado César, generación de contraseñas y listas de palabras, y un proyecto final que reúne las tres técnicas. |
 | **Demos** | *Pico en la mina*, *El hechizo de Brasa* y *Granja de Bina*: guía a un personaje escribiendo Python. Cada demo tiene 5 niveles. |
 
 En cada paso puedes:

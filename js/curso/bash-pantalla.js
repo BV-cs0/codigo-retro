@@ -78,7 +78,10 @@ function mostrarFicha() {
   $('codigo').readOnly = predice;
   $('argumentos').readOnly = predice;
   $('pregunta').textContent = ficha.pregunta || '';
-  $('opciones').replaceChildren(...(ficha.opciones || []).map((texto, j) => boton(texto, () => predecir(j))));
+  $('opciones').replaceChildren(...(ficha.opciones || []).map((texto, j) => {
+    const b = boton(texto, () => predecir(j, b));
+    return b;
+  }));
   $('objetivo').textContent = ficha.objetivo || '';
   $('solucion').hidden = intento < 2;
   $('pista').disabled = false;
@@ -218,8 +221,10 @@ function ejecutar(paso = false, predice = false) {
   $('parar').disabled = false;
   avanzar();
 }
-function predecir(j) {
+function predecir(j, boton) {
   ejecutar(false, true);
+  for (const b of $('opciones').children) b.disabled = true;
+  boton.classList.add(j === ficha.correcta ? 'acierto' : 'error');
   $('respuesta').textContent = (j === ficha.correcta ? traducir("curso.correcto") : traducir("curso.casi") + ficha.opciones[ficha.correcta] + '. ') + ficha.explicacion;
   completar(j === ficha.correcta ? 'recoger' : 'choque');
 }

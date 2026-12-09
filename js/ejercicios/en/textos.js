@@ -185,6 +185,67 @@ const ejercicios = [
       "join"
     ],
     "ejemplo": "the sun is up → up is sun the"
+  },
+  {
+    "id": "textos-6",
+    "tema": "textos",
+    "tipo": "completa",
+    "dificultad": 1,
+    "titulo": "All uppercase",
+    "enunciado": [
+      "Fill in the method to show word in uppercase."
+    ],
+    "codigo": "word = \"sun\"\nprint(word.___())",
+    "solucion": "word = \"sun\"\nprint(word.upper())",
+    "salidaEsperada": "SUN",
+    "pistas": [
+      "Look for the method that converts to uppercase.",
+      "Use upper()."
+    ],
+    "ejemplo": "sun → SUN"
+  },
+  {
+    "id": "textos-7",
+    "tema": "textos",
+    "tipo": "disena",
+    "dificultad": 2,
+    "titulo": "Is it a palindrome?",
+    "enunciado": [
+      "Design is_palindrome(text). Ignore case and spaces when comparing the text with its reverse."
+    ],
+    "codigo": "",
+    "solucion": "def is_palindrome(text):\n    clean = text.lower().replace(\" \", \"\")\n    return clean == clean[::-1]",
+    "pruebas": [
+      {
+        "llamada": "is_palindrome(\"A man a plan a canal Panama\")",
+        "salida": "True",
+        "codigo": "print(is_palindrome(\"A man a plan a canal Panama\"))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_palindrome(\"Hello\")",
+        "salida": "False",
+        "codigo": "print(is_palindrome(\"Hello\"))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_palindrome(\"\")",
+        "salida": "True",
+        "codigo": "print(is_palindrome(\"\"))",
+        "tipo": "bool"
+      },
+      {
+        "llamada": "is_palindrome(\"A\")",
+        "salida": "True",
+        "codigo": "print(is_palindrome(\"A\"))",
+        "tipo": "bool"
+      }
+    ],
+    "pistas": [
+      "Remove the spaces and lowercase everything first.",
+      "Compare the text with its reversed version."
+    ],
+    "ejemplo": "is_palindrome(\"A man a plan a canal Panama\") → True"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

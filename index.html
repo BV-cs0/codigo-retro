@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-t="menu.codigo_retro">Código Retro</title>
-  <link rel="stylesheet" href="css/estilo.css?v=1.4.0">
-  <link rel="stylesheet" href="css/curso.css?v=1.4.0">
-  <link rel="stylesheet" href="css/bash.css?v=1.4.0">
-  <link rel="stylesheet" href="css/sql.css?v=1.4.0">
-  <link rel="stylesheet" href="css/taller.css?v=1.4.0">
-  <link rel="stylesheet" href="css/terminal.css?v=1.4.0">
-  <link rel="stylesheet" href="css/atalaya.css?v=1.4.0">
+  <link rel="stylesheet" href="css/estilo.css?v=1.5.0">
+  <link rel="stylesheet" href="css/curso.css?v=1.5.0">
+  <link rel="stylesheet" href="css/bash.css?v=1.5.0">
+  <link rel="stylesheet" href="css/ciberbash.css?v=1.5.0">
+  <link rel="stylesheet" href="css/ciberpython.css?v=1.5.0">
+  <link rel="stylesheet" href="css/sql.css?v=1.5.0">
+  <link rel="stylesheet" href="css/taller.css?v=1.5.0">
+  <link rel="stylesheet" href="css/terminal.css?v=1.5.0">
+  <link rel="stylesheet" href="css/atalaya.css?v=1.5.0">
 </head>
 <body class="inicio">
   <main class="contenedor">
@@ -39,15 +41,12 @@
     <section class="menu-seccion" aria-labelledby="practica"><h2 id="practica" data-t="menu.practica">Practica</h2>
     <div class="tarjetas" id="tarjetas-practica">
       <a class="tarjeta tarjeta-taller" href="ejercicios.html">
+        <div class="escena"><canvas data-demo="taller" width="56" height="44" aria-hidden="true"></canvas></div>
         <div class="ficha"><h2 data-t="ejercicios.taller_de_ejercicios">Taller de ejercicios</h2><p class="resumen" id="resueltos-menu"></p></div>
       </a>
       <a class="tarjeta tarjeta-faro" href="terminal.html">
         <div class="escena"><canvas id="lumen-menu" width="16" height="16" aria-hidden="true"></canvas></div>
         <div class="ficha"><h2 data-t="menu.terminal_linux">Terminal Linux</h2><p data-t="menu.aprende_la_terminal_con_lumen_en">Aprende la terminal con Lumen en El Faro.</p><p class="resumen" id="total-faro" data-t="menu.0_60_misiones">0 / 60 misiones</p></div>
-      </a>
-      <a class="tarjeta tarjeta-atalaya" href="retos.html">
-        <div class="escena"><canvas id="nix-menu" width="16" height="16" aria-hidden="true"></canvas></div>
-        <div class="ficha"><h2 data-t="atalaya.title">Operación Atalaya</h2><p data-t="atalaya.subtitle">Retos CTF de ciberseguridad con Nix, la lechuza vigía.</p><p id="total-atalaya" class="resumen"></p></div>
       </a>
       <a class="tarjeta robot" href="robot.html">
         <div class="escena"><canvas data-demo="robot" width="56" height="44" aria-hidden="true"></canvas></div>
@@ -63,6 +62,22 @@
       </a>
     </div>
     </section>
+    <section class="menu-seccion" aria-labelledby="ciberseguridad"><h2 id="ciberseguridad" data-t="menu.ciberseguridad">Ciberseguridad</h2>
+    <div class="tarjetas" id="tarjetas-ciberseguridad">
+      <a class="tarjeta tarjeta-atalaya" href="retos.html">
+        <div class="escena"><canvas id="nix-menu" width="16" height="16" aria-hidden="true"></canvas></div>
+        <div class="ficha"><h2 data-t="atalaya.title">Operación Atalaya</h2><p data-t="atalaya.subtitle">Retos CTF de ciberseguridad con Nix, la lechuza vigía.</p><p id="total-atalaya" class="resumen"></p></div>
+      </a>
+      <a class="tarjeta portada-ciberbash" href="ciberbash.html">
+        <div class="escena"><canvas id="nix-ciberbash-menu" width="16" height="16" aria-hidden="true"></canvas></div>
+        <div class="ficha"><h2 data-t="ciberbash.bash_ofensivo">Bash ofensivo</h2><p data-t="ciberbash.subtitle">Reconocimiento, permisos y ofuscación en la terminal, con Nix.</p><p class="resumen" id="total-ciberbash" data-t="ciberbash.24_pasos">0 / 24 pasos</p></div>
+      </a>
+      <a class="tarjeta portada-pyciber" href="ciberpython.html">
+        <div class="escena"><canvas id="nix-pyciber-menu" width="16" height="16" aria-hidden="true"></canvas></div>
+        <div class="ficha"><h2 data-t="pyciber.python_ofensivo">Python ofensivo</h2><p data-t="pyciber.subtitle">Contraseñas, cifrado César y generación de claves, con Nix.</p><p class="resumen" id="total-pyciber" data-t="pyciber.24_pasos">0 / 24 pasos</p></div>
+      </a>
+    </div>
+    </section>
     <footer class="pie-menu">
       <canvas id="corazon" width="7" height="7" aria-hidden="true"></canvas>
       <a href="creador.html" data-t="creador.sobre_el_creador">Sobre el creador</a>
@@ -70,28 +85,32 @@
       <span id="version-juego" class="version-juego"></span>
     </footer>
   </main>
-  <script src="js/idiomas/es.js?v=1.4.0"></script>
-  <script src="js/idiomas/en.js?v=1.4.0"></script>
-  <script src="js/idiomas/faro.js?v=1.4.0"></script>
-  <script src="js/comun/idioma.js?v=1.4.0"></script>
-  <script src="js/comun/pixel.js?v=1.4.0"></script>
-  <script src="js/comun/progreso.js?v=1.4.0"></script>
-  <script src="js/curso/progreso.js?v=1.4.0"></script>
-  <script src="js/curso/bash-progreso.js?v=1.4.0"></script>
-  <script src="js/curso/cursor.js?v=1.4.0"></script>
-  <script src="js/ejercicios/progreso.js?v=1.4.0"></script>
-  <script src="js/terminal/progreso.js?v=1.4.0"></script>
-  <script src="js/terminal/sprites.js?v=1.4.0"></script>
-  <script src="js/atalaya/progreso.js?v=1.4.0"></script>
-  <script src="js/atalaya/nix.js?v=1.4.0"></script>
-  <script src="js/sql/granja.js?v=1.4.0"></script>
-  <script src="js/sql/en/granja.js?v=1.4.0"></script>
-  <script src="js/sql/lecciones.js?v=1.4.0"></script>
-  <script src="js/sql/temas.js?v=1.4.0"></script>
-  <script src="js/sql/en/temas.js?v=1.4.0"></script>
-  <script src="js/sql/temas-seguridad.js?v=1.4.0"></script>
-  <script src="js/sql/en/temas-seguridad.js?v=1.4.0"></script>
-  <script src="js/sql/progreso.js?v=1.4.0"></script>
-  <script src="js/menu.js?v=1.4.0"></script>
+  <script src="js/idiomas/es.js?v=1.5.0"></script>
+  <script src="js/idiomas/en.js?v=1.5.0"></script>
+  <script src="js/idiomas/faro.js?v=1.5.0"></script>
+  <script src="js/comun/idioma.js?v=1.5.0"></script>
+  <script src="js/comun/pixel.js?v=1.5.0"></script>
+  <script src="js/comun/progreso.js?v=1.5.0"></script>
+  <script src="js/curso/progreso.js?v=1.5.0"></script>
+  <script src="js/curso/bash-progreso.js?v=1.5.0"></script>
+  <script src="js/curso/bashciber-progreso.js?v=1.5.0"></script>
+  <script src="js/curso/temas/formatos.js?v=1.5.0"></script>
+  <script src="js/curso/pyciber-temas.js?v=1.5.0"></script>
+  <script src="js/curso/pyciber-progreso.js?v=1.5.0"></script>
+  <script src="js/curso/cursor.js?v=1.5.0"></script>
+  <script src="js/ejercicios/progreso.js?v=1.5.0"></script>
+  <script src="js/terminal/progreso.js?v=1.5.0"></script>
+  <script src="js/terminal/sprites.js?v=1.5.0"></script>
+  <script src="js/atalaya/progreso.js?v=1.5.0"></script>
+  <script src="js/atalaya/nix.js?v=1.5.0"></script>
+  <script src="js/sql/granja.js?v=1.5.0"></script>
+  <script src="js/sql/en/granja.js?v=1.5.0"></script>
+  <script src="js/sql/lecciones.js?v=1.5.0"></script>
+  <script src="js/sql/temas.js?v=1.5.0"></script>
+  <script src="js/sql/en/temas.js?v=1.5.0"></script>
+  <script src="js/sql/temas-seguridad.js?v=1.5.0"></script>
+  <script src="js/sql/en/temas-seguridad.js?v=1.5.0"></script>
+  <script src="js/sql/progreso.js?v=1.5.0"></script>
+  <script src="js/menu.js?v=1.5.0"></script>
 </body>
 </html>

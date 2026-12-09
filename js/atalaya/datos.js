@@ -25,7 +25,7 @@ solucion incluye la entrega. cierre.comandos contiene nombres de órdenes.
 */
 (function (CR) {
 'use strict';
-const categorias = ['A', 'B', 'C', 'D', 'E'];
+const categorias = ['A', 'B', 'C', 'D', 'E', 'F'];
 const porIdioma = { es: {}, en: {} };
 function registrar(categoria, idiomas) {
   for (const idioma of ['es', 'en']) porIdioma[idioma][categoria] = idiomas[idioma];

@@ -154,6 +154,69 @@ const ejercicios = [
       "try"
     ],
     "ejemplo": "[\"4\", \"error\", \"-2\", \"7\"] → 9"
+  },
+  {
+    "id": "errores-5",
+    "tema": "errores",
+    "tipo": "disena",
+    "dificultad": 1,
+    "titulo": "Safe square root",
+    "enunciado": [
+      "Design safe_sqrt(n). If n is negative, raise ValueError(\"Negative number\"). Otherwise, return its square root."
+    ],
+    "codigo": "",
+    "solucion": "import math\ndef safe_sqrt(n):\n    if n < 0:\n        raise ValueError(\"Negative number\")\n    return math.sqrt(n)",
+    "pruebas": [
+      {
+        "llamada": "safe_sqrt(9)",
+        "salida": "3.0",
+        "codigo": "print(safe_sqrt(9))",
+        "tipo": "float"
+      },
+      {
+        "llamada": "safe_sqrt(0)",
+        "salida": "0.0",
+        "codigo": "print(safe_sqrt(0))",
+        "tipo": "float"
+      },
+      {
+        "llamada": "safe_sqrt(-4)",
+        "salida": "Negative number",
+        "codigo": "try:\n    safe_sqrt(-4)\nexcept ValueError as e:\n    print(str(e))\nelse:\n    print(\"ValueError was not raised\")"
+      }
+    ],
+    "pistas": [
+      "Check the sign before computing the root.",
+      "Use raise with the exact message."
+    ],
+    "ejemplo": "safe_sqrt(-4) → ValueError(\"Negative number\")"
+  },
+  {
+    "id": "errores-6",
+    "tema": "errores",
+    "tipo": "crea",
+    "dificultad": 2,
+    "titulo": "Grades within range",
+    "enunciado": [
+      "Convert each text in grades to float and add only the ones from 0 to 10 inclusive, skipping the ones that fail with ValueError. Keep the first line."
+    ],
+    "codigo": "grades = [\"8\", \"12\", \"bad\", \"5.5\"]",
+    "solucion": "grades = [\"8\", \"12\", \"bad\", \"5.5\"]\ntotal = 0\nfor text in grades:\n    try:\n        value = float(text)\n    except ValueError:\n        continue\n    if 0 <= value <= 10:\n        total += value\nprint(total)",
+    "salidaEsperada": "13.5",
+    "requiere": [
+      "try"
+    ],
+    "datos": [
+      {
+        "linea": "grades = [\"20\", \"-1\", \"3\"]",
+        "salida": "3.0"
+      }
+    ],
+    "pistas": [
+      "Use try around the conversion.",
+      "Check the range before adding."
+    ],
+    "ejemplo": "[\"8\", \"12\", \"bad\", \"5.5\"] → 13.5"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

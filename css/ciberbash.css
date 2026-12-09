@@ -1,0 +1,27 @@
+.curso-ciberbash .argumentos { display: flex; gap: .5rem; align-items: center; margin-bottom: .65rem; }
+.curso-ciberbash input { min-width: 0; max-width: 100%; font: inherit; }
+.curso-ciberbash .guia canvas { flex: 0 0 47px; width: 47px; height: 47px; image-rendering: pixelated; }
+.curso-ciberbash .bocadillo strong { color: #ff9e75; }
+.curso-ciberbash #final-curso canvas { margin-inline: auto; }
+.curso-ciberbash #nix-final { width: 96px; height: 96px; image-rendering: pixelated; }
+.curso-ciberbash #progreso-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+.curso-ciberbash #progreso-temas li { display: grid; gap: .35rem; }
+.curso-ciberbash #progreso-temas progress { width: 100%; accent-color: var(--acento); }
+.curso-ciberbash .terminal pre { color: #7fd9ff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.curso-ciberbash .terminal .error { color: #ff9a9a; }
+.curso-ciberbash .terminal .guia-error { color: #c0bdc7; }
+.curso-ciberbash #archivos { padding-inline-start: .5em; list-style: none; font-family: monospace; overflow-wrap: anywhere; }
+.curso-ciberbash #archivos .nuevo { color: #7fd9ff; }
+.curso-ciberbash #archivos .modificado { color: #ffe5a0; }
+.curso-ciberbash #archivos .borrado { color: #ff9a9a; text-decoration: line-through; }
+.curso-ciberbash #resumen pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tarjeta.portada-ciberbash {
+  --marco: #64558c;
+  --tema: #ff9e75;
+  --escena: #1b1530;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-ciberbash .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-ciberbash .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }
+.curso-ciberbash { --acento: #7fd9ff; --fondo: #161320; }

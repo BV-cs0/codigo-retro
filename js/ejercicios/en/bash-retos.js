@@ -484,6 +484,320 @@ const ejercicios = [
       "Check the cases with the arguments shown."
     ],
     "idioma": "en"
+  },
+  {
+    "args": [
+      "3",
+      "4"
+    ],
+    "casos": [
+      {
+        "args": [
+          "10",
+          "-2"
+        ],
+        "salida": "8\n"
+      }
+    ],
+    "requiere": [
+      "aritmetica"
+    ],
+    "id": "bash-16",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "crea",
+    "dificultad": 1,
+    "titulo": "Sum of two arguments",
+    "enunciado": [
+      "Print the sum of the first two arguments using arithmetic."
+    ],
+    "codigo": "",
+    "solucion": "echo \"$(($1 + $2))\"",
+    "salidaEsperada": "7\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "5"
+    ],
+    "casos": [
+      {
+        "args": [
+          "3"
+        ],
+        "salida": ""
+      }
+    ],
+    "requiere": [
+      "if"
+    ],
+    "id": "bash-17",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "completa",
+    "dificultad": 1,
+    "titulo": "At least 5",
+    "enunciado": [
+      "Fill the gap with -ge so values from 5 upward are accepted."
+    ],
+    "codigo": "if [ \"$1\" ___ 5 ]; then echo accepted; fi",
+    "solucion": "if [ \"$1\" -ge 5 ]; then echo accepted; fi",
+    "salidaEsperada": "accepted\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "Lumen"
+    ],
+    "id": "bash-18",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "arregla",
+    "dificultad": 1,
+    "titulo": "An unclosed quote",
+    "enunciado": [
+      "Close the string to greet using the first argument."
+    ],
+    "codigo": "echo \"Hello, $1",
+    "solucion": "echo \"Hello, $1\"",
+    "salidaEsperada": "Hello, Lumen\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "3"
+    ],
+    "requiere": [
+      "if"
+    ],
+    "id": "bash-19",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "arregla",
+    "dificultad": 2,
+    "titulo": "Missing then",
+    "enunciado": [
+      "Separate the condition from its block with ; then."
+    ],
+    "codigo": "if [ \"$1\" -gt 0 ]\necho positive\nfi",
+    "solucion": "if [ \"$1\" -gt 0 ]; then\necho positive\nfi",
+    "salidaEsperada": "positive\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "3"
+    ],
+    "casos": [
+      {
+        "args": [
+          "1"
+        ],
+        "salida": "1\n"
+      }
+    ],
+    "requiere": [
+      "for",
+      "aritmetica"
+    ],
+    "id": "bash-20",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "crea",
+    "dificultad": 2,
+    "titulo": "Count upward",
+    "enunciado": [
+      "Count from 1 to $1 with for (( )), one number per line."
+    ],
+    "codigo": "",
+    "solucion": "for (( i=1; i<=$1; i++ )); do echo \"$i\"; done",
+    "salidaEsperada": "1\n2\n3\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "6"
+    ],
+    "casos": [
+      {
+        "args": [
+          "1"
+        ],
+        "salida": ""
+      }
+    ],
+    "requiere": [
+      "while",
+      "aritmetica"
+    ],
+    "id": "bash-21",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "crea",
+    "dificultad": 2,
+    "titulo": "Even numbers up to N",
+    "enunciado": [
+      "Print the even numbers from 2 to $1 with while."
+    ],
+    "codigo": "",
+    "solucion": "n=2\nwhile [ \"$n\" -le \"$1\" ]; do\n  echo \"$n\"\n  n=$((n + 2))\ndone",
+    "salidaEsperada": "2\n4\n6\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "10",
+      "2"
+    ],
+    "casos": [
+      {
+        "args": [
+          "-4",
+          "-2"
+        ],
+        "salida": "-4\n"
+      }
+    ],
+    "requiere": [
+      "funcion",
+      "if"
+    ],
+    "id": "bash-22",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "disena",
+    "dificultad": 2,
+    "titulo": "The smaller of two numbers",
+    "enunciado": [
+      "Define smaller a b. Print the smaller integer and call the function with the script arguments."
+    ],
+    "codigo": "",
+    "solucion": "smaller() { if [ \"$1\" -lt \"$2\" ]; then echo \"$1\"; else echo \"$2\"; fi; }\nsmaller \"$1\" \"$2\"",
+    "salidaEsperada": "2\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "fs": {
+      "a.txt": "a",
+      "class notes.txt": "b",
+      "ignore.log": "c"
+    },
+    "archivos": {
+      "~/backup/a.txt": {
+        "exacto": "a"
+      },
+      "~/backup/class notes.txt": {
+        "exacto": "b"
+      },
+      "~/backup/ignore.log": {
+        "existe": false
+      },
+      "a.txt": {
+        "exacto": "a"
+      }
+    },
+    "id": "bash-23",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "crea",
+    "dificultad": 2,
+    "titulo": "Copy text files",
+    "enunciado": [
+      "Copy the .txt files to ~/backup. Create the folder if needed and keep the original files."
+    ],
+    "codigo": "",
+    "solucion": "mkdir -p ~/backup\ncp *.txt ~/backup/",
+    "salidaEsperada": "",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "data"
+    ],
+    "fs": {
+      "data/a.log": "",
+      "data/b.log": "",
+      "data/c.txt": "",
+      "data/sub/": null
+    },
+    "requiere": [
+      "for",
+      "test-archivo"
+    ],
+    "id": "bash-24",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "crea",
+    "dificultad": 3,
+    "titulo": "Files by extension",
+    "enunciado": [
+      "Count the .log files and the other files inside $1. Print the number of .log files first, then the rest, each on its own line."
+    ],
+    "codigo": "",
+    "solucion": "l=0\no=0\nfor f in \"$1\"/*; do\n  if [ -f \"$f\" ]; then\n    if [[ $f == *.log ]]; then l=$((l+1)); else o=$((o+1)); fi\n  fi\ndone\nprintf \"%d\\n%d\\n\" \"$l\" \"$o\"",
+    "salidaEsperada": "2\n1\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
+  },
+  {
+    "args": [
+      "words.txt"
+    ],
+    "fs": {
+      "words.txt": "sun sun sun light sea\nsun sea\n"
+    },
+    "id": "bash-25",
+    "lenguaje": "bash",
+    "tema": "bash",
+    "tipo": "crea",
+    "dificultad": 3,
+    "titulo": "The most repeated word",
+    "enunciado": [
+      "Split the words in $1 by newlines. Print the uniq -c row for the most repeated word."
+    ],
+    "codigo": "",
+    "solucion": "tr \" \" \"\\n\" < \"$1\" | grep -v \"^$\" | sort | uniq -c | sort -rn | head -1",
+    "salidaEsperada": "      4 sun\n",
+    "pistas": [
+      "Try one command at a time and check the output.",
+      "Check the cases with the arguments shown."
+    ],
+    "idioma": "en"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

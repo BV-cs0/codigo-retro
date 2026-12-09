@@ -152,6 +152,64 @@ const ejercicios = [
       "range already stops before its end value."
     ],
     "ejemplo": "[\"sun\", \"moon\"] → sun and moon on separate lines."
+  },
+  {
+    "id": "listas-6",
+    "tema": "listas",
+    "tipo": "completa",
+    "dificultad": 1,
+    "titulo": "The last item",
+    "enunciado": [
+      "Fill in the index to print the last number in numbers."
+    ],
+    "codigo": "numbers = [4, 8, 15]\nprint(numbers[___])",
+    "solucion": "numbers = [4, 8, 15]\nprint(numbers[-1])",
+    "salidaEsperada": "15",
+    "pistas": [
+      "Negative indexes count from the end.",
+      "Index -1 is the last item."
+    ],
+    "ejemplo": "[4, 8, 15] → 15"
+  },
+  {
+    "id": "listas-7",
+    "tema": "listas",
+    "tipo": "disena",
+    "dificultad": 2,
+    "titulo": "Sum of a list",
+    "enunciado": [
+      "Design add_list(items). Return the sum of its items without using sum()."
+    ],
+    "codigo": "",
+    "solucion": "def add_list(items):\n    total = 0\n    for n in items:\n        total += n\n    return total",
+    "prohibe": [
+      "sum"
+    ],
+    "pruebas": [
+      {
+        "llamada": "add_list([1, 2, 3])",
+        "salida": "6",
+        "codigo": "print(add_list([1, 2, 3]))",
+        "tipo": "numero"
+      },
+      {
+        "llamada": "add_list([])",
+        "salida": "0",
+        "codigo": "print(add_list([]))",
+        "tipo": "numero"
+      },
+      {
+        "llamada": "add_list([-5, 5])",
+        "salida": "0",
+        "codigo": "print(add_list([-5, 5]))",
+        "tipo": "numero"
+      }
+    ],
+    "pistas": [
+      "Start the total at zero.",
+      "Add each item to the total."
+    ],
+    "ejemplo": "add_list([1, 2, 3]) → 6"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

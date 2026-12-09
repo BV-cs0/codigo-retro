@@ -256,19 +256,58 @@ function probarCursoEnIngles(prueba) {
   });
 }
 function probarTaller(prueba) {
+  prueba('Taller en pantalla · SQL: filtro, tablas, ejecutar y comprobar', () => {
+    const { ids } = cargar('ejercicios.html');
+    ids['filtro-lenguaje'].value = 'sql';
+    ids['filtro-lenguaje'].onchange();
+    assert.equal(ids['fichas-taller'].children.length, 16);
+    ids['fichas-taller'].children[0].click();
+    assert.equal(ids['titulo-ejercicio'].textContent, 'Todos los juegos');
+    assert.match(ids.ejemplo.textContent, /^Tablas juegos \(id, titulo, genero, lanzamiento, precio\) · partidas/);
+    escribir(ids, 'SELECT titulo FROM juegos LIMIT 2;');
+    ids.ejecutar.click();
+    assert.equal(ids.salida.textContent, 'titulo\n-------\nPac-Man\nTetris\n');
+    ids.comprobar.click();
+    assert.equal(ids['titular-veredicto'].textContent, '✘ Todavía no');
+    escribir(ids, 'SELECT titulo, precio FROM juegos;');
+    ids.comprobar.click();
+    assert.equal(ids['titular-veredicto'].textContent, '✔ ¡Correcto!');
+    escribir(ids, "UPDATE juegos SET precio = 1 WHERE id = 99; SELECT nada FROM juegos;");
+    ids.ejecutar.click();
+    assert.equal(ids.salida.textContent, 'Filas cambiadas: 0\n');
+    assert.equal(ids['error-consola'].textContent, 'no such column: nada');
+  });
+  prueba('Taller en pantalla · Ciberseguridad mezcla lenguajes y muestra los parámetros SQL', () => {
+    const { ids } = cargar('ejercicios.html');
+    ids['filtro-tema'].value = 'ciber';
+    ids['filtro-tema'].onchange();
+    assert.equal(ids['fichas-taller'].children.length, 20);
+    ids['filtro-lenguaje'].value = 'sql';
+    ids['filtro-lenguaje'].onchange();
+    assert.equal(ids['fichas-taller'].children.length, 6);
+    ids['fichas-taller'].children[5].click();
+    assert.equal(ids['titulo-ejercicio'].textContent, 'Un parámetro en lugar del texto');
+    assert.match(ids.ejemplo.textContent, /\nParámetros \["ana"\]$/);
+    escribir(ids, 'SELECT nombre FROM usuarios WHERE nombre = ?;');
+    ids.ejecutar.click();
+    assert.equal(ids.salida.textContent, 'nombre\n------\nana\n');
+    escribir(ids, 'SELECT nombre, rol FROM usuarios WHERE nombre = ?;');
+    ids.comprobar.click();
+    assert.equal(ids['titular-veredicto'].textContent, '✔ ¡Correcto!');
+  });
   prueba('Taller en pantalla · fichas, filtros y progreso compartido en inglés', () => {
     const memoria = new Map();
     const storage = { getItem: id => memoria.get(id), setItem: (id, valor) => memoria.set(id, valor) };
     const en = cargar('ejercicios.html', storage, {}, 'en').ids;
-    assert.equal(en['fichas-taller'].children.length, 70);
+    assert.equal(en['fichas-taller'].children.length, 130);
     assert.ok(en['filtro-tema'].children.some(n => n.value === 'bash' && n.textContent === 'Bash Scripting'));
     assert.ok(en['filtro-dificultad'].children.some(n => n.value === 1 && n.textContent === '★ Easy'));
     en['filtro-lenguaje'].value = 'bash';
     en['filtro-lenguaje'].onchange();
-    assert.equal(en['fichas-taller'].children.length, 15);
+    assert.equal(en['fichas-taller'].children.length, 31);
     en['filtro-lenguaje'].value = 'python';
     en['filtro-lenguaje'].onchange();
-    assert.equal(en['fichas-taller'].children.length, 55);
+    assert.equal(en['fichas-taller'].children.length, 83);
     en['fichas-taller'].children[0].click();
     assert.equal(en['titulo-ejercicio'].textContent, 'A text frame');
     en.pista.click();
@@ -281,22 +320,22 @@ function probarTaller(prueba) {
     es['fichas-taller'].children[0].click();
     assert.equal(es['titulo-ejercicio'].textContent, 'Un marco de texto');
     assert.equal(es.codigo.value, '');
-    assert.equal(cargar('index.html', storage).ids['resueltos-menu'].textContent, '1 / 70 resueltos');
+    assert.equal(cargar('index.html', storage).ids['resueltos-menu'].textContent, '1 / 130 resueltos');
   });
   prueba('Taller en pantalla · filtros, pistas, solución asistida y persistencia', () => {
     const memoria = new Map();
     const storage = { getItem: id => memoria.get(id), setItem: (id, valor) => memoria.set(id, valor) };
     const { ids } = cargar('ejercicios.html', storage);
-    assert.equal(ids['fichas-taller'].children.length, 70);
+    assert.equal(ids['fichas-taller'].children.length, 130);
     ids['filtro-lenguaje'].value = 'bash';
     ids['filtro-lenguaje'].onchange();
-    assert.equal(ids['fichas-taller'].children.length, 15);
+    assert.equal(ids['fichas-taller'].children.length, 31);
     ids['filtro-lenguaje'].value = 'python';
     ids['filtro-lenguaje'].onchange();
-    assert.equal(ids['fichas-taller'].children.length, 55);
+    assert.equal(ids['fichas-taller'].children.length, 83);
     ids['filtro-tema'].value = 'primeros';
     ids['filtro-tema'].onchange();
-    assert.equal(ids['fichas-taller'].children.length, 4);
+    assert.equal(ids['fichas-taller'].children.length, 6);
     ids['fichas-taller'].children[0].click();
     ids.pista.click();
     const primera = ids.ayuda.textContent;
@@ -314,7 +353,7 @@ function probarTaller(prueba) {
     assert.equal(ids['siguiente-ejercicio'].hidden, false);
     ids.volver.click();
     assert.match(ids['fichas-taller'].children[0].className, /ayudado/);
-    assert.equal(cargar('index.html', storage).ids['resueltos-menu'].textContent, '1 / 70 resueltos');
+    assert.equal(cargar('index.html', storage).ids['resueltos-menu'].textContent, '1 / 130 resueltos');
   });
   prueba('Taller en pantalla · ordenar con teclado y sin editor de texto', () => {
     const { ids } = cargar('ejercicios.html');
@@ -605,10 +644,10 @@ function probarAtalaya(prueba) {
       ids['cerrar-reto'].click();
     }
     assert.equal(ids.final.open, true);
-    assert.equal(ids['final-total'].textContent, '20 / 20 retos · 4675 puntos');
+    assert.equal(ids['final-total'].textContent, '26 / 26 retos · 6275 puntos');
     const en = cargar('retos.html', storage, {}, 'en').ids;
     assert.equal(en.etica.open, undefined);
-    assert.equal(en.total.textContent, '20 / 20 challenges · 4675 points');
+    assert.equal(en.total.textContent, '26 / 26 challenges · 6275 points');
     assert.match(en.prompt.textContent, /^analyst@watchtower/);
     en['abrir-etica'].click();
     assert.equal(en.etica.open, true);

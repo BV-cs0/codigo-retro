@@ -263,6 +263,86 @@ const ejercicios = [
       "input"
     ],
     "ejemplo": "2, 4, end → 3.0"
+  },
+  {
+    "id": "entrada-5",
+    "tema": "entrada",
+    "tipo": "disena",
+    "dificultad": 1,
+    "titulo": "The area of a circle",
+    "enunciado": [
+      "Design circle_area(radius). Use math.pi to return the area rounded to two decimal places."
+    ],
+    "codigo": "",
+    "solucion": "import math\ndef circle_area(radius):\n    return round(math.pi * radius ** 2, 2)",
+    "pruebas": [
+      {
+        "llamada": "circle_area(1)",
+        "salida": "3.14",
+        "codigo": "print(circle_area(1))",
+        "tipo": "float"
+      },
+      {
+        "llamada": "circle_area(2)",
+        "salida": "12.57",
+        "codigo": "print(circle_area(2))",
+        "tipo": "float"
+      },
+      {
+        "llamada": "circle_area(0)",
+        "salida": "0.0",
+        "codigo": "print(circle_area(0))",
+        "tipo": "float"
+      }
+    ],
+    "pistas": [
+      "Square the radius.",
+      "Round with round() to two decimal places."
+    ],
+    "ejemplo": "circle_area(1) → 3.14"
+  },
+  {
+    "id": "entrada-6",
+    "tema": "entrada",
+    "tipo": "crea",
+    "dificultad": 2,
+    "titulo": "Confirm password",
+    "enunciado": [
+      "Read two texts with input() without prompts. Print Match if they are equal, or No match otherwise."
+    ],
+    "codigo": "",
+    "solucion": "p1 = input()\np2 = input()\nif p1 == p2:\n    print(\"Match\")\nelse:\n    print(\"No match\")",
+    "requiere": [
+      "input"
+    ],
+    "casos": [
+      {
+        "entradas": [
+          "abc",
+          "abc"
+        ],
+        "salida": "Match"
+      },
+      {
+        "entradas": [
+          "abc",
+          "xyz"
+        ],
+        "salida": "No match"
+      },
+      {
+        "entradas": [
+          "",
+          ""
+        ],
+        "salida": "Match"
+      }
+    ],
+    "pistas": [
+      "Read each text with a separate call.",
+      "Compare the two texts with =="
+    ],
+    "ejemplo": "abc, abc → Match"
   }
 ];
 if (typeof module !== 'undefined') module.exports = ejercicios;

@@ -176,6 +176,64 @@
         "Crea una lista vacía para cada inicial nueva."
       ],
       "ejemplo": "['sol', 'luna', 'sal'] → {'s': ['sol', 'sal'], 'l': ['luna']}"
+    },
+    {
+      "id": "diccionarios-6",
+      "tema": "diccionarios",
+      "tipo": "completa",
+      "dificultad": 1,
+      "titulo": "¿Está la clave?",
+      "enunciado": [
+        "Completa el operador para comprobar si \"Ana\" está en notas."
+      ],
+      "codigo": "notas = {\"Ana\": 8}\nprint(\"Ana\" ___ notas)",
+      "solucion": "notas = {\"Ana\": 8}\nprint(\"Ana\" in notas)",
+      "salidaEsperada": "True",
+      "pistas": [
+        "Usa in para comprobar una clave.",
+        "in devuelve True o False."
+      ],
+      "ejemplo": "{\"Ana\": 8} → True"
+    },
+    {
+      "id": "diccionarios-7",
+      "tema": "diccionarios",
+      "tipo": "disena",
+      "dificultad": 2,
+      "titulo": "La suma de los valores",
+      "enunciado": [
+        "Diseña total_valores(d). Devuelve la suma de los valores del diccionario sin usar sum()."
+      ],
+      "codigo": "",
+      "solucion": "def total_valores(d):\n    total = 0\n    for valor in d.values():\n        total += valor\n    return total",
+      "prohibe": [
+        "sum"
+      ],
+      "pruebas": [
+        {
+          "llamada": "total_valores({\"a\": 1, \"b\": 2})",
+          "salida": "3",
+          "codigo": "print(total_valores({\"a\": 1, \"b\": 2}))",
+          "tipo": "numero"
+        },
+        {
+          "llamada": "total_valores({})",
+          "salida": "0",
+          "codigo": "print(total_valores({}))",
+          "tipo": "numero"
+        },
+        {
+          "llamada": "total_valores({\"x\": -5})",
+          "salida": "-5",
+          "codigo": "print(total_valores({\"x\": -5}))",
+          "tipo": "numero"
+        }
+      ],
+      "pistas": [
+        "Recorre los valores con values().",
+        "Suma cada valor al total."
+      ],
+      "ejemplo": "total_valores({\"a\": 1, \"b\": 2}) → 3"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;

@@ -24,6 +24,8 @@
 #recuerda h3 { color: var(--acento); font-size: .9rem; }
 #opciones { display: grid; gap: .4rem; margin-top: .5rem; }
 #opciones button { white-space: pre-wrap; text-align: left; }
+#opciones button.acierto { border-color: #75d791; background: #1d3b26; color: #bdf9c8; opacity: 1; }
+#opciones button.error { border-color: #ff8a8a; background: #3d1d1d; color: #ffcccc; opacity: 1; }
 .curso .editor { height: 290px; }
 .curso .cadena { color: #b5f7b8; }
 .terminal { background: #0b110d; color: #b2f6bc; padding: .65rem; min-height: 5rem; max-height: 16rem; overflow: auto; }

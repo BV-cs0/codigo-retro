@@ -11,8 +11,10 @@
   const temas = {
     primeros: traducir("ejercicios.primeros_pasos"), variables: traducir("comun.variables"), condiciones: traducir("comun.condiciones"), bucles: traducir("comun.bucles"),
     listas: traducir("ejercicios.listas"), funciones: traducir("comun.funciones"), textos: traducir("ejercicios.textos"), diccionarios: traducir("ejercicios.diccionarios"), errores: traducir("ejercicios.errores"),
-    entrada: traducir("ejercicios.input_y_modulos"), proyecto: traducir("ejercicios.proyecto_final_adivina_el_numero"), retos: traducir("ejercicios.retos_finales"), bash: traducir("ejercicios.scripting_con_bash")
+    entrada: traducir("ejercicios.input_y_modulos"), proyecto: traducir("ejercicios.proyecto_final_adivina_el_numero"), retos: traducir("ejercicios.retos_finales"), bash: traducir("ejercicios.scripting_con_bash"),
+    sql: traducir("ejercicios.consultas_con_sql"), ciber: traducir("ejercicios.ciberseguridad")
   };
+  const validadores = { bash: window.CR.ValidarBash, sql: window.CR.ValidarTallerSQL };
   const tipos = { crea: traducir("ejercicios.crea"), disena: traducir("ejercicios.disena"), completa: traducir("ejercicios.completa"), ordena: traducir("ejercicios.ordena"), arregla: traducir("ejercicios.arregla") };
   const dificultad = n => '★'.repeat(n) + ' ' + [traducir("ejercicios.facil"), traducir("ejercicios.media"), traducir("ejercicios.dificil")][n - 1];
   let ficha, lineas, pistas;
@@ -82,7 +84,10 @@
     $('enunciado').replaceChildren(...e.enunciado.map(p => nodo('p', p)));
     const ejemplo = e.ejemplo ?? (e.lenguaje === 'bash' ?
       [e.args && traducir("ejercicios.argumentos") + JSON.stringify(e.args), e.entradas && traducir("ejercicios.entradas") + JSON.stringify(e.entradas),
-        e.fs && traducir("ejercicios.archivos") + Object.keys(e.fs).join(', ')].filter(Boolean).join('\n') : '');
+        e.fs && traducir("ejercicios.archivos") + Object.keys(e.fs).join(', ')].filter(Boolean).join('\n') :
+      e.lenguaje === 'sql' ? [traducir("ejercicios.tablas") + Object.entries(e.bd.tablas)
+        .map(([nombre, t]) => nombre + ' (' + t.columnas.map(c => c.nombre).join(', ') + ')').join(' · '),
+        e.parametros && traducir("ejercicios.parametros") + JSON.stringify(e.parametros)].filter(Boolean).join('\n') : '');
     $('ejemplo').textContent = ejemplo;
     $('ejemplo').hidden = !ejemplo;
     $('ayuda').textContent = '';
@@ -156,7 +161,7 @@
   }
   function comprobar() {
     Sonido.activar();
-    const r = (ficha.lenguaje === 'bash' ? window.CR.ValidarBash : ValidarTaller).comprobar(ficha, codigoActual());
+    const r = (validadores[ficha.lenguaje] || ValidarTaller).comprobar(ficha, codigoActual());
     const estado = P.estado(ficha.id);
     if (r.ok) {
       P.guardar(ficha.id, { resuelto: estado.resuelto || 'autonomo' });
@@ -206,7 +211,7 @@
   for (const [id, tema] of Object.entries(temas)) opcion('filtro-tema', id, tema);
   for (const n of [1, 2, 3]) opcion('filtro-dificultad', n, dificultad(n));
   for (const id of ['filtro-tema', 'filtro-dificultad', 'filtro-estado', 'filtro-lenguaje']) $(id).onchange = () => lista(false);
-  if (location.hash === '#bash') $('filtro-lenguaje').value = 'bash';
+  if (['#bash', '#sql'].includes(location.hash)) $('filtro-lenguaje').value = location.hash.slice(1);
   editor.configurar({ curso: true, ordenes: [] }, '');
   lista(false);
   sonido();

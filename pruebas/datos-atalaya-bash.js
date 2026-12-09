@@ -1,6 +1,6 @@
 'use strict';
 require('../js/shell/ejecutor');
-for (const archivo of ['datos', 'categoria-a', 'categoria-b', 'categoria-c', 'categoria-d', 'categoria-e'])
+for (const archivo of ['datos', 'categoria-a', 'categoria-b', 'categoria-c', 'categoria-d', 'categoria-e', 'categoria-f'])
   require('../js/atalaya/' + archivo);
 
 const { Atalaya, Shell } = globalThis.CR;

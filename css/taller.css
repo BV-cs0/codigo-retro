@@ -39,6 +39,9 @@
 .tarjeta.proximamente { --marco: #54476a; --tema: var(--suave); }
 .tarjeta.proximamente:hover { transform: none; border-color: var(--marco); }
 .tarjeta-taller { --marco: #60916f; }
-.formas-apoyo .tarjeta, .tarjeta.proximamente, .tarjeta-taller { display: flex; }
+.formas-apoyo .tarjeta, .tarjeta.proximamente { display: flex; }
+.tarjeta-taller { display: grid; grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr); }
+.tarjeta-taller .escena { background: #1d3324; min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.tarjeta-taller .escena canvas { width: min(90%, 100px); }
 .pie-menu a { text-decoration: underline; }
 #titulo-ejercicio { margin-bottom: .8rem; }

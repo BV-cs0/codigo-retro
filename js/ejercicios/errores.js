@@ -154,6 +154,69 @@
         "try"
       ],
       "ejemplo": "[\"4\", \"error\", \"-2\", \"7\"] → 9"
+    },
+    {
+      "id": "errores-5",
+      "tema": "errores",
+      "tipo": "disena",
+      "dificultad": 1,
+      "titulo": "Raíz segura",
+      "enunciado": [
+        "Diseña raiz_segura(n). Si n es negativo, lanza ValueError(\"Número negativo\"). Si no, devuelve su raíz cuadrada."
+      ],
+      "codigo": "",
+      "solucion": "import math\ndef raiz_segura(n):\n    if n < 0:\n        raise ValueError(\"Número negativo\")\n    return math.sqrt(n)",
+      "pruebas": [
+        {
+          "llamada": "raiz_segura(9)",
+          "salida": "3.0",
+          "codigo": "print(raiz_segura(9))",
+          "tipo": "float"
+        },
+        {
+          "llamada": "raiz_segura(0)",
+          "salida": "0.0",
+          "codigo": "print(raiz_segura(0))",
+          "tipo": "float"
+        },
+        {
+          "llamada": "raiz_segura(-4)",
+          "salida": "Número negativo",
+          "codigo": "try:\n    raiz_segura(-4)\nexcept ValueError as e:\n    print(str(e))\nelse:\n    print(\"No se lanzó ValueError\")"
+        }
+      ],
+      "pistas": [
+        "Comprueba el signo antes de calcular la raíz.",
+        "Usa raise con el mensaje exacto."
+      ],
+      "ejemplo": "raiz_segura(-4) → ValueError(\"Número negativo\")"
+    },
+    {
+      "id": "errores-6",
+      "tema": "errores",
+      "tipo": "crea",
+      "dificultad": 2,
+      "titulo": "Notas dentro de rango",
+      "enunciado": [
+        "Convierte cada texto de notas a float y suma solo las que estén entre 0 y 10 inclusive, ignorando las que fallen con ValueError. Conserva la primera línea."
+      ],
+      "codigo": "notas = [\"8\", \"12\", \"vacio\", \"5.5\"]",
+      "solucion": "notas = [\"8\", \"12\", \"vacio\", \"5.5\"]\ntotal = 0\nfor texto in notas:\n    try:\n        valor = float(texto)\n    except ValueError:\n        continue\n    if 0 <= valor <= 10:\n        total += valor\nprint(total)",
+      "salidaEsperada": "13.5",
+      "requiere": [
+        "try"
+      ],
+      "datos": [
+        {
+          "linea": "notas = [\"20\", \"-1\", \"3\"]",
+          "salida": "3.0"
+        }
+      ],
+      "pistas": [
+        "Usa try alrededor de la conversión.",
+        "Comprueba el rango antes de sumar."
+      ],
+      "ejemplo": "[\"8\", \"12\", \"vacio\", \"5.5\"] → 13.5"
     }
   ];
   if (typeof module !== 'undefined') module.exports = ejercicios;
