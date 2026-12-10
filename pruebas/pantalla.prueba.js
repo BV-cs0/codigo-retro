@@ -29,6 +29,7 @@ class Nodo {
     this.emitir('click');
   }
   focus() {}
+  scrollIntoView() { this.visto = true; }
   setSelectionRange(inicio, fin) { this.selectionStart = inicio; this.selectionEnd = fin; }
   setRangeText(texto, inicio, fin, modo) {
     this.value = this.value.slice(0, inicio) + texto + this.value.slice(fin);
@@ -42,7 +43,8 @@ class Nodo {
   close() { this.open = false; this.emitir('close'); }
 }
 
-function cargar(archivo, storage, datos = {}, idioma = 'es') {
+// Por defecto la pantalla es estrecha, como un móvil. Con ancha = true, como un ordenador.
+function cargar(archivo, storage, datos = {}, idioma = 'es', ancha = false) {
   const raiz = join(__dirname, '..');
   const html = readFileSync(join(raiz, archivo), 'utf8');
   const ids = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, new Nodo()]));
@@ -63,7 +65,7 @@ function cargar(archivo, storage, datos = {}, idioma = 'es') {
       querySelectorAll: selector => /^\[data-(?:t(?:-|\])|idioma)/.test(selector) ? [] : retratos,
       querySelector: () => crt
     },
-    localStorage: storage, matchMedia: () => ({ matches: true }),
+    localStorage: storage, matchMedia: consulta => ({ matches: !(ancha && consulta.includes('max-width')) }),
     addEventListener(tipo, evento) { eventos[tipo] = evento; },
     URL, TextEncoder, TextDecoder, btoa, atob, location: ubicacion, getSelection: () => '', getComputedStyle: () => ({ fontSize: '16px' }),
     setTimeout(funcion) { pendientes.set(++contador, funcion); return contador; },
@@ -652,6 +654,19 @@ function probarAtalaya(prueba) {
     en['abrir-etica'].click();
     assert.equal(en.etica.open, true);
     assert.equal(cargar('index.html', storage, {}, 'en').ids['total-atalaya'].textContent, en.total.textContent);
+  });
+  prueba('Atalaya en pantalla · en el móvil la lista va plegada y no tapa el reto', () => {
+    const datos = new Map();
+    const storage = { getItem: id => datos.get(id), setItem: (id, valor) => datos.set(id, valor) };
+    const movil = cargar('retos.html', storage).ids;
+    assert.equal(movil['lista-retos'].open, false);
+    movil['lista-retos'].open = true;
+    movil.categorias.children.flatMap(columna => columna.children.filter(n => n.tagName === 'BUTTON'))[3].click();
+    assert.match(movil['titulo-reto'].textContent, /^A4 · /);
+    assert.equal(movil['lista-retos'].open, false);
+    assert.equal(movil.guardia.visto, true);
+    const ordenador = cargar('retos.html', storage, {}, 'es', true).ids;
+    assert.equal(ordenador['lista-retos'].open, true);
   });
   prueba('Atalaya en pantalla · campo para pegar la bandera', () => {
     const datos = new Map();

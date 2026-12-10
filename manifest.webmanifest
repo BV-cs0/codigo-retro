@@ -1,0 +1,14 @@
+{
+  "name": "Código Retro",
+  "short_name": "Código Retro",
+  "description": "Aprende Python, Linux, Bash, SQL y ciberseguridad jugando.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171221",
+  "theme_color": "#171221",
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

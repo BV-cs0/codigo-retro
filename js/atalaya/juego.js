@@ -9,6 +9,8 @@ const progreso = ProgresoAtalaya.navegador();
 const input = $('linea'), salida = $('salida'), pantalla = $('pantalla');
 const cierre = $('cierre'), final = $('final'), etica = $('etica');
 let reto, sesion, pistas, pregunta, resuelto;
+// En el móvil la lista va plegada: abierta, deja el reto y la terminal varias pantallas más abajo.
+const estrecha = matchMedia('(max-width: 650px)');
 function nodo(tag, texto) {
   const n = document.createElement(tag);
   n.textContent = texto;
@@ -29,7 +31,7 @@ function tablero() {
         t('atalaya.points', { puntos: puntos || r.puntos }));
       boton.type = 'button';
       boton.setAttribute('aria-pressed', String(r === reto));
-      boton.addEventListener('click', () => iniciar(r, true));
+      boton.addEventListener('click', () => elegir(r));
       seccion.append(boton);
     }
     return seccion;
@@ -84,6 +86,14 @@ function iniciar(actual, enfocar = false) {
   chuleta([...reto.cierre.comandos, 'help', 'man', 'base64', 'xxd', 'md5sum', 'sha256sum',
     'curl', 'find', 'ls', 'sudo', idioma === 'en' ? 'submit' : 'enviar'], $('chuleta'));
   if (enfocar) input.focus();
+}
+function plegar() { $('lista-retos').open = !estrecha.matches; }
+function elegir(actual) {
+  if (!estrecha.matches) return iniciar(actual, true);
+  // Sin enfocar la terminal: el teclado del móvil taparía el enunciado.
+  iniciar(actual);
+  plegar();
+  $('guardia').scrollIntoView();
 }
 function actualizado() {
   progreso.resolver(reto.id, reto.puntos, pistas);
@@ -155,6 +165,8 @@ $('abrir-etica').addEventListener('click', () => etica.showModal());
 etica.addEventListener('cancel', e => { if (!progreso.etica()) e.preventDefault(); });
 $('aceptar-etica').addEventListener('click', () => { progreso.aceptar(); etica.close(); });
 Nix.animar($('nix'), $('nix-final'));
+estrecha.addEventListener?.('change', plegar);
+plegar();
 const inicial = retos.find(r => r.id === progreso.actual()) ?? retos[0];
 if (inicial) iniciar(inicial);
 else tablero();

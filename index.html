@@ -4,18 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-t="menu.codigo_retro">Código Retro</title>
-  <link rel="stylesheet" href="css/estilo.css?v=1.8.0">
-  <link rel="stylesheet" href="css/curso.css?v=1.8.0">
-  <link rel="stylesheet" href="css/bash.css?v=1.8.0">
-  <link rel="stylesheet" href="css/ciberbash.css?v=1.8.0">
-  <link rel="stylesheet" href="css/ciberpython.css?v=1.8.0">
-  <link rel="stylesheet" href="css/ciberred.css?v=1.8.0">
-  <link rel="stylesheet" href="css/ciberweb.css?v=1.8.0">
-  <link rel="stylesheet" href="css/cibersoc.css?v=1.8.0">
-  <link rel="stylesheet" href="css/sql.css?v=1.8.0">
-  <link rel="stylesheet" href="css/taller.css?v=1.8.0">
-  <link rel="stylesheet" href="css/terminal.css?v=1.8.0">
-  <link rel="stylesheet" href="css/atalaya.css?v=1.8.0">
+  <meta name="theme-color" content="#171221">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="stylesheet" href="css/estilo.css?v=1.9.0">
+  <link rel="stylesheet" href="css/curso.css?v=1.9.0">
+  <link rel="stylesheet" href="css/bash.css?v=1.9.0">
+  <link rel="stylesheet" href="css/ciberbash.css?v=1.9.0">
+  <link rel="stylesheet" href="css/ciberpython.css?v=1.9.0">
+  <link rel="stylesheet" href="css/ciberred.css?v=1.9.0">
+  <link rel="stylesheet" href="css/ciberweb.css?v=1.9.0">
+  <link rel="stylesheet" href="css/cibersoc.css?v=1.9.0">
+  <link rel="stylesheet" href="css/sql.css?v=1.9.0">
+  <link rel="stylesheet" href="css/taller.css?v=1.9.0">
+  <link rel="stylesheet" href="css/terminal.css?v=1.9.0">
+  <link rel="stylesheet" href="css/atalaya.css?v=1.9.0">
 </head>
 <body class="inicio">
   <main class="contenedor">
@@ -93,6 +97,14 @@
       </a>
     </div>
     </section>
+    <section class="copia-progreso" aria-labelledby="titulo-copia">
+      <h2 id="titulo-copia" data-t="copia.titulo">Tu progreso</h2>
+      <p data-t="copia.explica">Se guarda solo en este navegador. Descarga una copia para no perderlo o para pasarlo a otro equipo.</p>
+      <button type="button" id="descargar-progreso" data-t="copia.descargar">Descargar copia</button>
+      <button type="button" id="recuperar-progreso" data-t="copia.recuperar">Recuperar copia</button>
+      <input type="file" id="archivo-progreso" accept=".json,application/json" hidden>
+      <p id="aviso-progreso" role="status"></p>
+    </section>
     <footer class="pie-menu">
       <canvas id="corazon" width="7" height="7" aria-hidden="true"></canvas>
       <a href="creador.html" data-t="creador.sobre_el_creador">Sobre el creador</a>
@@ -100,35 +112,38 @@
       <span id="version-juego" class="version-juego"></span>
     </footer>
   </main>
-  <script src="js/idiomas/es.js?v=1.8.0"></script>
-  <script src="js/idiomas/en.js?v=1.8.0"></script>
-  <script src="js/idiomas/faro.js?v=1.8.0"></script>
-  <script src="js/comun/idioma.js?v=1.8.0"></script>
-  <script src="js/comun/pixel.js?v=1.8.0"></script>
-  <script src="js/comun/progreso.js?v=1.8.0"></script>
-  <script src="js/curso/progreso.js?v=1.8.0"></script>
-  <script src="js/curso/bash-progreso.js?v=1.8.0"></script>
-  <script src="js/curso/bashciber-progreso.js?v=1.8.0"></script>
-  <script src="js/curso/redciber-progreso.js?v=1.8.0"></script>
-  <script src="js/curso/webciber-progreso.js?v=1.8.0"></script>
-  <script src="js/curso/socciber-progreso.js?v=1.8.0"></script>
-  <script src="js/curso/temas/formatos.js?v=1.8.0"></script>
-  <script src="js/curso/pyciber-temas.js?v=1.8.0"></script>
-  <script src="js/curso/pyciber-progreso.js?v=1.8.0"></script>
-  <script src="js/curso/cursor.js?v=1.8.0"></script>
-  <script src="js/ejercicios/progreso.js?v=1.8.0"></script>
-  <script src="js/terminal/progreso.js?v=1.8.0"></script>
-  <script src="js/terminal/sprites.js?v=1.8.0"></script>
-  <script src="js/atalaya/progreso.js?v=1.8.0"></script>
-  <script src="js/atalaya/nix.js?v=1.8.0"></script>
-  <script src="js/sql/granja.js?v=1.8.0"></script>
-  <script src="js/sql/en/granja.js?v=1.8.0"></script>
-  <script src="js/sql/lecciones.js?v=1.8.0"></script>
-  <script src="js/sql/temas.js?v=1.8.0"></script>
-  <script src="js/sql/en/temas.js?v=1.8.0"></script>
-  <script src="js/sql/temas-seguridad.js?v=1.8.0"></script>
-  <script src="js/sql/en/temas-seguridad.js?v=1.8.0"></script>
-  <script src="js/sql/progreso.js?v=1.8.0"></script>
-  <script src="js/menu.js?v=1.8.0"></script>
+  <script src="js/idiomas/es.js?v=1.9.0"></script>
+  <script src="js/idiomas/en.js?v=1.9.0"></script>
+  <script src="js/idiomas/faro.js?v=1.9.0"></script>
+  <script src="js/comun/idioma.js?v=1.9.0"></script>
+  <script src="js/comun/pixel.js?v=1.9.0"></script>
+  <script src="js/comun/progreso.js?v=1.9.0"></script>
+  <script src="js/curso/progreso.js?v=1.9.0"></script>
+  <script src="js/curso/bash-progreso.js?v=1.9.0"></script>
+  <script src="js/curso/bashciber-progreso.js?v=1.9.0"></script>
+  <script src="js/curso/redciber-progreso.js?v=1.9.0"></script>
+  <script src="js/curso/webciber-progreso.js?v=1.9.0"></script>
+  <script src="js/curso/socciber-progreso.js?v=1.9.0"></script>
+  <script src="js/curso/temas/formatos.js?v=1.9.0"></script>
+  <script src="js/curso/pyciber-temas.js?v=1.9.0"></script>
+  <script src="js/curso/pyciber-progreso.js?v=1.9.0"></script>
+  <script src="js/curso/cursor.js?v=1.9.0"></script>
+  <script src="js/ejercicios/progreso.js?v=1.9.0"></script>
+  <script src="js/terminal/progreso.js?v=1.9.0"></script>
+  <script src="js/terminal/sprites.js?v=1.9.0"></script>
+  <script src="js/atalaya/progreso.js?v=1.9.0"></script>
+  <script src="js/atalaya/nix.js?v=1.9.0"></script>
+  <script src="js/sql/granja.js?v=1.9.0"></script>
+  <script src="js/sql/en/granja.js?v=1.9.0"></script>
+  <script src="js/sql/lecciones.js?v=1.9.0"></script>
+  <script src="js/sql/temas.js?v=1.9.0"></script>
+  <script src="js/sql/en/temas.js?v=1.9.0"></script>
+  <script src="js/sql/temas-seguridad.js?v=1.9.0"></script>
+  <script src="js/sql/en/temas-seguridad.js?v=1.9.0"></script>
+  <script src="js/sql/progreso.js?v=1.9.0"></script>
+  <script src="js/menu.js?v=1.9.0"></script>
+  <script src="js/comun/copia.js?v=1.9.0"></script>
+  <script src="js/copia-menu.js?v=1.9.0"></script>
+  <script src="js/instalar.js?v=1.9.0"></script>
 </body>
 </html>

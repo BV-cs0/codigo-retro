@@ -1,5 +1,12 @@
 # Novedades
 
+## 1.9.0 (2026-12-10)
+
+- Copia de tu progreso: descárgala desde el menú y recupérala cuando quieras, también en otro equipo.
+- Instálalo en el móvil como una app, desde «Añadir a pantalla de inicio», y juega sin internet.
+- Operación Atalaya en el móvil: la lista de retos va plegada, así que el reto y la terminal se ven sin tener que bajar varias pantallas.
+- Operación Atalaya: el botón del idioma elegido vuelve a leerse.
+
 ## 1.8.0 (2026-12-10)
 
 - Operación Atalaya: las banderas escondidas ahora son largas, así que no se pueden adivinar. Hay que encontrarlas y copiarlas.

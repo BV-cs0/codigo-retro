@@ -30,6 +30,11 @@
 .pie-menu canvas, #avatar-creador { image-rendering: pixelated; }
 .pie-menu canvas { width: 21px; height: 21px; }
 .version-juego { opacity: .7; font-size: .85em; }
+.copia-progreso { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .65rem; margin-block: 2rem 1.2rem; padding: 1rem; border: 2px dashed #54476a; text-align: center; }
+.copia-progreso h2, .copia-progreso p { flex-basis: 100%; margin: 0; }
+.copia-progreso h2 { font-size: 1.1rem; }
+.copia-progreso p { color: var(--suave); font-size: .9em; }
+.copia-progreso p:empty { display: none; }
 .pagina-creador { max-width: 850px; }
 #avatar-creador { width: 128px; height: 128px; background: #27203d; }
 .formas-apoyo { margin-block: 1rem; }

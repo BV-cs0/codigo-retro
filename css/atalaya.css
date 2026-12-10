@@ -6,7 +6,7 @@ body.atalaya { background: #080f20; color: #e9f0ff; }
 
 .atalaya :is(button, select) { background: #192e4b; border-color: #577395; }
 .atalaya :is(button, a):focus-visible { outline-color: #a4fbc0; }
-.atalaya button[aria-pressed="true"] { border-color: #a4fbc0; color: #a4fbc0; }
+.atalaya #categorias button[aria-pressed="true"] { border-color: #a4fbc0; color: #a4fbc0; }
 .atalaya .pantalla-crt { height: min(65vh, 650px); }
 .atalaya #texto-pista { color: #ffb1a3; }
 .campo-bandera { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #3d5374; }
@@ -21,6 +21,9 @@ body.atalaya { background: #080f20; color: #e9f0ff; }
 .atalaya [hidden] { display: none; }
 #categorias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin-bottom: 18px; }
 #categorias button { display: block; width: 100%; margin: .5em 0; text-align: left; }
+#lista-retos > summary { margin-bottom: 14px; padding: .7em .9em; color: #a4fbc0; background: #192e4b; border: 2px solid #577395; cursor: pointer; }
+#lista-retos > summary:focus-visible { outline: 3px solid #a4fbc0; outline-offset: 1px; }
+@media (min-width: 651px) { #lista-retos > summary { display: none; } }
 #ver-final { margin-bottom: 12px; }
 .tarjeta-atalaya { --marco: #e27b88; --tema: #a4fbc0; --escena: #11203a; }
 .tarjeta-atalaya .escena { background: #11203a; }

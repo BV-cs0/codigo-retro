@@ -4,7 +4,15 @@ Juego retro de pixel art para aprender a programar en **Python**, usar la **term
 
 **Juega en el navegador:** https://bv-cs0.github.io/codigo-retro/
 
-Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no instala nada y no envía tus datos a ningún sitio.
+Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no hace falta instalar nada y no envía tus datos a ningún sitio.
+
+## Capturas
+
+| Menú principal | Operación Atalaya |
+|---|---|
+| ![Menú principal con los cursos y los juegos](docs/capturas/menu.png) | ![Un reto CTF con su terminal simulada y la chuleta de comandos](docs/capturas/atalaya.png) |
+| **Defensa SOC** | **Pico en la mina** |
+| ![Curso de defensa: el script que lee las alertas y su salida en la consola](docs/capturas/defensa-soc.png) | ![Un robot recorre la mina siguiendo código Python](docs/capturas/juego.png) |
 
 ## Qué incluye
 
@@ -31,10 +39,11 @@ En cada paso puedes:
 
 ## Cómo jugar sin internet
 
+- **En el móvil:** abre la [versión online](https://bv-cs0.github.io/codigo-retro/) y elige **Añadir a pantalla de inicio** (en Android, en el menú ⋮ de Chrome; en iPhone, en el botón Compartir de Safari). Se abre como una app y, tras la primera visita, funciona sin conexión.
 - **En Windows:** descarga `CodigoRetro.exe` desde la última [Release](https://github.com/BV-cs0/codigo-retro/releases/latest). Junto a él está su `.sha256` para comprobar la descarga. Como no está firmado, Windows puede avisar con «Windows protegió su PC»: pulsa *Más información* → *Ejecutar de todas formas*. Si hay una versión nueva, el pie del menú lo avisa con el enlace para descargarla. Nunca descarga nada por su cuenta.
 - **Desde el código:** descarga el repositorio (**Code → Download ZIP**), descomprímelo y abre `index.html` con doble clic.
 
-Tu progreso se guarda en el navegador con `localStorage`. Algunos navegadores no lo guardan si abres el juego desde un archivo local. Si te pasa, usa la versión online.
+Tu progreso se guarda en el navegador con `localStorage`. En el menú, **Descargar copia** lo guarda en un archivo y **Recuperar copia** lo vuelve a cargar, también en otro equipo. Algunos navegadores no guardan el progreso si abres el juego desde un archivo local. Si te pasa, usa la versión online.
 
 ## Cómo funciona
 

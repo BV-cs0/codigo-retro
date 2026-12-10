@@ -27,7 +27,10 @@ module.exports = prueba => {
       const texto = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
       assert.doesNotMatch(texto, /\ufffd/);
       if (/\.(js|html)$/.test(nombre)) {
-        assert.doesNotMatch(texto, /\beval\s*\(|\bnew\s+Function\b|\bfetch\s*\(/);
+        assert.doesNotMatch(texto, /\beval\s*\(|\bnew\s+Function\b/);
+        // El juego no pide nada por red. La excepción es sw.js, que descarga sus propios
+        // archivos para poder usarlo sin conexión.
+        if (nombre !== join(raiz, 'sw.js')) assert.doesNotMatch(texto, /\bfetch\s*\(/);
       }
       if (nombre.endsWith('.js')) new vm.Script(texto, { filename: nombre });
       if (nombre.endsWith('.html')) {
