@@ -19,8 +19,8 @@ const editor = CR.Editor.crear({ entrada: $('codigo'), espejo: $('espejo'), nume
   contador: $('contador'), error: $('error') }, codigo => P.guardar(id(), { [campoCodigo]: codigo }));
 const ajustar = texto => editor.configurar({ lenguaje: 'bash', ordenes }, texto);
 const esReto = () => ['reto', 'arregla'].includes(ficha.tipo);
-const original = () => ficha.codigo === 'anterior' ?
-  P.estado(t + ':' + (i - 1))[campoCodigo] ?? ficha.anterior : ficha.codigo;
+const original = () => CR.Shebang.poner(ficha.codigo === 'anterior' ?
+  P.estado(t + ':' + (i - 1))[campoCodigo] ?? ficha.anterior : ficha.codigo);
 function barraTema(tema, hechos) {
   const barra = Object.assign(nodo('progress'), { max: tema.pasos.length, value: hechos });
   barra.setAttribute('aria-label', traducir("curso.progreso_de") + tema.titulo);
@@ -41,12 +41,13 @@ function indice(enfocar = true) {
   }));
   if (enfocar) $('continuar').focus();
 }
+const permitido = (tema, paso) => CR.Avance.permitido(paso, j => P.estado(tema + ':' + j).hecho);
 function progreso() {
   $('siguiente').disabled = !P.estado(id()).hecho;
-  $('saltar').hidden = P.estado(id()).hecho || ficha.tipo === 'resumen';
   $('puntos').replaceChildren(...temas[t].pasos.map((paso, j) => {
     const actual = i === j, hecho = P.estado(t + ':' + j).hecho;
     const b = boton(String(j + 1), () => abrir(t, j));
+    b.disabled = permitido(t, j) !== j;
     if (hecho) b.className = 'completo';
     b.setAttribute('aria-label', traducir("curso.paso") + (j + 1) + ', ' + paso.titulo + (hecho ? traducir("curso.completado") : ''));
     if (actual) b.setAttribute('aria-current', 'step');
@@ -82,11 +83,12 @@ function mostrarFicha() {
     const b = boton(texto, () => predecir(j, b));
     return b;
   }));
-  $('objetivo').textContent = ficha.objetivo || '';
+  const sinEmpezar = esReto() && !ficha.codigo;
+  $('objetivo').textContent = (ficha.objetivo || '') + (sinEmpezar ? ' ' + traducir("bash.empieza_shebang") : '');
   $('solucion').hidden = intento < 2;
   $('pista').disabled = false;
   $('anterior').disabled = !i;
-  $('codigo-final').textContent = ficha.codigo;
+  $('codigo-final').textContent = CR.Shebang.poner(ficha.codigo);
   $('enlace-faro').hidden = !ficha.enlace;
   $('enlace-faro').href = 'terminal.html' + (idioma === 'en' ? '?lang=en' : '') + '#mision-8-1';
   $('siguiente-tema').textContent = t + 1 === temas.length ? traducir("curso.terminar_curso") : traducir("curso.siguiente_tema");
@@ -94,7 +96,7 @@ function mostrarFicha() {
 function abrir(tema, paso) {
   Sonido.activar();
   parar();
-  t = tema; i = paso; ficha = temas[t].pasos[i];
+  t = tema; i = permitido(tema, paso); ficha = temas[t].pasos[i];
   P.guardar('ultima', { t, i });
   intento = P.estado(id()).intento || 0;
   pistas = 0;
@@ -110,7 +112,7 @@ function abrir(tema, paso) {
   mostrarFicha();
   const inicial = new S.SFA.SFA(ficha.fs, identidad);
   mostrarArchivos(inicial.nodos, inicial.nodos);
-  mini = t === 0 && i === 2 ? new S.Ejecutor.Sesion({ fs: { [saludo]: ficha.codigo }, idioma }) : null;
+  mini = t === 0 && i === 2 ? new S.Ejecutor.Sesion({ fs: { [saludo]: original() }, idioma }) : null;
   $('mini-terminal').hidden = !mini;
   if (mini) $('salida').textContent = traducir("curso.prueba_bash_saludo_sh_saludo");
   if (ficha.tipo === 'resumen') completar();
@@ -230,7 +232,7 @@ function predecir(j, boton) {
 }
 function comprobar() {
   Sonido.activar();
-  const r = V.comprobar({ ...ficha, archivo: $('archivo').textContent }, editor.texto());
+  const r = CR.Shebang.exigir(V.comprobar({ ...ficha, archivo: $('archivo').textContent }, editor.texto()), editor.texto());
   $('estado').replaceChildren(...r.checks.map(c => nodo('p', (c.ok ? '✔ ' : '✘ ') + c.texto)));
   if (r.ok) completar('recoger');
   else {
@@ -243,13 +245,13 @@ $('temas').onclick = indice;
 $('volver-temas').onclick = indice;
 $('continuar').onclick = () => { const ultima = P.estado('ultima'); abrir(ultima.t ?? 0, ultima.i ?? 0); };
 $('anterior').onclick = () => abrir(t, i - 1);
-$('siguiente').onclick = $('saltar').onclick = $('siguiente-tema').onclick = siguiente;
+$('siguiente').onclick = $('siguiente-tema').onclick = siguiente;
 $('ejecutar').onclick = () => ejecutar();
 $('paso').onclick = () => ejecutar(true);
 $('parar').onclick = parar;
 $('restaurar').onclick = () => { ajustar(original()); P.guardar(id(), { [campoCodigo]: editor.texto() }); };
 $('comprobar').onclick = comprobar;
-$('solucion').onclick = () => { ajustar(ficha.solucion); P.guardar(id(), { [campoCodigo]: editor.texto() }); };
+$('solucion').onclick = () => { ajustar(CR.Shebang.poner(ficha.solucion)); P.guardar(id(), { [campoCodigo]: editor.texto() }); };
 $('pista').onclick = () => {
   $('ayuda').textContent = ficha.pistas[pistas++];
   $('pista').disabled = pistas >= ficha.pistas.length;

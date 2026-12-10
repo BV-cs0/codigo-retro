@@ -16,7 +16,7 @@ function ficha([tipo, titulo, texto, codigo, dato, salida, extra]) {
 }
 const datos = [
   ["Tu primer script", [
-    ["e","Tu primer parte","Un script es un archivo de órdenes. Bash las ejecuta de arriba abajo. Cambia el saludo y ejecuta otra vez.","echo \"Hola\"\ndate"],
+    ["e","Tu primer parte","Un script de Bash es un archivo de órdenes cuyo nombre termina en .sh, como saludo.sh. Su primera línea es #!/bin/bash y le dice al sistema que lo ejecute con Bash. Las órdenes de debajo se ejecutan de arriba abajo. Cambia el saludo y ejecuta otra vez.","#!/bin/bash\necho \"Hola\"\ndate"],
     ["e","Shebang y comentarios","El shebang de la primera línea indica qué intérprete usar al ejecutar el archivo directamente. Las demás líneas que empiezan con # son comentarios.","#!/bin/bash\n# Saludo de guardia\necho \"Buenos días\""],
     ["e","Dos formas de ejecutar","Con bash saludo.sh basta con poder leer el archivo. Para ./saludo.sh hace falta permiso de ejecución. Prueba las órdenes en la mini terminal.","echo \"Luz encendida\""],
     ["p","Un error entre dos órdenes","Sin set -e, un comando que falla puede ir seguido de otros comandos.","echo Inicio\norden_inexistente\necho Fin",["Inicio y Fin","Solo Inicio","Solo Fin"]],

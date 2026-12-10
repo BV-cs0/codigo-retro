@@ -10,8 +10,8 @@ const temas = [
       {
         tipo: "explica",
         titulo: "Your first watch report",
-        texto: ["A script is a file of commands. Bash runs them from top to bottom. Change the greeting and run it again."],
-        codigo: "echo \"Hello\"\ndate",
+        texto: ["A Bash script is a file of commands whose name ends in .sh, like hello.sh. Its first line is #!/bin/bash, which tells the system to run it with Bash. The commands below run from top to bottom. Change the greeting and run it again."],
+        codigo: "#!/bin/bash\necho \"Hello\"\ndate",
         idioma: "en"
       },
       {

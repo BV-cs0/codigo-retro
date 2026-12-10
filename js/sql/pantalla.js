@@ -15,13 +15,14 @@
   const inicial = () => ficha.bd || granja;
   const ajustar = codigo => editor.configurar({ lenguaje: 'sql', ordenes: [] }, codigo);
   const botones = (id, ocultar) => { $(id).hidden = ocultar; };
+  const permitido = (tm, i) => CR.Avance.permitido(i, j => P.estado(tm.pasos[j].id).hecho);
   function progreso() {
     const hecho = P.estado(ficha.id).hecho;
     $('anterior').disabled = indice === 0;
     $('siguiente').disabled = !hecho;
-    botones('saltar', Boolean(hecho));
     $('puntos').replaceChildren(...tema.pasos.map((paso, i) => {
       const b = boton(String(i + 1), () => abrir(tema, i));
+      b.disabled = permitido(tema, i) !== i;
       b.setAttribute('aria-label', paso.titulo);
       if (i === indice) b.setAttribute('aria-current', 'step');
       if (P.estado(paso.id).hecho) b.className = 'completo';
@@ -122,6 +123,7 @@
   const temaSiguiente = () => temas.slice(temas.indexOf(tema) + 1).find(tm => tm.pasos.length);
   function abrir(tm, i) {
     if (!tm.pasos[i]) return;
+    i = permitido(tm, i);
     tema = tm;
     indice = i;
     ficha = tm.pasos[i];
@@ -220,7 +222,7 @@
   const acciones = {
     temas: portada, continuar, ejecutar: () => ejecutar(), paso: () => ejecutar(true),
     comprobar, pista, solucion, anterior: () => abrir(tema, indice - 1), siguiente,
-    saltar: siguiente, 'siguiente-tema': siguiente, 'restaurar-datos': restaurarDatos,
+    'siguiente-tema': siguiente, 'restaurar-datos': restaurarDatos,
     restaurar: () => { ajustar(ficha.codigo || ''); P.guardar(ficha.id, { [campo]: editor.texto() }); cerrarTraza(); },
     'traza-siguiente': () => { etapa++; mostrarEtapa(); }, 'traza-parar': cerrarTraza
   };

@@ -38,14 +38,16 @@
     }));
     if (enfocar) $('continuar').focus();
   }
+  const permitido = (t, i) => window.CR.Avance.permitido(i, j => P.completo(t, j));
   function navegacion() {
     const { pasos } = Temas[tema];
     const completo = P.completo(tema, paso);
     $('anterior').disabled = paso === 0;
-    $('siguiente').hidden = $('saltar').hidden = paso === pasos.length - 1;
+    $('siguiente').hidden = paso === pasos.length - 1;
     $('siguiente').disabled = !completo;
     $('puntos').replaceChildren(...pasos.map((p, i) => {
       const b = boton(String(i + 1), () => abrir(tema, i));
+      b.disabled = permitido(tema, i) !== i;
       const hecho = P.completo(tema, i);
       if (hecho) b.className = 'completo';
       if (i === paso) b.setAttribute('aria-current', 'step');
@@ -115,6 +117,7 @@
   }
   function abrir(t, i) {
     if (!Temas[t]?.pasos[i]) return abrir(0, 0);
+    i = permitido(t, i);
     detener();
     tema = t;
     paso = i;
@@ -304,7 +307,7 @@
   $('temas').onclick = () => indice();
   $('continuar').onclick = () => abrir(...P.ultimo());
   $('anterior').onclick = () => abrir(tema, paso - 1);
-  $('siguiente').onclick = $('saltar').onclick = () => abrir(tema, paso + 1);
+  $('siguiente').onclick = () => abrir(tema, paso + 1);
   $('siguiente-tema').onclick = () => Temas[tema + 1] ? abrir(tema + 1, 0) : finalCurso();
   $('volver-temas').onclick = () => indice();
   $('comprobar').onclick = comprobar;

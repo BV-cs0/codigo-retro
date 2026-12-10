@@ -69,6 +69,8 @@
     $('azar').disabled = !pendientes().length;
     if (enfocar) $('titulo-lista').focus();
   }
+  const esBash = e => e.lenguaje === 'bash';
+  const script = (e, codigo) => esBash(e) ? window.CR.Shebang.poner(codigo) : codigo;
   function abrir(e) {
     ejecucion.limpiar();
     ficha = e;
@@ -81,7 +83,8 @@
     $('zona-orden').hidden = !ordena;
     $('titulo-ejercicio').textContent = e.titulo;
     $('etiqueta-ejercicio').textContent = temas[e.tema] + ' · ' + tipos[e.tipo] + ' · ' + dificultad(e.dificultad);
-    $('enunciado').replaceChildren(...e.enunciado.map(p => nodo('p', p)));
+    const aviso = esBash(e) && !ordena && !e.codigo ? [traducir("bash.empieza_shebang")] : [];
+    $('enunciado').replaceChildren(...[...e.enunciado, ...aviso].map(p => nodo('p', p)));
     const ejemplo = e.ejemplo ?? (e.lenguaje === 'bash' ?
       [e.args && traducir("ejercicios.argumentos") + JSON.stringify(e.args), e.entradas && traducir("ejercicios.entradas") + JSON.stringify(e.entradas),
         e.fs && traducir("ejercicios.archivos") + Object.keys(e.fs).join(', ')].filter(Boolean).join('\n') :
@@ -97,7 +100,7 @@
     if (ordena) {
       lineas = estado.lineas || OrdenarTaller.crear(e);
       mostrarOrden();
-    } else editor.configurar(configuracion(e), estado.codigo ?? e.codigo);
+    } else editor.configurar(configuracion(e), estado.codigo ?? script(e, e.codigo));
     $('titulo-ejercicio').focus();
   }
   function configuracion(e) {
@@ -161,7 +164,9 @@
   }
   function comprobar() {
     Sonido.activar();
-    const r = (validadores[ficha.lenguaje] || ValidarTaller).comprobar(ficha, codigoActual());
+    const corregido = (validadores[ficha.lenguaje] || ValidarTaller).comprobar(ficha, codigoActual());
+    // Al ordenar líneas no se escribe nada, así que ahí no se pide la primera línea.
+    const r = esBash(ficha) && ficha.tipo !== 'ordena' ? window.CR.Shebang.exigir(corregido, codigoActual()) : corregido;
     const estado = P.estado(ficha.id);
     if (r.ok) {
       P.guardar(ficha.id, { resuelto: estado.resuelto || 'autonomo' });
@@ -184,8 +189,9 @@
       P.guardar(ficha.id, { lineas, resuelto });
       mostrarOrden();
     } else {
-      editor.configurar(configuracion(ficha), ficha.solucion);
-      P.guardar(ficha.id, { codigo: ficha.solucion, resuelto });
+      const solucion = script(ficha, ficha.solucion);
+      editor.configurar(configuracion(ficha), solucion);
+      P.guardar(ficha.id, { codigo: solucion, resuelto });
     }
     $('ayuda').textContent = traducir("ejercicios.solucion_mostrada");
   }

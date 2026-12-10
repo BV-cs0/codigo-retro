@@ -43,6 +43,9 @@ class Nodo {
   close() { this.open = false; this.emitir('close'); }
 }
 
+// Para probar otras cosas saltando de un paso a otro. El bloqueo de pasos tiene sus propias pruebas.
+const LIBRE = { 'js/comun/avance.js': 'CR.Avance = { permitido: paso => paso };' };
+
 // Por defecto la pantalla es estrecha, como un móvil. Con ancha = true, como un ordenador.
 function cargar(archivo, storage, datos = {}, idioma = 'es', ancha = false) {
   const raiz = join(__dirname, '..');
@@ -85,7 +88,7 @@ function cargar(archivo, storage, datos = {}, idioma = 'es', ancha = false) {
     siguiente[1]();
     return true;
   }
-  return { ids, retratos, animar, crt, navegar(hash) { ubicacion.hash = hash; eventos.hashchange(); } };
+  return { ids, retratos, animar, crt, navegador: contexto.navigator, navegar(hash) { ubicacion.hash = hash; eventos.hashchange(); } };
 }
 
 function abrirNivel(ids, indice) {
@@ -182,7 +185,7 @@ function probarCurso(prueba) {
 }
 function probarProyecto(prueba) {
   prueba('Pantalla del curso · comprobar, arrastrar código y final', () => {
-    const { ids, animar } = cargar('curso.html');
+    const { ids, animar } = cargar('curso.html', undefined, LIBRE);
     const proyecto = require('../js/curso/temas/proyecto').pasos;
     ids.cartuchos.children[10].click();
     ids.puntos.children[1].click();
@@ -219,7 +222,7 @@ function probarCursoEnIngles(prueba) {
   prueba('Pantalla del curso · progreso común y código del proyecto por idioma', () => {
     const memoria = new Map();
     const storage = { getItem: id => memoria.get(id), setItem: (id, valor) => memoria.set(id, valor) };
-    const es = cargar('curso.html', storage).ids;
+    const es = cargar('curso.html', storage, LIBRE).ids;
     const proyectoEs = require('../js/curso/temas/proyecto').pasos;
     es.cartuchos.children[10].click();
     es.puntos.children[1].click();
@@ -227,7 +230,7 @@ function probarCursoEnIngles(prueba) {
     es.comprobar.click();
     es.siguiente.click();
 
-    const en = cargar('curso.html', storage, {}, 'en').ids;
+    const en = cargar('curso.html', storage, LIBRE, 'en').ids;
     const proyectoEn = require('../js/curso/temas/proyecto-en').pasos;
     assert.match(en.cartuchos.children[10].firstElementChild.textContent, /Guess the Number/);
     en.continuar.click();
@@ -240,7 +243,7 @@ function probarCursoEnIngles(prueba) {
     en.puntos.children[9].click();
     assert.match(en['codigo-final'].textContent, /def play\(\)/);
 
-    const recarga = cargar('curso.html', storage).ids;
+    const recarga = cargar('curso.html', storage, LIBRE).ids;
     recarga.cartuchos.children[10].click();
     recarga.puntos.children[2].click();
     assert.equal(recarga.codigo.value, proyectoEs[1].solucion + '\n# Mi partida');
@@ -381,7 +384,7 @@ function probarTaller(prueba) {
 }
 function probarBash(prueba) {
   prueba('Bash en pantalla · temas, argumentos, entrada, variables y proyecto', () => {
-    const { ids, animar } = cargar('bash.html');
+    const { ids, animar } = cargar('bash.html', undefined, LIBRE);
     const salida = () => ids.salida.children.map(n => n.textContent).join('');
     assert.equal(ids.cartuchos.children.length, 8);
     ids.cartuchos.children[2].click();
@@ -406,7 +409,7 @@ function probarBash(prueba) {
     assert.equal(ids['final-curso'].hidden, false);
   });
   prueba('Bash en pantalla · mini terminal, permisos y cambios de archivos', () => {
-    const { ids } = cargar('bash.html');
+    const { ids } = cargar('bash.html', undefined, LIBRE);
     ids.cartuchos.children[0].click();
     ids.puntos.children[2].click();
     for (const orden of ['./saludo.sh', 'chmod +x saludo.sh', './saludo.sh']) {
@@ -427,11 +430,11 @@ function probarBashEnIngles(prueba) {
   prueba('Bash en pantalla · contenido inglés, borradores por idioma y avance compartido', () => {
     const datos = new Map();
     const storage = { getItem: clave => datos.get(clave), setItem: (clave, valor) => datos.set(clave, valor) };
-    const { ids: es } = cargar('bash.html', storage);
+    const { ids: es } = cargar('bash.html', storage, LIBRE);
     es.continuar.click();
     escribir(es, 'echo "Mi parte"');
     es.ejecutar.click();
-    const { ids } = cargar('bash.html', storage, {}, 'en');
+    const { ids } = cargar('bash.html', storage, LIBRE, 'en');
     assert.equal(ids.cartuchos.children.length, 8);
     assert.match(ids.cartuchos.children[0].firstElementChild.textContent, /Your first script/);
     ids.continuar.click();
@@ -505,7 +508,7 @@ function probarFinalBash(prueba) {
   prueba('Bash · final con progreso total, ocho temas y vuelta al índice', () => {
     const memoria = new Map([['codigo-retro-bash', '{"0:0":{"hecho":true},"7:0":{"hecho":true}}']]);
     const storage = { getItem: k => memoria.get(k), setItem: (k, v) => memoria.set(k, v) };
-    const { ids } = cargar('bash.html', storage);
+    const { ids } = cargar('bash.html', storage, LIBRE);
     ids.cartuchos.children[7].click();
     ids.puntos.children.at(-1).click();
     ids['siguiente-tema'].click();
@@ -686,8 +689,120 @@ function probarAtalaya(prueba) {
     assert.equal(ids['resultado-bandera'].textContent, 'Bandera correcta.');
     assert.equal(ids.cierre.open, true);
   });
+  prueba('Atalaya en pantalla · la bandera de la terminal tiene botón para copiarla', () => {
+    const datos = new Map();
+    const storage = { getItem: id => datos.get(id), setItem: (id, valor) => datos.set(id, valor) };
+    const { ids, navegador } = cargar('retos.html', storage);
+    const enviar = linea => {
+      ids.linea.value = linea;
+      ids.orden.emitir('submit', { preventDefault() {} });
+    };
+    const botones = nodo => (nodo.children ?? []).flatMap(h => h.tagName === 'BUTTON' ? [h] : botones(h));
+    ids['aceptar-etica'].click();
+    require('./datos-atalaya-bash');
+    const retos = globalThis.CR.Atalaya.lista('es');
+    // Ni el ejemplo de la ayuda ni lo que escribe el jugador son una bandera encontrada.
+    enviar('man enviar');
+    enviar('enviar FLAG{mal}');
+    assert.equal(botones(ids.salida).length, 0);
+    // Todas las banderas tienen botón, también las que son una dirección IP.
+    for (const reto of retos) {
+      enviar('echo "' + reto.bandera + '"');
+      assert.equal(botones(ids.salida).length, 1, reto.bandera);
+      enviar('clear');
+    }
+    enviar('cat .nota');
+    const [boton] = botones(ids.salida);
+    assert.equal(boton.textContent, 'Copiar');
+    // Sin portapapeles, la bandera va directa al campo de entrega.
+    boton.click();
+    assert.equal(ids.bandera.value, retos[0].bandera);
+    assert.equal(boton.textContent, 'Puesta en el campo ✓');
+    let copiado;
+    navegador.clipboard = { writeText: valor => { copiado = valor; return Promise.resolve(); } };
+    boton.click();
+    assert.equal(copiado, retos[0].bandera);
+  });
+}
+function probarAvance(prueba) {
+  const cursos = ['curso', 'bash', 'sql', 'ciberbash', 'ciberpython', 'ciberred', 'cibersoc', 'ciberweb'];
+  for (const curso of cursos) prueba('Cursos · ' + curso + ' no deja saltar pasos sin completar', () => {
+    const { ids } = cargar(curso + '.html');
+    ids.cartuchos.children[0].click();
+    assert.equal(ids.saltar, undefined);
+    assert.deepEqual(ids.puntos.children.map(p => Boolean(p.disabled)), ids.puntos.children.map((_, i) => i > 0));
+  });
+  prueba('Cursos · cada paso se abre al completar el anterior', () => {
+    const { ids, animar } = cargar('bash.html');
+    ids.cartuchos.children[0].click();
+    ids.ejecutar.click();
+    while (animar()) {}
+    assert.deepEqual(ids.puntos.children.slice(0, 3).map(p => Boolean(p.disabled)), [false, false, true]);
+    ids.siguiente.click();
+    assert.equal(ids.puntos.children[1].getAttribute('aria-current'), 'step');
+  });
+  prueba('Cursos · si quedó guardado un paso cerrado, continuar lleva al primero pendiente', () => {
+    // Quien saltó pasos antes: hizo el 1 y el 5, y se quedó en el 4.
+    const storage = { getItem: () => '{"0:0":{"hecho":true},"0:4":{"hecho":true},"ultima":{"t":0,"i":3}}', setItem() {} };
+    const { ids } = cargar('bash.html', storage);
+    ids.continuar.click();
+    assert.equal(ids.puntos.children[1].getAttribute('aria-current'), 'step');
+    // Lo ya completado se puede repasar.
+    ids.puntos.children[4].click();
+    assert.equal(ids.puntos.children[4].getAttribute('aria-current'), 'step');
+  });
+}
+function probarShebang(prueba) {
+  const solucion = 'echo "Faro abierto"\necho "Luz encendida"\necho "Turno listo"';
+  prueba('Bash en pantalla · un ejercicio no se completa sin #!/bin/bash', () => {
+    const { ids } = cargar('bash.html', undefined, LIBRE);
+    ids.cartuchos.children[0].click();
+    ids.puntos.children[5].click();
+    assert.equal(ids.codigo.value, '');
+    assert.match(ids.objetivo.textContent, /#!\/bin\/bash/);
+    escribir(ids, solucion);
+    ids.comprobar.click();
+    assert.equal(ids.siguiente.disabled, true);
+    assert.match(ids.estado.children[0].textContent, /^✘ .*#!\/bin\/bash/);
+    escribir(ids, '#!/bin/bash\n' + solucion);
+    ids.comprobar.click();
+    assert.equal(ids.siguiente.disabled, false);
+  });
+  for (const curso of ['bash', 'ciberbash']) prueba(curso + ' en pantalla · ejemplos y soluciones empiezan con #!/bin/bash', () => {
+    const { ids } = cargar(curso + '.html', undefined, LIBRE);
+    for (let t = 0; t < ids.cartuchos.children.length; t++) {
+      if (t) ids.temas.click();
+      ids.cartuchos.children[t].click();
+      for (let p = 0; p < ids.puntos.children.length; p++) {
+        ids.puntos.children[p].click();
+        const donde = ids['titulo-paso'].textContent;
+        if (ids.codigo.value) assert.match(ids.codigo.value, /^#!\/bin\/bash\n/, donde);
+        if (ids.reto.hidden) continue;
+        ids.solucion.click();
+        assert.match(ids.codigo.value, /^#!\/bin\/bash\n/, donde);
+        ids.comprobar.click();
+        assert.equal(ids.puntos.children[p].className, 'completo', donde);
+      }
+    }
+  });
+  prueba('Taller en pantalla · un ejercicio de Bash pide #!/bin/bash', () => {
+    const { ids } = cargar('ejercicios.html');
+    ids['filtro-lenguaje'].value = 'bash';
+    ids['filtro-lenguaje'].onchange();
+    ids['fichas-taller'].children[0].click();
+    assert.equal(ids['titulo-ejercicio'].textContent, 'Mi nombre y mis argumentos');
+    assert.match(ids.enunciado.children.at(-1).textContent, /#!\/bin\/bash/);
+    escribir(ids, 'echo "$0"\necho "$#"');
+    ids.comprobar.click();
+    assert.equal(ids['titular-veredicto'].textContent, '✘ Todavía no');
+    escribir(ids, '#!/bin/bash\necho "$0"\necho "$#"');
+    ids.comprobar.click();
+    assert.equal(ids['titular-veredicto'].textContent, '✔ ¡Correcto!');
+  });
 }
 module.exports = prueba => {
+  probarShebang(prueba);
+  probarAvance(prueba);
   probarAtalaya(prueba);
   probarFaro(prueba);
   probarTaller(prueba);

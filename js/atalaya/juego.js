@@ -52,14 +52,41 @@ function textoPrompt() {
 }
 function prompt() { $('prompt').textContent = textoPrompt(); }
 function desplazar() { pantalla.scrollTop = pantalla.scrollHeight; }
+// En el móvil es muy difícil seleccionar la bandera entera con el dedo: cada una lleva su botón.
+function banderaCopiable(valor) {
+  const caja = nodo('span', '');
+  const texto = nodo('span', valor);
+  texto.className = 'bandera-texto';
+  const boton = nodo('button', t('atalaya.copy'));
+  boton.type = 'button';
+  boton.className = 'copiar-bandera';
+  boton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(valor);
+      boton.textContent = t('atalaya.copied');
+    } catch {
+      // Sin portapapeles (o sin permiso): la bandera va directa al campo de entrega.
+      $('bandera').value = valor;
+      boton.textContent = t('atalaya.filled');
+    }
+  });
+  caja.append(texto, boton);
+  return caja;
+}
+// FLAG{...} es el ejemplo de la ayuda, no una bandera. El grupo hace que split las conserve.
+const BANDERA = /(FLAG\{(?!\.{3}\})[^{}\s]+\})/;
+function lineaSalida(texto, estilo) {
+  // Las banderas quedan en las posiciones impares.
+  const trozos = estilo === 'usuario' ? [texto] : texto.split(BANDERA);
+  const linea = nodo('span', trozos.length > 1 ? '' : texto);
+  if (trozos.length > 1) linea.append(...trozos.map((trozo, i) => i % 2 ? banderaCopiable(trozo) : trozo));
+  if (estilo) linea.className = estilo;
+  return linea;
+}
 function escribir(eventos) {
   for (const { texto, estilo } of eventos) {
     if (estilo === 'limpiar') salida.replaceChildren();
-    else {
-      const linea = nodo('span', texto);
-      if (estilo) linea.className = estilo;
-      salida.append(linea);
-    }
+    else salida.append(lineaSalida(texto, estilo));
   }
 }
 function iniciar(actual, enfocar = false) {

@@ -41,12 +41,13 @@ function indice(enfocar = true) {
   }));
   if (enfocar) $('continuar').focus();
 }
+const permitido = (tema, paso) => CR.Avance.permitido(paso, j => P.estado(tema + ':' + j).hecho);
 function progreso() {
   $('siguiente').disabled = !P.estado(id()).hecho;
-  $('saltar').hidden = P.estado(id()).hecho || ficha.tipo === 'resumen';
   $('puntos').replaceChildren(...temas[t].pasos.map((paso, j) => {
     const actual = i === j, hecho = P.estado(t + ':' + j).hecho;
     const b = boton(String(j + 1), () => abrir(t, j));
+    b.disabled = permitido(t, j) !== j;
     if (hecho) b.className = 'completo';
     b.setAttribute('aria-label', traducir("curso.paso") + (j + 1) + ', ' + paso.titulo + (hecho ? traducir("curso.completado") : ''));
     if (actual) b.setAttribute('aria-current', 'step');
@@ -92,7 +93,7 @@ function mostrarFicha() {
 function abrir(tema, paso) {
   Sonido.activar();
   parar();
-  t = tema; i = paso; ficha = temas[t].pasos[i];
+  t = tema; i = permitido(tema, paso); ficha = temas[t].pasos[i];
   P.guardar('ultima', { t, i });
   intento = P.estado(id()).intento || 0;
   pistas = 0;
@@ -240,7 +241,7 @@ $('temas').onclick = indice;
 $('volver-temas').onclick = indice;
 $('continuar').onclick = () => { const ultima = P.estado('ultima'); abrir(ultima.t ?? 0, ultima.i ?? 0); };
 $('anterior').onclick = () => abrir(t, i - 1);
-$('siguiente').onclick = $('saltar').onclick = $('siguiente-tema').onclick = siguiente;
+$('siguiente').onclick = $('siguiente-tema').onclick = siguiente;
 $('ejecutar').onclick = () => ejecutar();
 $('paso').onclick = () => ejecutar(true);
 $('parar').onclick = parar;

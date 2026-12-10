@@ -1,5 +1,12 @@
 # Novedades
 
+## 1.10.0 (2026-12-10)
+
+- Bash más real: los scripts empiezan con `#!/bin/bash` y un ejercicio no se da por bueno sin esa primera línea. Vale para los dos cursos de Bash y para el Taller.
+- El curso de Bash explica desde la primera lección que un script es un archivo `.sh` que empieza con `#!/bin/bash`.
+- Cursos: los pasos se hacen en orden. Para abrir uno hay que completar los anteriores, y desaparece «Saltar paso».
+- Operación Atalaya: cada bandera que sale en la terminal tiene un botón «Copiar», para no tener que seleccionarla con el dedo.
+
 ## 1.9.0 (2026-12-10)
 
 - Copia de tu progreso: descárgala desde el menú y recupérala cuando quieras, también en otro equipo.
