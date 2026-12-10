@@ -38,8 +38,9 @@ function f5(idioma, textos, equipo, nombres, intruso) {
 // El PHP del reto es solo texto. Se escribe por partes para no confundirlo con un eval de
 // JavaScript (pruebas/archivos.prueba.js prohíbe esa llamada en el código del juego).
 const llamadaPhp = ['ev', 'al'].join('') + '(base64_decode(';
-function f6(idioma, textos, carpeta, archivos, carga, bandera) {
+function f6(idioma, textos, carpeta, archivos, bandera) {
   const raiz = '/var/www/html/';
+  const carga = btoa("system($_GET['c']); // " + bandera + '\n');
   const fs = { [raiz + 'index.php']: '<?php include "portada.html"; ?>\n',
     [raiz + archivos[0]]: '<?php echo "OK"; ?>\n',
     [raiz + carpeta + archivos[1]]: "<?php " + llamadaPhp + "'" + carga + "')); ?>\n" };
@@ -79,7 +80,7 @@ const es = [
     ['Las puertas traseras en PHP suelen usar eval. Busca con grep -rl eval /var/www/html/.', "El texto Base64 va entre comillas simples. Sácalo con cut -d\"'\" -f2 y decodifícalo con base64 -d."],
     'Encontraste una puerta trasera escondida en la carpeta de subidas.',
     'No dejes ejecutar PHP en la carpeta de subidas. Comprueba el tipo de cada archivo subido y vigila los archivos nuevos de la web.'],
-  'subidas/', ['contacto.php', 'foto.php'], 'c3lzdGVtKCRfR0VUWydjJ10pOyAvLyBGTEFHe3B1ZXJ0YS10cmFzZXJhfQo=', 'FLAG{puerta-trasera}')
+  'subidas/', ['contacto.php', 'foto.php'], 'FLAG{pu3rt4_tr4s3r4_b93e08c4d7a1}')
 ];
 const en = [
   f1('en', ['Broken integrity', 'Someone changed one of the beacon scripts. SHA256SUMS keeps the good hashes. Submit the name of the changed script.',
@@ -113,7 +114,7 @@ const en = [
     ['PHP back doors often use eval. Search with grep -rl eval /var/www/html/.', "The Base64 text sits inside single quotes. Get it with cut -d\"'\" -f2 and decode it with base64 -d."],
     'You found a back door hidden in the uploads folder.',
     'Do not let PHP run in the uploads folder. Check the type of every upload and watch for new files on the website.'],
-  'uploads/', ['contact.php', 'photo.php'], 'c3lzdGVtKCRfR0VUWydjJ10pOyAvLyBGTEFHe2JhY2tkb29yfQo=', 'FLAG{backdoor}')
+  'uploads/', ['contact.php', 'photo.php'], 'FLAG{b4ckd00r_f0und_29e5c7b1a3d8}')
 ];
 A.registrar('F', { es, en });
 })(globalThis.CR.Atalaya);

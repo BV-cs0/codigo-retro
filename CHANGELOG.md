@@ -1,5 +1,10 @@
 # Novedades
 
+## 1.8.0 (2026-12-10)
+
+- Operación Atalaya: las banderas escondidas ahora son largas, así que no se pueden adivinar. Hay que encontrarlas y copiarlas.
+- Operación Atalaya: campo nuevo en cada reto para pegar la bandera. La orden `enviar` sigue funcionando.
+
 ## 1.7.0 (2026-12-10)
 
 - Defensa SOC: curso nuevo de 4 temas y 24 pasos con Nix, en español e inglés. Triaje de alertas, análisis de un correo de phishing, reconstrucción de un ataque con los registros y el informe del incidente.

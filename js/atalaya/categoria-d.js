@@ -52,8 +52,8 @@ const es = [
     'Encontraste un archivo de claves que cualquiera podía cambiar, y lo arreglaste.',
     'Si otros pueden escribir un archivo de claves, pueden cambiarlas sin que lo notes. Revisa los permisos con find -perm y deja solo los necesarios, por ejemplo 600.'],
   falta: 'La bandera es buena, pero el archivo sigue escribible por otros. Quítale ese permiso con chmod o-w.' },
-  '/srv/radio/claves.txt', 'canal-1: 4471\ncanal-2: 9083\nFLAG{escritura}\n',
-  { '/srv/radio/frecuencias.txt': '156.800 MHz\n', '/srv/radio/LEEME.txt': 'Cambiar claves cada mes.\n' }, 'FLAG{escritura}'),
+  '/srv/radio/claves.txt', 'canal-1: 4471\ncanal-2: 9083\nFLAG{p3rm1s0s_d3_m4s_6a0e2f8b94c7}\n',
+  { '/srv/radio/frecuencias.txt': '156.800 MHz\n', '/srv/radio/LEEME.txt': 'Cambiar claves cada mes.\n' }, 'FLAG{p3rm1s0s_d3_m4s_6a0e2f8b94c7}'),
   d2('es', ['El binario raro',
     'Los programas con SUID se ejecutan con los permisos de su dueño, aunque los lance otro. Uno de esta máquina no debería estar ahí. Entrega su ruta.',
     ['find / -perm -4000 -type f lista los programas con SUID.',
@@ -67,16 +67,16 @@ const es = [
     'Conseguiste root cambiando un script que se ejecuta con sudo.',
     'Un script que se ejecuta con sudo solo debe poder cambiarlo root: dueño root y permisos 755. Si otros pueden editarlo, pueden ser root.'],
   '/usr/local/bin/copia.sh', ['Copia nocturna de los informes del turno', 'Copia terminada.'],
-  '/root/bandera.txt', 'FLAG{centinela}'),
+  '/root/bandera.txt', 'FLAG{sud0_c0n_tr4mp4_13c7a5d9e0b4}'),
   d4('es', ['Secretos en la configuración',
     'La web de la tienda se conecta a una base de datos. Busca su contraseña en los archivos de /var/www y /opt. La bandera es FLAG{contraseña}.',
     ['grep -r busca dentro de carpetas enteras y -i no distingue mayúsculas.', 'Prueba grep -ri password /var/www /opt.'],
     'Encontraste una contraseña escrita en un archivo de configuración.',
     'No escribas contraseñas en los archivos de la web. Usa variables de entorno o un gestor de secretos, y deja la configuración con permisos 600.'],
   { '/var/www/tienda/index.html': '<h1>Tienda de Faro-7</h1>\n',
-    '/var/www/tienda/config.php': "<?php\n// Conexión a la base de datos\n$db_host = 'localhost';\n$db_user = 'tienda';\n$db_password = 'marea-alta-77';\n",
+    '/var/www/tienda/config.php': "<?php\n// Conexión a la base de datos\n$db_host = 'localhost';\n$db_user = 'tienda';\n$db_password = 'm4r34_4lt4_77_2fd8a6c01b9e';\n",
     '/opt/radar/radar.conf': '# Password: ya no se guarda aquí (ver el gestor de secretos)\nintervalo=30\n',
-    '/opt/radar/LEEME.txt': 'Radar de la costa. Reiniciar si se congela.\n' }, 'FLAG{marea-alta-77}')
+    '/opt/radar/LEEME.txt': 'Radar de la costa. Reiniciar si se congela.\n' }, 'FLAG{m4r34_4lt4_77_2fd8a6c01b9e}')
 ];
 const en = [
   d1('en', { textos: ['Too many permissions',
@@ -86,8 +86,8 @@ const en = [
     'You found a key file that anyone could change, and you fixed it.',
     'If others can write to a key file, they can change the keys without you noticing. Check permissions with find -perm and keep only what is needed, for example 600.'],
   falta: 'The flag is right, but others can still write to the file. Remove that permission with chmod o-w.' },
-  '/srv/radio/keys.txt', 'channel-1: 4471\nchannel-2: 9083\nFLAG{writable}\n',
-  { '/srv/radio/frequencies.txt': '156.800 MHz\n', '/srv/radio/README.txt': 'Change the keys every month.\n' }, 'FLAG{writable}'),
+  '/srv/radio/keys.txt', 'channel-1: 4471\nchannel-2: 9083\nFLAG{t00_m4ny_p3rm1ss10ns_d2c81f6a09e3}\n',
+  { '/srv/radio/frequencies.txt': '156.800 MHz\n', '/srv/radio/README.txt': 'Change the keys every month.\n' }, 'FLAG{t00_m4ny_p3rm1ss10ns_d2c81f6a09e3}'),
   d2('en', ['The odd binary',
     'SUID programs run with the permissions of their owner, even when someone else starts them. One on this machine should not be there. Submit its path.',
     ['find / -perm -4000 -type f lists the SUID programs.',
@@ -101,16 +101,16 @@ const en = [
     'You got root by changing a script that runs with sudo.',
     'Only root should be able to change a script that runs with sudo: owner root and permissions 755. If others can edit it, they can become root.'],
   '/usr/local/bin/backup.sh', ['Nightly backup of the shift reports', 'Backup done.'],
-  '/root/flag.txt', 'FLAG{sentinel}'),
+  '/root/flag.txt', 'FLAG{sud0_tr4p_spr4ng_7a1e4b9d5c20}'),
   d4('en', ['Secrets in the config',
     'The shop website connects to a database. Find its password in the files under /var/www and /opt. The flag is FLAG{password}.',
     ['grep -r searches whole folders and -i ignores upper and lower case.', 'Try grep -ri password /var/www /opt.'],
     'You found a password written in a config file.',
     'Do not write passwords in website files. Use environment variables or a secrets manager, and set the config file to permissions 600.'],
   { '/var/www/shop/index.html': '<h1>Beacon 7 Shop</h1>\n',
-    '/var/www/shop/config.php': "<?php\n// Database connection\n$db_host = 'localhost';\n$db_user = 'shop';\n$db_password = 'high-tide-77';\n",
+    '/var/www/shop/config.php': "<?php\n// Database connection\n$db_host = 'localhost';\n$db_user = 'shop';\n$db_password = 'h1gh_t1d3_77_c5309f1a8be4';\n",
     '/opt/radar/radar.conf': '# Password: not stored here any more (see the secrets manager)\ninterval=30\n',
-    '/opt/radar/README.txt': 'Coast radar. Restart it if it freezes.\n' }, 'FLAG{high-tide-77}')
+    '/opt/radar/README.txt': 'Coast radar. Restart it if it freezes.\n' }, 'FLAG{h1gh_t1d3_77_c5309f1a8be4}')
 ];
 A.registrar('D', { es, en });
 })(globalThis.CR.Atalaya);

@@ -4,22 +4,22 @@ const es = [
   A.reto('A1', 100, 'es', ['Lo que no se ve', 'Hay una nota oculta en tu carpeta personal. Hasta mis ojos necesitan ayuda.',
     ['Empieza en tu carpeta personal.', 'Usa ls -a y lee la nota con cat.'], 'Leíste una nota oculta.',
     'El punto inicial oculta el nombre del listado normal. Aplica permisos como 600 para limitar el acceso.'],
-  { '.nota': { contenido: 'FLAG{nota}\n', permisos: 'rw-r-----' } }, 'FLAG{nota}', ['ls -a', 'cat .nota'], ['ls', 'cat']),
+  { '.nota': { contenido: 'FLAG{n0t4_0cult4_7f3a9c2e51bd}\n', permisos: 'rw-r-----' } }, 'FLAG{n0t4_0cult4_7f3a9c2e51bd}', ['ls -a', 'cat .nota'], ['ls', 'cat']),
   A.reto('A2', 100, 'es', ['El historial indiscreto', 'Revisa el historial de la cuenta compartida. Entrega la contraseña de práctica escrita en una orden.',
     ['Bash guarda el historial en .bash_history.', 'Busca password con grep.'], 'Encontraste una contraseña en el historial.',
     'Pide la clave con un prompt oculto. HISTCONTROL puede omitir algunas órdenes. Evita pasar secretos por la línea de comandos.'],
-  { '.bash_history': { contenido: 'cd /srv/backup\nbackup-check --password=linterna\nls -l\n', permisos: 'rw-------' } }, 'FLAG{linterna}',
+  { '.bash_history': { contenido: 'cd /srv/backup\nbackup-check --password=l1nt3rn4_d3l_f4r0_9c4e71ab3d58\nls -l\n', permisos: 'rw-------' } }, 'FLAG{l1nt3rn4_d3l_f4r0_9c4e71ab3d58}',
   ['cat .bash_history', 'grep password .bash_history'], ['cat', 'grep'])
 ];
 const en = [
   A.reto('A1', 100, 'en', ['Out of sight', 'There is a hidden note in your home folder. Even my owl eyes need help.',
     ['Start in your home folder.', 'Use ls -a and read the note with cat.'], 'You read a hidden note.',
     'A dot at the start hides the name from a normal list. Use permissions like 600 to limit access.'],
-  { '.note': { contenido: 'FLAG{note}\n', permisos: 'rw-r-----' } }, 'FLAG{note}', ['ls -a', 'cat .note'], ['ls', 'cat']),
+  { '.note': { contenido: 'FLAG{h1dd3n_n0t3_3b8e15c7a4f0}\n', permisos: 'rw-r-----' } }, 'FLAG{h1dd3n_n0t3_3b8e15c7a4f0}', ['ls -a', 'cat .note'], ['ls', 'cat']),
   A.reto('A2', 100, 'en', ['The careless history', 'Check the shared account history. Submit the practice password written in a command.',
     ['Bash saves history in .bash_history.', 'Use grep to look for password.'], 'You found a password in the shell history.',
     'Ask for the password with a hidden prompt. HISTCONTROL can skip some commands. Keep secrets out of command lines.'],
-  { '.bash_history': { contenido: 'cd /srv/backup\nbackup-check --password=lantern\nls -l\n', permisos: 'rw-------' } }, 'FLAG{lantern}',
+  { '.bash_history': { contenido: 'cd /srv/backup\nbackup-check --password=l4nt3rn_0f_b34c0n_e61d0a9f2c74\nls -l\n', permisos: 'rw-------' } }, 'FLAG{l4nt3rn_0f_b34c0n_e61d0a9f2c74}',
   ['cat .bash_history', 'grep password .bash_history'], ['cat', 'grep'])
 ];
 // A3 y A4: la web de la tienda (tienda.local / shop.local).
@@ -49,10 +49,10 @@ es.push(...web('es', 'http://tienda.local', '/copia-antigua/', ['Lo que robots.t
   ['Descarga la portada con curl: verás el HTML.', "Los comentarios HTML empiezan por <!--. Fíltralos con grep '<!--'."],
   'Encontraste un comentario de desarrollo en el HTML publicado.',
   'Cualquiera puede leer el código de una web, comentarios incluidos. Revísalo antes de publicar y quita notas, claves y rutas internas.'],
-['FLAG{prohibido}', 'FLAG{comentario}'],
+['FLAG{r0b0ts_n0_pr0t3g3_c41d8e6a02f9}', 'FLAG{c0m3nt4r10_0lv1d4d0_9b27fe4c13a8}'],
 [portadaEs + '</body>\n</html>\n', 'Copia de la tienda (2025). No borrar.\n',
   portadaEs + '<!-- Menú nuevo en pruebas -->\n<p>Abierto de 9 a 18.</p>\n' +
-  '<!-- TODO: quitar antes de publicar. Acceso de pruebas: FLAG{comentario} -->\n</body>\n</html>\n']));
+  '<!-- TODO: quitar antes de publicar. Acceso de pruebas: FLAG{c0m3nt4r10_0lv1d4d0_9b27fe4c13a8} -->\n</body>\n</html>\n']));
 en.push(...web('en', 'http://shop.local', '/old-backup/', ['What robots.txt gives away',
   'The Beacon 7 shop has a website at http://shop.local. Check which folder it asks search engines not to visit.',
   ['Many websites leave notes for search engines in /robots.txt.',
@@ -63,9 +63,9 @@ en.push(...web('en', 'http://shop.local', '/old-backup/', ['What robots.txt give
   ['Download the home page with curl: you will see the HTML.', "HTML comments start with <!--. Filter them with grep '<!--'."],
   'You found a developer comment in the published HTML.',
   'Anyone can read the code of a website, comments included. Check it before you publish and remove notes, passwords and internal paths.'],
-['FLAG{forbidden}', 'FLAG{comment}'],
+['FLAG{r0b0ts_pr0t3ct_n0th1ng_58a2c9e1b43d}', 'FLAG{f0rg0tt3n_c0mm3nt_a7f4032bd18c}'],
 [portadaEn + '</body>\n</html>\n', 'Shop backup (2025). Do not delete.\n',
   portadaEn + '<!-- New menu being tested -->\n<p>Open 9 to 6.</p>\n' +
-  '<!-- TODO: remove before release. Test access: FLAG{comment} -->\n</body>\n</html>\n']));
+  '<!-- TODO: remove before release. Test access: FLAG{f0rg0tt3n_c0mm3nt_a7f4032bd18c} -->\n</body>\n</html>\n']));
 A.registrar('A', { es, en });
 })(globalThis.CR.Atalaya);

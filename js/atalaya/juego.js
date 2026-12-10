@@ -74,6 +74,8 @@ function iniciar(actual, enfocar = false) {
   $('texto-pista').textContent = '';
   input.value = '';
   input.type = 'text';
+  $('bandera').value = '';
+  $('resultado-bandera').textContent = '';
   teclado.reset();
   salida.replaceChildren();
   prompt();
@@ -114,6 +116,15 @@ function enviar(e) {
   desplazar();
   if (sesion.entrega.correcta && !resuelto) actualizado();
 }
+function pegarBandera(e) {
+  e.preventDefault();
+  const valor = $('bandera').value.trim();
+  if (!valor) return;
+  const { ok, mensaje } = CR.Shell.entregarBandera(sesion, valor);
+  $('resultado-bandera').textContent = mensaje;
+  $('resultado-bandera').className = ok ? 'acierto' : 'fallo';
+  if (ok && !resuelto) actualizado();
+}
 function actualizarPuntos() {
   $('puntos-reto').textContent = t('atalaya.points', { puntos: reto.puntos * Math.max(.5, 1 - pistas * .25) });
 }
@@ -128,6 +139,7 @@ const teclado = TecladoFaro.conectar(input, () => sesion, {
   listar(lista) { escribir([{ texto: lista.join('  ') + '\n' }]); desplazar(); }
 });
 $('orden').addEventListener('submit', enviar);
+$('entrega').addEventListener('submit', pegarBandera);
 $('reiniciar').addEventListener('click', () => iniciar(reto, true));
 $('pista').addEventListener('click', () => {
   $('texto-pista').textContent = reto.pistas[pistas++];

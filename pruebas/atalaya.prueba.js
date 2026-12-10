@@ -115,7 +115,20 @@ function probarEscalada(prueba) {
     assert.equal(s.ejecutar('find / -perm -4000 -type f | grep -c /').salida, '7\n');
   });
 }
+// Retos en los que la bandera (o la contraseña) está escrita en algún sitio y hay que copiarla.
+// En los demás, la bandera es la respuesta que se averigua: una IP, un nombre, una ruta.
+const escondidas = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'D1', 'D3', 'D4', 'E1', 'E2', 'E3', 'F6'];
+function probarBanderas(prueba) {
+  prueba('Atalaya · las banderas escondidas son largas y no se pueden adivinar', () => {
+    const banderas = ['es', 'en'].flatMap(idioma => Atalaya.lista(idioma)
+      .filter(r => escondidas.includes(r.id)).map(r => r.bandera));
+    assert.equal(banderas.length, escondidas.length * 2);
+    assert.equal(new Set(banderas).size, banderas.length);
+    for (const bandera of banderas) assert.match(bandera, /^FLAG\{[a-z0-9_]+_[0-9a-f]{12}\}$/);
+  });
+}
 module.exports = prueba => {
+  probarBanderas(prueba);
   probarHerramientas(prueba);
   probarEscalada(prueba);
   probarRetos(prueba);

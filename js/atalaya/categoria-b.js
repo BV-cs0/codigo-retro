@@ -2,16 +2,25 @@
 'use strict';
 const diccionario = 'password welcome letmein qwerty football monkey dragon winter summer orange purple shadow flower sunshine cookie coffee access hockey banana pepper silver guitar rabbit panda tiger falcon sailor anchor beacon starfish'.split(' ').join('\n') + '\n';
 const hash = 'a941a4c4fd0c01cddef61b8be963bf4c1e2b0811c037ce3f1835fddf6ef6c223\n';
-function lista(idioma, textos, archivos, datos, banderas) {
+// B1 a B3 dan la bandera codificada. Se codifica aquí para escribirla una sola vez.
+const base64 = texto => btoa(texto) + '\n';
+const rot13 = texto => texto.replace(/[a-z]/gi, letra => {
+  const a = letra <= 'Z' ? 65 : 97;
+  return String.fromCharCode((letra.charCodeAt(0) - a + 13) % 26 + a);
+});
+const hex = texto => Array.from(texto, c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('') + '\n';
+function lista(idioma, textos, archivos, banderas) {
   const [mensaje, rotacion, volcado, palabras] = archivos;
   const p = idioma === 'es' ? 'p' : 'word';
   const bucle = 'while read ' + p + '; do echo "$(echo -n "$' + p +
     '" | sha256sum) $' + p + '"; done < ' + palabras + ' | grep "$(cat hash.txt)"';
   return [
-    A.reto('B1', 200, idioma, textos[0], { [mensaje]: datos[0] }, banderas[0], ['base64 -d ' + mensaje], ['base64']),
-    A.reto('B2', 200, idioma, textos[1], { [rotacion]: datos[1] }, banderas[1],
+    A.reto('B1', 200, idioma, textos[0], { [mensaje]: base64(banderas[0] + '\n') }, banderas[0],
+      ['base64 -d ' + mensaje], ['base64']),
+    A.reto('B2', 200, idioma, textos[1], { [rotacion]: rot13(banderas[1] + '\n') }, banderas[1],
       ["tr 'A-Za-z' 'N-ZA-Mn-za-m' < " + rotacion], ['tr']),
-    A.reto('B3', 200, idioma, textos[2], { [volcado]: datos[2] }, banderas[2], ['xxd -r -p ' + volcado], ['xxd']),
+    A.reto('B3', 200, idioma, textos[2], { [volcado]: hex(banderas[2] + '\n') }, banderas[2],
+      ['xxd -r -p ' + volcado], ['xxd']),
     A.reto('B4', 300, idioma, textos[3], { [palabras]: diccionario, 'hash.txt': hash }, 'FLAG{sunshine}',
       [bucle], ['read', 'echo', 'sha256sum', 'cat', 'grep'])
   ];
@@ -45,10 +54,8 @@ const en = [
 ];
 A.registrar('B', {
   es: lista('es', es, ['mensaje.txt', 'rotacion.txt', 'volcado.hex', 'diccionario.txt'],
-    ['RkxBR3tjb2RpZmljYWRvfQo=\n', 'SYNT{ebgnqb}\n', '464c41477b766f6c6361646f7d0a\n'],
-    ['FLAG{codificado}', 'FLAG{rotado}', 'FLAG{volcado}']),
+    ['FLAG{b4s364_n0_c1fr4_5e8c0a7d3f16}', 'FLAG{g1r4r_n0_3s_c1fr4r_2a9f6b0e8c47}', 'FLAG{h3x_s3_l33_1gu4l_d4c3917b5e02}']),
   en: lista('en', en, ['message.txt', 'rotation.txt', 'dump.hex', 'wordlist.txt'],
-    ['RkxBR3tlbmNvZGVkfQo=\n', 'SYNT{ebgngrq}\n', '464c41477b64756d707d0a\n'],
-    ['FLAG{encoded}', 'FLAG{rotated}', 'FLAG{dump}'])
+    ['FLAG{b4s364_h1d3s_n0th1ng_0c9d5e72fa81}', 'FLAG{r0t4t10n_1s_n0t_s4f3_91b6ce4803da}', 'FLAG{h3x_1s_r34d4bl3_4e07d2a9c6b5}'])
 });
 })(globalThis.CR.Atalaya);

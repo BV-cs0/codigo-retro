@@ -84,13 +84,20 @@ function sudo(c) {
   c.error("Sorry, user " + usuario + " is not allowed to execute '" + c.args.join(' ') + "' as root on " + maquina + ".");
 }
 R('sudo', localizar('atalaya.sudo'), ['sudo -l', 'sudo /PATH'], sudo, { '-l': localizar('atalaya.rules') });
-R('enviar', localizar('atalaya.submit'), ['enviar FLAG{...}'], c => {
-  const reto = c.sesion.reto, traducir = t[c.sesion.idioma];
-  if (!reto) return c.error(traducir('atalaya.noChallenge'));
-  if (c.args.length !== 1 || c.args[0] !== reto.bandera) return c.error(traducir('atalaya.wrong'), 1, false);
+// La usan la orden enviar/submit y el campo de la página para pegar la bandera.
+function entregarBandera(sesion, valor) {
+  const reto = sesion.reto, traducir = t[sesion.idioma];
+  if (valor !== reto.bandera) return { ok: false, mensaje: traducir('atalaya.wrong') };
   // Algunos retos piden además dejar algo arreglado (por ejemplo, quitar un permiso).
-  if (reto.requisito && !reto.requisito.cumplido(c.sesion)) return c.error(reto.requisito.falta, 1, false);
-  c.sesion.entrega.correcta = true;
-  c.out(traducir('atalaya.correct') + '\n');
+  if (reto.requisito && !reto.requisito.cumplido(sesion)) return { ok: false, mensaje: reto.requisito.falta };
+  sesion.entrega.correcta = true;
+  return { ok: true, mensaje: traducir('atalaya.correct') };
+}
+S.entregarBandera = entregarBandera;
+R('enviar', localizar('atalaya.submit'), ['enviar FLAG{...}'], c => {
+  if (!c.sesion.reto) return c.error(t[c.sesion.idioma]('atalaya.noChallenge'));
+  const { ok, mensaje } = entregarBandera(c.sesion, c.args.length === 1 ? c.args[0] : null);
+  if (!ok) return c.error(mensaje, 1, false);
+  c.out(mensaje + '\n');
 });
 })(globalThis.CR);

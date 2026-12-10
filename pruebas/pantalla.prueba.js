@@ -653,6 +653,24 @@ function probarAtalaya(prueba) {
     assert.equal(en.etica.open, true);
     assert.equal(cargar('index.html', storage, {}, 'en').ids['total-atalaya'].textContent, en.total.textContent);
   });
+  prueba('Atalaya en pantalla · campo para pegar la bandera', () => {
+    const datos = new Map();
+    const storage = { getItem: id => datos.get(id), setItem: (id, valor) => datos.set(id, valor) };
+    const { ids } = cargar('retos.html', storage);
+    const pegar = valor => {
+      ids.bandera.value = valor;
+      ids.entrega.emitir('submit', { preventDefault() {} });
+    };
+    ids['aceptar-etica'].click();
+    require('./datos-atalaya-bash');
+    const [primero] = globalThis.CR.Atalaya.lista('es');
+    pegar('FLAG{nota}');
+    assert.equal(ids['resultado-bandera'].textContent, 'Bandera incorrecta.');
+    assert.equal(ids.cierre.open, undefined);
+    pegar('  ' + primero.bandera + ' ');
+    assert.equal(ids['resultado-bandera'].textContent, 'Bandera correcta.');
+    assert.equal(ids.cierre.open, true);
+  });
 }
 module.exports = prueba => {
   probarAtalaya(prueba);
