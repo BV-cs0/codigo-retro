@@ -5,7 +5,7 @@ const PREFIJO = 'codigo-retro-';
 const CACHE = PREFIJO + new URL(location.href).searchParams.get('v');
 const PAGINAS = ['./', 'index.html', 'curso.html', 'sql.html', 'bash.html', 'ejercicios.html', 'terminal.html',
   'robot.html', 'mago.html', 'granja.html', 'retos.html', 'ciberbash.html', 'ciberpython.html', 'ciberred.html',
-  'ciberweb.html', 'cibersoc.html', 'creador.html', 'apoya.html'];
+  'ciberweb.html', 'cibersoc.html', 'ciberinicio.html', 'creador.html', 'apoya.html'];
 const FIJOS = ['manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png'];
 
 // Los scripts y estilos se sacan de cada página, así no hay otra lista que mantener.

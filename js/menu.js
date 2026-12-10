@@ -22,7 +22,7 @@
     SpritesFaro.retrato(lumen, cuadro);
     SpritesFaro.terminalBash(bash, cuadro);
   });
-  window.CR.Nix.animar(...['nix-menu', 'nix-ciberbash-menu', 'nix-pyciber-menu', 'nix-ciberred-menu', 'nix-ciberweb-menu', 'nix-cibersoc-menu']
+  window.CR.Nix.animar(...['nix-menu', 'nix-ciberinicio-menu', 'nix-ciberbash-menu', 'nix-pyciber-menu', 'nix-ciberred-menu', 'nix-ciberweb-menu', 'nix-cibersoc-menu']
     .map(id => document.getElementById(id)));
   const actualizar = () => {
     document.getElementById('total-atalaya').textContent =
@@ -31,6 +31,7 @@
     document.getElementById('total-faro').textContent = ProgresoFaro.total() + traducir("menu.60_misiones");
     document.getElementById('resueltos-menu').textContent = window.CR.ProgresoTaller.total() + traducir("menu.70_resueltos");
     document.getElementById('total-bash').textContent = window.CR.ProgresoBash.total() + traducir("menu.66_pasos");
+    document.getElementById('total-ciberinicio').textContent = window.CR.ProgresoInicioCiber.total() + traducir("ciberinicio.44_pasos");
     document.getElementById('total-ciberbash').textContent = window.CR.ProgresoBashCiber.total() + traducir("ciberbash.31_pasos");
     document.getElementById('total-pyciber').textContent = window.CR.ProgresoPyCiber.total() + traducir("pyciber.31_pasos");
     document.getElementById('total-ciberred').textContent = window.CR.ProgresoRedCiber.total() + traducir("ciberred.24_pasos");

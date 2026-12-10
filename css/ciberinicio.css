@@ -1,0 +1,30 @@
+.curso-ciberinicio .argumentos { display: flex; gap: .5rem; align-items: center; margin-bottom: .65rem; }
+.curso-ciberinicio input { min-width: 0; max-width: 100%; font: inherit; }
+.curso-ciberinicio .guia canvas { flex: 0 0 47px; width: 47px; height: 47px; image-rendering: pixelated; }
+.curso-ciberinicio .bocadillo strong { color: #7ee8b5; }
+.curso-ciberinicio #final-curso canvas { margin-inline: auto; }
+.curso-ciberinicio #nix-final { width: 96px; height: 96px; image-rendering: pixelated; }
+.curso-ciberinicio #progreso-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+.curso-ciberinicio #progreso-temas li { display: grid; gap: .35rem; }
+.curso-ciberinicio #progreso-temas progress { width: 100%; accent-color: var(--acento); }
+.curso-ciberinicio .terminal pre { color: #c4f5dc; white-space: pre-wrap; overflow-wrap: anywhere; }
+.curso-ciberinicio .terminal .error { color: #ff9a9a; }
+.curso-ciberinicio .terminal .guia-error { color: #c0bdc7; }
+.curso-ciberinicio #archivos { padding-inline-start: .5em; list-style: none; font-family: monospace; overflow-wrap: anywhere; }
+.curso-ciberinicio #archivos .nuevo { color: #c4f5dc; }
+.curso-ciberinicio #archivos .modificado { color: #ffe5a0; }
+.curso-ciberinicio #archivos .borrado { color: #ff9a9a; text-decoration: line-through; }
+.curso-ciberinicio #resumen pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tarjeta.portada-ciberinicio {
+  --marco: #2f7357;
+  --tema: #7ee8b5;
+  --escena: #0a2419;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-ciberinicio .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-ciberinicio .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }
+.curso-ciberinicio { --acento: #7ee8b5; --fondo: #0e1b15; }
+.curso-ciberinicio .avanzado { display: none; }
+/* Aquí las órdenes son cortas: un editor más bajo deja a la vista el botón de ejecutar. */
+.curso-ciberinicio .editor { height: 180px; }

@@ -1,5 +1,10 @@
 # Novedades
 
+## 1.11.0 (2026-12-10)
+
+- Curso nuevo en Ciberseguridad, «Primeros pasos», para empezar de cero: 6 temas y 44 pasos en español e inglés.
+- Enseña la terminal, cómo buscar en los registros, los usuarios y permisos, las redes y los puertos, para qué sirven nmap, Wireshark, John y Burp Suite, y cómo practicar de forma legal.
+
 ## 1.10.0 (2026-12-10)
 
 - Bash más real: los scripts empiezan con `#!/bin/bash` y un ejercicio no se da por bueno sin esa primera línea. Vale para los dos cursos de Bash y para el Taller.

@@ -1,8 +1,11 @@
 (function (CR) {
 'use strict';
-CR.Idioma.registrar('es', 'socciber', CR.CursoSocCiber);
-const temas = CR.Idioma.contenido('socciber');
-const { ProgresoSocCiber: P, ValidarBash: V, Shell: S, Sonido } = CR;
+// Pantalla de Defensa SOC. Otro curso con consola puede usarla definiendo antes CR.CursoPantalla.
+const curso = CR.CursoPantalla ?? { id: 'socciber', temas: CR.CursoSocCiber, progreso: CR.ProgresoSocCiber };
+CR.Idioma.registrar('es', curso.id, curso.temas);
+const temas = CR.Idioma.contenido(curso.id);
+const { ValidarBash: V, Shell: S, Sonido } = CR;
+const P = curso.progreso;
 const idioma = CR.Idioma.actual();
 const identidad = S.SFA.identidad(idioma);
 const traducir = CR.t;

@@ -24,6 +24,7 @@ Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no hace 
 | **Taller de ejercicios** | 130 ejercicios (83 de Python, 31 de Bash y 16 de SQL), con un tema de ciberseguridad que mezcla los tres lenguajes, de tipo *crea*, *diseña*, *completa*, *ordena* y *arregla*. El juego te dice si tu solución está bien y por qué. |
 | **El Faro** | Juego de terminal Linux con 12 capítulos y 60 misiones. La segunda temporada añade procesos, entorno, enlaces, espacio en disco y una red simulada. |
 | **Operación Atalaya** | 26 retos CTF de ciberseguridad con la lechuza Nix: reconocimiento, criptografía, análisis de logs, permisos y escalada, web y forense. Todo pasa en un sistema simulado, con aviso ético al empezar. |
+| **Primeros pasos** | 6 temas y 44 pasos con Nix para empezar de cero en ciberseguridad: la terminal, buscar en registros, permisos, redes y puertos, para qué sirven nmap, Wireshark, John y Burp Suite, y cómo practicar de forma legal. |
 | **Bash ofensivo** | 5 temas y 31 pasos con Nix: reconocimiento, permisos y escalada, ofuscación e integridad, un informe de auditoría y caza de ataques en registros. |
 | **Python ofensivo** | 5 temas y 31 pasos con Nix: contraseñas y fuerza bruta, cifrado César, generación de listas de palabras, un proyecto final y caza de ataques en registros. |
 | **Red ofensiva** | 4 temas y 24 pasos con Nix: reconocimiento de red, `curl`, acceso remoto con `ssh` y un informe final. |

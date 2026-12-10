@@ -725,7 +725,7 @@ function probarAtalaya(prueba) {
   });
 }
 function probarAvance(prueba) {
-  const cursos = ['curso', 'bash', 'sql', 'ciberbash', 'ciberpython', 'ciberred', 'cibersoc', 'ciberweb'];
+  const cursos = ['curso', 'bash', 'sql', 'ciberbash', 'ciberpython', 'ciberred', 'cibersoc', 'ciberweb', 'ciberinicio'];
   for (const curso of cursos) prueba('Cursos · ' + curso + ' no deja saltar pasos sin completar', () => {
     const { ids } = cargar(curso + '.html');
     ids.cartuchos.children[0].click();
@@ -750,6 +750,26 @@ function probarAvance(prueba) {
     // Lo ya completado se puede repasar.
     ids.puntos.children[4].click();
     assert.equal(ids.puntos.children[4].getAttribute('aria-current'), 'step');
+  });
+}
+function probarPrimerosPasos(prueba) {
+  prueba('Primeros pasos en pantalla · usa su temario y guarda su progreso aparte', () => {
+    const guardado = {};
+    const storage = { getItem: clave => guardado[clave] ?? null, setItem: (clave, valor) => { guardado[clave] = valor; } };
+    const { ids, animar } = cargar('ciberinicio.html', storage);
+    assert.equal(ids.cartuchos.children.length, 6);
+    ids.cartuchos.children[0].click();
+    assert.equal(ids['titulo-paso'].textContent, 'Tu primera orden');
+    ids.ejecutar.click();
+    while (animar()) {}
+    assert.equal(ids.siguiente.disabled, false);
+    assert.match(guardado['codigo-retro-iniciociber'], /"0:0":\{[^}]*"hecho":true/);
+    assert.equal(guardado['codigo-retro-socciber'], undefined);
+  });
+  prueba('Defensa SOC en pantalla · sigue usando su propio temario', () => {
+    const { ids } = cargar('cibersoc.html');
+    ids.cartuchos.children[0].click();
+    assert.equal(ids['titulo-paso'].textContent, 'La cola de alertas');
   });
 }
 function probarShebang(prueba) {
@@ -803,6 +823,7 @@ function probarShebang(prueba) {
 module.exports = prueba => {
   probarShebang(prueba);
   probarAvance(prueba);
+  probarPrimerosPasos(prueba);
   probarAtalaya(prueba);
   probarFaro(prueba);
   probarTaller(prueba);
