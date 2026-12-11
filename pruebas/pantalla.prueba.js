@@ -837,7 +837,7 @@ function probarPrimerosPasos(prueba) {
     const storage = { getItem: k => memoria.get(k), setItem: (k, v) => memoria.set(k, v) };
     const { ids } = cargar('camino.html', storage);
     const guardado = () => JSON.parse(memoria.get('codigo-retro-camino'));
-    assert.equal(ids.cartuchos.children.length, 13);
+    assert.equal(ids.cartuchos.children.length, 17);
     assert.equal(ids.cartuchos.children.at(-1).className, 'cartucho dorado');
     ids.cartuchos.children[0].click();
     assert.equal(ids['titulo-paso'].textContent, 'Proteger la información');
@@ -872,25 +872,106 @@ function probarPrimerosPasos(prueba) {
     assert.equal(ids.repetir.hidden, false);
     assert.equal(memoria.get('codigo-retro-iniciociber'), undefined);
     const menu = cargar('index.html', storage).ids;
-    assert.equal(menu['total-camino'].textContent, '3 / 132 pasos');
+    assert.equal(menu['total-camino'].textContent, '3 / 179 pasos');
   });
   prueba('El camino en pantalla · final con aciertos y versión inglesa', () => {
     const memoria = new Map([['codigo-retro-camino', '{"0:2":{"hecho":true,"acierto":true},"0:3":{"hecho":true,"acierto":false}}']]);
     const storage = { getItem: k => memoria.get(k), setItem: (k, v) => memoria.set(k, v) };
     const { ids } = cargar('camino.html', storage, LIBRE);
-    ids.cartuchos.children[12].click();
+    ids.cartuchos.children.at(-1).click();
     ids.puntos.children.at(-1).click();
     assert.equal(ids.siguiente.textContent, 'Terminar curso');
     ids.siguiente.click();
     assert.equal(ids['final-curso'].hidden, false);
-    assert.equal(ids['progreso-final'].textContent, '4 / 132 pasos completados.');
-    assert.equal(ids['aciertos-final'].textContent, 'Aciertos: 1 de 44 preguntas');
+    assert.equal(ids['progreso-final'].textContent, '4 / 179 pasos completados.');
+    assert.equal(ids['aciertos-final'].textContent, 'Aciertos: 1 de 60 preguntas');
     assert.equal(ids['progreso-temas'].children[0].children[3].textContent, 'Aciertos: 1 de 4 preguntas');
     const en = cargar('camino.html', storage, LIBRE, 'en').ids;
     assert.equal(en.cartuchos.children[0].firstElementChild.textContent, '1 · What is cybersecurity?');
     en.cartuchos.children[3].click();
     assert.equal(en['titulo-paso'].textContent, 'The IP address');
     assert.equal(en.etiqueta.textContent, 'Lesson');
+  });
+  prueba('El camino en pantalla · los temas nuevos guardan con su número y lo de antes sigue en su sitio', () => {
+    // Progreso de la 1.12.0: «Contraseñas y acceso» era el tema 8 y «Tu camino», el 12.
+    const memoria = new Map([['codigo-retro-camino', '{"8:0":{"hecho":true},"12:0":{"hecho":true},"ultima":{"t":8,"i":1}}']]);
+    const storage = { getItem: k => memoria.get(k), setItem: (k, v) => memoria.set(k, v) };
+    const { ids } = cargar('camino.html', storage);
+    const cartucho = j => ids.cartuchos.children[j].children.map(n => n.textContent);
+    assert.equal(cartucho(8)[0], '9 · VPN: túneles cifrados');
+    assert.equal(cartucho(8)[3], '0 / 12 pasos');
+    assert.equal(cartucho(9)[0], '10 · Contraseñas y acceso');
+    assert.equal(cartucho(9)[3], '1 / 11 pasos');
+    assert.equal(cartucho(16)[3], '1 / 10 pasos');
+    ids.continuar.click();
+    assert.equal(ids.posicion.textContent, 'Contraseñas y acceso · Paso 2 de 11');
+    ids.temas.click();
+    ids.cartuchos.children[8].click();
+    assert.equal(ids['titulo-paso'].textContent, 'Un túnel por internet');
+    const guardado = JSON.parse(memoria.get('codigo-retro-camino'));
+    assert.deepEqual(guardado['13:0'], { hecho: true });
+    assert.deepEqual(guardado.ultima, { t: 13, i: 0 });
+  });
+  prueba('Linux desde cero en pantalla · «Registros a fondo» guarda con su número y lo de antes sigue en su sitio', () => {
+    // Progreso de la 1.12.0: «Red y cortafuegos» era el tema 10.
+    const memoria = new Map([['codigo-retro-linux', '{"10:0":{"hecho":true},"ultima":{"t":10,"i":1}}']]);
+    const storage = { getItem: k => memoria.get(k), setItem: (k, v) => memoria.set(k, v) };
+    const { ids, animar } = cargar('linux.html', storage);
+    const cartucho = j => ids.cartuchos.children[j].children.map(n => n.textContent);
+    assert.equal(ids.cartuchos.children.length, 13);
+    assert.equal(cartucho(10)[0], '11 · Registros a fondo');
+    assert.equal(cartucho(11)[0], '12 · Red y cortafuegos');
+    assert.equal(cartucho(11)[3], '1 / 9 pasos');
+    assert.equal(ids.cartuchos.children.at(-1).className, 'cartucho dorado');
+    ids.continuar.click();
+    assert.equal(ids['titulo-paso'].textContent, 'Nombres y direcciones');
+    ids.temas.click();
+    ids.cartuchos.children[10].click();
+    assert.equal(ids['titulo-paso'].textContent, 'Los registros de nginx');
+    ids.ejecutar.click();
+    while (animar()) {}
+    assert.match(ids.salida.children.map(n => n.textContent).join(''), /www-data adm .* access\.log/);
+    assert.equal(JSON.parse(memoria.get('codigo-retro-linux'))['12:0'].hecho, true);
+    assert.equal(cargar('index.html', storage).ids['total-linux'].textContent, '2 / 116 pasos');
+  });
+  prueba('Logros y perfil en pantalla · rango, logros y cada curso con su progreso', () => {
+    const { CURSOS } = require('../js/comun/perfil');
+    const total = CURSOS.reduce((suma, c) => suma + c.total, 0);
+    // Linux terminado, un paso de El camino y tres estrellas de Pico: 120 en total.
+    const linux = Object.fromEntries(Array.from({ length: 116 }, (_, i) => [Math.floor(i / 9) + ':' + (i % 9), { hecho: true }]));
+    const memoria = new Map([['codigo-retro-linux', JSON.stringify(linux)], ['codigo-retro-camino', '{"0:0":{"hecho":true,"acierto":true}}'],
+      ['codigo-retro/robot/1/estrellas', '3']]);
+    const storage = { getItem: k => memoria.get(k), setItem: (k, v) => memoria.set(k, v) };
+    const { ids } = cargar('perfil.html', storage);
+    const texto = nodo => nodo.children.length ? nodo.children.map(texto).join('|') : nodo.textContent;
+    assert.equal(ids.rango.textContent, 'Aprendiz');
+    assert.equal(ids['avance-total'].textContent, `120 de ${total} en todo el juego · ${Math.floor(12000 / total)} %`);
+    assert.equal(ids['siguiente-rango'].textContent, 'Próximo rango: Iniciado, al 15 %.');
+    assert.equal(ids['cifra-logros'].textContent, '3 / 22');
+    assert.equal(ids['cifra-terminados'].textContent, '1 / 21');
+    assert.equal(ids.logros.children.length, 22);
+    assert.equal(ids.logros.children[0].className, 'logro conseguido');
+    assert.equal(texto(ids.logros.children[0].children[1]), 'Primer paso|Completa tu primer paso en cualquier curso.|Conseguido');
+    assert.equal(ids.logros.children[2].className, 'logro');
+    assert.equal(texto(ids.logros.children[4].children[1]), 'Pingüino|Termina Linux desde cero.|Conseguido');
+    assert.deepEqual(ids.cursos.children.map(g => g.children[0].textContent), ['Aprende', 'Practica', 'Ciberseguridad']);
+    assert.equal(ids.cursos.children.flatMap(g => g.children[1].children).length, 21);
+    const [linuxCurso] = ids.cursos.children[0].children[1].children;
+    assert.equal(linuxCurso.className, 'curso-perfil terminado');
+    assert.equal(linuxCurso.children[0].href, 'linux.html');
+    assert.equal(texto(linuxCurso.children[0]), 'Linux desde cero|116 / 116 pasos|');
+    assert.equal(linuxCurso.children[0].children[2].children[0].style.width, '100%');
+    const [pico] = ids.cursos.children[1].children[1].children.slice(1);
+    assert.equal(texto(pico.children[0]), 'Pico en la mina|★ 3 / 15|');
+    // En inglés, con los enlaces en inglés.
+    const en = cargar('perfil.html', storage, {}, 'en').ids;
+    assert.equal(en.rango.textContent, 'Apprentice');
+    assert.equal(en['siguiente-rango'].textContent, 'Next rank: Initiate, at 15%.');
+    assert.equal(texto(en.logros.children[0].children[1]), 'First step|Complete your first step in any course.|Unlocked');
+    assert.equal(en.cursos.children[0].children[1].children[0].children[0].href, 'linux.html?lang=en');
+    // El Taller: su total es el número de fichas.
+    const taller = CURSOS.find(c => c.id === 'taller').total;
+    assert.equal(cargar('ejercicios.html', storage).ids['fichas-taller'].children.length, taller);
   });
   prueba('Defensa SOC en pantalla · sigue usando su propio temario', () => {
     const { ids } = cargar('cibersoc.html');

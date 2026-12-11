@@ -1,0 +1,47 @@
+/* Logros y perfil */
+.pagina-perfil { display: grid; gap: 1.6rem; padding-block: 1.4rem 2.5rem; }
+.pagina-perfil h2 { font-size: 1.25rem; color: var(--acento); }
+.pagina-perfil canvas { image-rendering: pixelated; }
+
+/* Rango: la medalla grande y el avance en todo el juego */
+.ficha-rango { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem 1.5rem; align-items: center; padding: 1.1rem 1.3rem; border-color: var(--acento); }
+#insignia-rango { width: 96px; height: 104px; filter: drop-shadow(0 0 10px #ffdf8040); }
+.datos-rango { display: grid; gap: .45rem; }
+.etiqueta { color: var(--suave); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
+.ficha-rango h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.1; }
+#avance-total, #siguiente-rango { color: var(--suave); }
+.barra-avance { display: block; height: 12px; border: 2px solid var(--borde); background: var(--fondo); }
+.barra-avance > span { display: block; height: 100%; background: var(--acento); }
+.cifras { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: .35rem; }
+.cifras div { display: flex; align-items: baseline; gap: .5rem; }
+.cifras dt { color: var(--suave); font-size: .85rem; }
+.cifras dd { margin: 0; color: var(--acento); font-size: 1.15rem; }
+
+/* Logros: medalla a la izquierda y el texto al lado */
+.logros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin: .8rem 0 0; padding: 0; list-style: none; }
+.logro { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: .75rem; align-items: start; padding: .7rem; border: 3px dashed var(--borde); background: #1b1727; }
+.logro canvas { width: 48px; height: 52px; }
+.logro h3 { font-size: 1rem; color: var(--suave); }
+.logro p { margin-top: .25rem; color: var(--suave); font-size: .85rem; }
+.logro .estado-logro { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: #9d8fae; }
+.logro.conseguido { border-style: solid; border-color: var(--acento); background: var(--panel); box-shadow: 4px 4px var(--sombra); }
+.logro.conseguido h3 { color: var(--acento); }
+.logro.conseguido .estado-logro { color: #a9f4c1; }
+
+/* Curso a curso, en los tres grupos del menú */
+.grupo-perfil h3 { margin-top: .9rem; color: var(--tinta); font-size: 1rem; }
+.lista-cursos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .55rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+/* El nombre arriba; debajo, la barra y la cuenta. */
+.curso-perfil a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .8rem; align-items: center; height: 100%; padding: .6rem .7rem; border: 2px solid var(--borde); background: var(--panel); }
+.curso-perfil a:hover { border-color: var(--acento); }
+.nombre-curso { grid-column: 1 / -1; }
+.curso-perfil .barra-avance { grid-area: 2 / 1; height: 8px; }
+.cuenta-curso { grid-area: 2 / 2; color: var(--suave); font-size: .85rem; white-space: nowrap; }
+.curso-perfil.terminado a { border-color: #3d8a57; }
+.curso-perfil.terminado .barra-avance > span { background: #a9f4c1; }
+.nota-perfil { color: var(--suave); font-size: .85rem; }
+
+@media (max-width: 650px) {
+  .ficha-rango { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  #insignia-rango { width: 72px; height: 78px; }
+}

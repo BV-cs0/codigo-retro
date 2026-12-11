@@ -18,7 +18,7 @@ Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no hace 
 
 | Modo | Contenido |
 |---|---|
-| **Linux desde cero** | 12 temas y 105 pasos con Lumen en un Ubuntu 24.04 simulado: qué es Linux, el árbol de carpetas, archivos, `grep` y tuberías, usuarios y grupos, permisos, `sudo` y cuentas, instalar programas con `apt`, procesos y servicios con `systemctl`, registros con `journalctl`, red y cortafuegos con `ufw`, y un proyecto final: montar un servidor web con nginx. |
+| **Linux desde cero** | 13 temas y 116 pasos con Lumen en un Ubuntu 24.04 simulado: qué es Linux, el árbol de carpetas, archivos, `grep` y tuberías, usuarios y grupos, permisos, `sudo` y cuentas, instalar programas con `apt`, procesos y servicios con `systemctl`, registros con `journalctl`, los registros de nginx y dpkg analizados con `cut`, `sort` y `uniq`, red y cortafuegos con `ufw`, y un proyecto final: montar un servidor web con nginx. |
 | **Windows desde cero** | 12 temas y 133 pasos con Lumen en un Windows 11 simulado con PowerShell 5.1: qué es Windows, sus carpetas, archivos, objetos y tuberías, usuarios y grupos, administrador y UAC, permisos NTFS con `icacls`, programas con `winget` y el registro, procesos y servicios, el Visor de eventos, red, cortafuegos y Defender, y un proyecto final: investigar un equipo atacado y cerrarle la puerta al intruso. |
 | **Python básico** | 11 temas y 114 pasos: variables, condiciones, bucles, listas, funciones, textos, diccionarios, errores, `input()` y un proyecto final, *Adivina el número*. |
 | **Python avanzado** | 10 temas y 76 pasos: comprensiones, tuplas y conjuntos, `lambda`, `enumerate` y `zip`, `*args` y `**kwargs`, clases, herencia, generadores, decoradores y un proyecto final, *La biblioteca*. Se abre desde la última tarjeta de Python básico. |
@@ -29,7 +29,7 @@ Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no hace 
 | **Taller de ejercicios** | 130 ejercicios (83 de Python, 31 de Bash y 16 de SQL), con un tema de ciberseguridad que mezcla los tres lenguajes, de tipo *crea*, *diseña*, *completa*, *ordena* y *arregla*. El juego te dice si tu solución está bien y por qué. |
 | **El Faro** | Juego de terminal Linux con 12 capítulos y 60 misiones. La segunda temporada añade procesos, entorno, enlaces, espacio en disco y una red simulada. |
 | **Operación Atalaya** | 26 retos CTF de ciberseguridad con la lechuza Nix: reconocimiento, criptografía, análisis de logs, permisos y escalada, web y forense. Todo pasa en un sistema simulado, con aviso ético al empezar. |
-| **El camino a la ciberseguridad** | 13 temas y 132 pasos con Nix para leer y contestar, sin consola: qué es la ciberseguridad, cómo es un ordenador por dentro, redes, direcciones IP, las capas, TCP, UDP y puertos, DNS y la web, criptografía, contraseñas, los ataques más comunes, cómo se defiende, hacking ético y la ley, y las profesiones. Lleva 44 preguntas con su explicación y cuenta tus aciertos. |
+| **El camino a la ciberseguridad** | 17 temas y 179 pasos con Nix para leer y contestar, sin consola: qué es la ciberseguridad, cómo es un ordenador por dentro, redes, direcciones IP, las capas, TCP, UDP y puertos, DNS y la web, criptografía, VPN, contraseñas, los ataques más comunes, cómo se defiende, hacking ético y la ley, los equipos rojo, azul y morado (cadena de ataque, MITRE ATT&CK, SOC, SIEM y EDR, ingeniería de detección), y las profesiones. Lleva 60 preguntas con su explicación y cuenta tus aciertos. |
 | **Primeros pasos** | 6 temas y 44 pasos con Nix para empezar de cero en ciberseguridad: la terminal, buscar en registros, permisos, redes y puertos, para qué sirven nmap, Wireshark, John y Burp Suite, y cómo practicar de forma legal. |
 | **Bash ofensivo** | 5 temas y 31 pasos con Nix: reconocimiento, permisos y escalada, ofuscación e integridad, un informe de auditoría y caza de ataques en registros. |
 | **Python ofensivo** | 5 temas y 31 pasos con Nix: contraseñas y fuerza bruta, cifrado César, generación de listas de palabras, un proyecto final y caza de ataques en registros. |
@@ -37,6 +37,7 @@ Es gratis, sin anuncios y sin cuentas. Funciona entero en el navegador: no hace 
 | **Web ofensivo** | 4 temas y 24 pasos con Nix: cabeceras, cookies, IDOR y una auditoría de una web simulada, con la defensa de cada fallo. |
 | **Defensa SOC** | 4 temas y 24 pasos con Nix: triaje de alertas, un correo de phishing, la reconstrucción de un ataque y el informe del incidente. |
 | **Demos** | *Pico en la mina*, *El hechizo de Brasa* y *Granja de Bina*: guía a un personaje escribiendo Python. Cada demo tiene 5 niveles. |
+| **Logros y perfil** | Tu rango, 22 logros y cómo vas en cada curso y juego, en una sola página. Se abre desde el menú, en «Tu progreso». |
 
 En cada paso puedes:
 

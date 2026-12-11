@@ -1,5 +1,12 @@
 # Novedades
 
+## 1.13.0 (2026-12-11)
+
+- Página nueva, «Logros y perfil»: tu rango (de Aprendiz a Leyenda), 22 logros con su medalla y el progreso de cada curso y juego, con enlace a cada uno. Se abre desde «Tu progreso» en el menú. Los logros salen de tu progreso, así que la copia también los guarda.
+- El camino a la ciberseguridad crece a 17 temas, 179 pasos y 60 preguntas. Temas nuevos: «VPN: túneles cifrados», «El equipo rojo» (reglas del encargo, cadena de ataque, MITRE ATT&CK e informe), «El equipo azul» (SOC, SIEM y EDR, indicadores, caza de amenazas y forense) y «El equipo morado» (ejercicios conjuntos, imitar a un grupo real e ingeniería de detección).
+- Linux desde cero crece a 13 temas y 116 pasos con «Registros a fondo»: los registros de nginx y de dpkg, quién visita más con `cut`, `sort` y `uniq -c`, y cómo encontrar a quien ataca la web.
+- El progreso de El camino y de los cursos con consola se guarda por tema y no por su posición, así que los temas nuevos no mueven lo que ya habías hecho.
+
 ## 1.12.0 (2026-12-11)
 
 - Curso nuevo, «Linux desde cero»: 12 temas y 105 pasos en un Ubuntu 24.04 simulado, desde qué es Linux hasta montar un servidor web con nginx. Usa `sudo`, `apt`, `systemctl`, `journalctl`, `ufw` y las cuentas de usuario.

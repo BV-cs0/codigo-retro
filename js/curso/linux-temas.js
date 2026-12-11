@@ -45,6 +45,7 @@ const encargo = { fs: { 'encargo.txt': 'ENCARGO: la web del faro\n1. Cuenta para
 const marta = [{ nombre: 'marta', grupos: ['www-data'] }];
 const servidor = { fs: { ...encargo.fs, 'index.html': pagina }, sistema: { instalados: ['nginx'], usuarios: marta } };
 const publicado = { fs: { ...encargo.fs, '/var/www/html/index.html': pagina }, sistema: { instalados: ['nginx'], usuarios: marta } };
+const { web, otroDia } = typeof module !== 'undefined' ? require('./linux-registros') : CR.RegistrosLinux;
 
 const datos = [
   ['¿Qué es Linux?', [
@@ -155,6 +156,19 @@ const datos = [
     ['r', 'Cuenta los fallos', 'Alguien ha intentado entrar por SSH. Muestra cuántas veces se equivocó de contraseña según /var/log/auth.log. Debe salir solo el número.', 'cat /var/log/auth.log', 'grep "Failed password" /var/log/auth.log | wc -l', '3\n', { casos: [{ fs: { '/var/log/auth.log': auth }, salida: '1\n' }], pista: 'grep "Failed password" /var/log/auth.log saca esas líneas. Pásalas por una tubería a wc -l para contarlas (grep -c también vale).' }],
     ['s', 'Chuleta de registros', 'Los registros cuentan lo que pasó: aprende a leerlos y sabrás qué ocurre en el equipo.', '/var/log/auth.log                 # entradas y sudo\n/var/log/syslog                   # el resto del sistema\ngrep "Failed password" auth.log   # contraseñas equivocadas\ngrep Accepted auth.log            # entradas que salieron bien\njournalctl -u ssh                 # diario de un servicio\njournalctl -n 20                  # las 20 últimas líneas\ntail -n 5 archivo                 # el final de un registro', {}]
   ]],
+  ['Registros a fondo', [
+    ['e', 'Los registros de nginx', 'Cada programa puede llevar sus propios registros. nginx, el servidor web, guarda los suyos en /var/log/nginx: access.log apunta cada visita y error.log, lo que sale mal.', 'ls -l /var/log/nginx', web],
+    ['e', 'Una línea por visita', 'Cada línea de access.log es una petición: la IP de quien visita, la fecha, lo que pidió (entre comillas), el código de respuesta, los bytes enviados y, al final, el programa con el que pidió, el user agent. 200 es «todo bien» y 404, «no existe».', 'head -n 2 /var/log/nginx/access.log', web],
+    ['e', 'Solo las direcciones', '`cut` corta cada línea por un separador y se queda con un trozo. Con -d " " corta por los espacios, y -f 1 se queda con el primer campo: la IP.', 'cut -d " " -f 1 /var/log/nginx/access.log', web],
+    ['e', 'Quién visita más', 'Esta tubería es la receta más usada para analizar registros: `sort` junta las líneas repetidas, `uniq -c` cuenta cuántas hay de cada una y `sort -rn` ordena de más a menos.', 'cut -d " " -f 1 /var/log/nginx/access.log | sort | uniq -c | sort -rn', web],
+    ['e', 'Lo que no existe', 'Que pidan /favicon.ico y reciban un 404 es normal: los navegadores buscan el icono de la web por su cuenta. Pero nadie pide /.env, /.git/config o /wp-login.php por casualidad: es un escáner buscando archivos olvidados. La comilla delante del 404 hace que grep solo encuentre el código de respuesta.', 'grep \'" 404 \' /var/log/nginx/access.log', web],
+    ['p', 'La huella de la herramienta', 'Muchas herramientas se presentan en el user agent, y Nikto, un escáner de webs, firma cada petición con su nombre. Un atacante con cuidado lo cambia, así que no te fíes solo de eso.', 'grep -c Nikto /var/log/nginx/access.log', ['8', '1', '0'], web],
+    ['e', 'Lo que salió mal', 'error.log apunta cada fallo al servir una petición: la hora, el archivo que nginx buscó y quién lo pidió. Si una web da errores, es lo primero que se mira.', 'tail -n 2 /var/log/nginx/error.log', web],
+    ['e', 'Qué se instaló', '/var/log/dpkg.log guarda cada paquete que se instala (install), se actualiza (upgrade) o se quita (remove), con su fecha. Si aparece algo que nadie instaló, como una herramienta de ataque, sospecha.', 'grep " install " /var/log/dpkg.log', web],
+    ['e', 'Atar cabos', 'La misma IP que escaneó la web a las 02:31 probó contraseñas por SSH a las 02:40. Un dato suelto dice poco; cruzar registros distintos cuenta la historia completa, y eso es lo que hace un analista SOC.', 'grep 203.0.113.9 /var/log/auth.log', web],
+    ['r', 'El escáner', 'Averigua qué IP pidió más páginas que no existen. Muestra solo la primera línea de la cuenta: cuántas pidió y qué IP es.', 'grep \'" 404 \' /var/log/nginx/access.log', 'grep \'" 404 \' /var/log/nginx/access.log | cut -d " " -f 1 | sort | uniq -c | sort -rn | head -n 1', '      6 203.0.113.9\n', { ...web, casos: [{ ...otroDia, salida: '      3 198.51.100.23\n' }], pista: 'Saca las IP de esas líneas con cut -d " " -f 1, cuéntalas con sort | uniq -c | sort -rn y quédate con la primera con head -n 1.' }],
+    ['s', 'Chuleta de registros a fondo', 'Con cut, sort, uniq y grep puedes analizar cualquier registro de texto, sea de una web, de SSH o de un cortafuegos.', '/var/log/nginx/access.log     # visitas a la web\n/var/log/nginx/error.log      # lo que salió mal\n/var/log/dpkg.log             # paquetes instalados\ncut -d " " -f 1 archivo       # el primer campo\nsort | uniq -c | sort -rn     # contar y ordenar\ngrep \'" 404 \' access.log       # páginas que no existen\ngrep -c Nikto access.log      # cuántas líneas lo tienen\nhead -n 1                     # solo la primera', web]
+  ]],
   ['Red y cortafuegos', [
     ['e', 'Tu dirección', 'Cada equipo de una red tiene una dirección IP. `ip addr` enseña las tuyas: la de eth0 es la de la red, y 127.0.0.1 eres tú hablando contigo (localhost).', 'ip addr', red],
     ['e', 'Nombres y direcciones', '/etc/hosts dice qué dirección tiene cada nombre sin preguntar a nadie. En internet, ese trabajo lo hace el DNS.', 'cat /etc/hosts', red],
@@ -189,11 +203,15 @@ const frases = [
   'Paquetes, repositorios y apt.',
   'Lo que está en marcha y cómo controlarlo.',
   'Lo que el sistema apunta y cómo leerlo.',
+  'Las visitas a la web, los paquetes y cómo encontrar a quien ataca.',
   'Tu dirección, los puertos abiertos y cómo cerrarlos.',
   'Monta un servidor web de principio a fin.'
 ];
+// El número de cada tema en el progreso guardado. Los temas nuevos siguen la cuenta,
+// aunque se muestren antes: así nadie pierde lo que ya había hecho.
+const NUMEROS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 10, 11];
 CR.CursoLinux = datos.map(([titulo, pasos], indice) => ({
-  titulo, frase: frases[indice], necesita: indice ? conPunto(datos[indice - 1][0]) : 'Nada: empieza aquí.',
+  id: NUMEROS[indice], titulo, frase: frases[indice], necesita: indice ? conPunto(datos[indice - 1][0]) : 'Nada: empieza aquí.',
   proyecto: indice === datos.length - 1, pasos: pasos.map(ficha)
 }));
 })(globalThis.CR = globalThis.CR || {});

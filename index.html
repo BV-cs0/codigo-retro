@@ -8,22 +8,22 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono-192.png">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
-  <link rel="stylesheet" href="css/estilo.css?v=1.12.0">
-  <link rel="stylesheet" href="css/curso.css?v=1.12.0">
-  <link rel="stylesheet" href="css/bash.css?v=1.12.0">
-  <link rel="stylesheet" href="css/ciberbash.css?v=1.12.0">
-  <link rel="stylesheet" href="css/ciberpython.css?v=1.12.0">
-  <link rel="stylesheet" href="css/ciberred.css?v=1.12.0">
-  <link rel="stylesheet" href="css/ciberweb.css?v=1.12.0">
-  <link rel="stylesheet" href="css/cibersoc.css?v=1.12.0">
-  <link rel="stylesheet" href="css/ciberinicio.css?v=1.12.0">
-  <link rel="stylesheet" href="css/linux.css?v=1.12.0">
-  <link rel="stylesheet" href="css/windows.css?v=1.12.0">
-  <link rel="stylesheet" href="css/camino.css?v=1.12.0">
-  <link rel="stylesheet" href="css/sql.css?v=1.12.0">
-  <link rel="stylesheet" href="css/taller.css?v=1.12.0">
-  <link rel="stylesheet" href="css/terminal.css?v=1.12.0">
-  <link rel="stylesheet" href="css/atalaya.css?v=1.12.0">
+  <link rel="stylesheet" href="css/estilo.css?v=1.13.0">
+  <link rel="stylesheet" href="css/curso.css?v=1.13.0">
+  <link rel="stylesheet" href="css/bash.css?v=1.13.0">
+  <link rel="stylesheet" href="css/ciberbash.css?v=1.13.0">
+  <link rel="stylesheet" href="css/ciberpython.css?v=1.13.0">
+  <link rel="stylesheet" href="css/ciberred.css?v=1.13.0">
+  <link rel="stylesheet" href="css/ciberweb.css?v=1.13.0">
+  <link rel="stylesheet" href="css/cibersoc.css?v=1.13.0">
+  <link rel="stylesheet" href="css/ciberinicio.css?v=1.13.0">
+  <link rel="stylesheet" href="css/linux.css?v=1.13.0">
+  <link rel="stylesheet" href="css/windows.css?v=1.13.0">
+  <link rel="stylesheet" href="css/camino.css?v=1.13.0">
+  <link rel="stylesheet" href="css/sql.css?v=1.13.0">
+  <link rel="stylesheet" href="css/taller.css?v=1.13.0">
+  <link rel="stylesheet" href="css/terminal.css?v=1.13.0">
+  <link rel="stylesheet" href="css/atalaya.css?v=1.13.0">
 </head>
 <body class="inicio">
   <main class="contenedor">
@@ -37,7 +37,7 @@
     <div class="tarjetas" id="tarjetas-aprende">
       <a class="tarjeta portada-linux" href="linux.html">
         <div class="escena"><canvas id="linux-menu" width="40" height="24" aria-hidden="true"></canvas></div>
-        <div class="ficha"><h2 data-t="linux.titulo">Linux desde cero</h2><p data-t="linux.subtitle">Aprende a usar y administrar un Ubuntu, desde cero.</p><p class="resumen" id="total-linux" data-t="linux.pasos">0 / 105 pasos</p></div>
+        <div class="ficha"><h2 data-t="linux.titulo">Linux desde cero</h2><p data-t="linux.subtitle">Aprende a usar y administrar un Ubuntu, desde cero.</p><p class="resumen" id="total-linux" data-t="linux.pasos">0 / 116 pasos</p></div>
       </a>
       <a class="tarjeta portada-windows" href="windows.html">
         <div class="escena"><canvas id="windows-menu" width="40" height="24" aria-hidden="true"></canvas></div>
@@ -85,7 +85,7 @@
     <div class="tarjetas" id="tarjetas-ciberseguridad">
       <a class="tarjeta portada-camino" href="camino.html">
         <div class="escena"><canvas id="nix-camino-menu" width="16" height="16" aria-hidden="true"></canvas></div>
-        <div class="ficha"><h2 data-t="camino.titulo">El camino a la ciberseguridad</h2><p data-t="camino.subtitle">Empieza aquí: qué es, redes, cómo se comunican los equipos, ataques y defensa, con preguntas.</p><p class="resumen" id="total-camino" data-t="camino.pasos">0 / 132 pasos</p></div>
+        <div class="ficha"><h2 data-t="camino.titulo">El camino a la ciberseguridad</h2><p data-t="camino.subtitle">Empieza aquí: redes, cómo se comunican los equipos, VPN, ataques y defensa, y los equipos rojo, azul y morado. Con preguntas.</p><p class="resumen" id="total-camino" data-t="camino.pasos">0 / 179 pasos</p></div>
       </a>
       <a class="tarjeta portada-ciberinicio" href="ciberinicio.html">
         <div class="escena"><canvas id="nix-ciberinicio-menu" width="16" height="16" aria-hidden="true"></canvas></div>
@@ -120,6 +120,7 @@
     <section class="copia-progreso" aria-labelledby="titulo-copia">
       <h2 id="titulo-copia" data-t="copia.titulo">Tu progreso</h2>
       <p data-t="copia.explica">Se guarda solo en este navegador. Descarga una copia para no perderlo o para pasarlo a otro equipo.</p>
+      <a class="boton primario" href="perfil.html" data-t="perfil.ver">Logros y perfil</a>
       <button type="button" id="descargar-progreso" data-t="copia.descargar">Descargar copia</button>
       <button type="button" id="recuperar-progreso" data-t="copia.recuperar">Recuperar copia</button>
       <input type="file" id="archivo-progreso" accept=".json,application/json" hidden>
@@ -132,42 +133,42 @@
       <span id="version-juego" class="version-juego"></span>
     </footer>
   </main>
-  <script src="js/idiomas/es.js?v=1.12.0"></script>
-  <script src="js/idiomas/en.js?v=1.12.0"></script>
-  <script src="js/idiomas/faro.js?v=1.12.0"></script>
-  <script src="js/comun/idioma.js?v=1.12.0"></script>
-  <script src="js/comun/pixel.js?v=1.12.0"></script>
-  <script src="js/comun/progreso.js?v=1.12.0"></script>
-  <script src="js/curso/progreso.js?v=1.12.0"></script>
-  <script src="js/curso/bash-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/bashciber-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/redciber-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/webciber-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/socciber-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/iniciociber-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/linux-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/windows-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/camino-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/temas/formatos.js?v=1.12.0"></script>
-  <script src="js/curso/pyciber-temas.js?v=1.12.0"></script>
-  <script src="js/curso/pyciber-progreso.js?v=1.12.0"></script>
-  <script src="js/curso/cursor.js?v=1.12.0"></script>
-  <script src="js/ejercicios/progreso.js?v=1.12.0"></script>
-  <script src="js/terminal/progreso.js?v=1.12.0"></script>
-  <script src="js/terminal/sprites.js?v=1.12.0"></script>
-  <script src="js/atalaya/progreso.js?v=1.12.0"></script>
-  <script src="js/atalaya/nix.js?v=1.12.0"></script>
-  <script src="js/sql/granja.js?v=1.12.0"></script>
-  <script src="js/sql/en/granja.js?v=1.12.0"></script>
-  <script src="js/sql/lecciones.js?v=1.12.0"></script>
-  <script src="js/sql/temas.js?v=1.12.0"></script>
-  <script src="js/sql/en/temas.js?v=1.12.0"></script>
-  <script src="js/sql/temas-seguridad.js?v=1.12.0"></script>
-  <script src="js/sql/en/temas-seguridad.js?v=1.12.0"></script>
-  <script src="js/sql/progreso.js?v=1.12.0"></script>
-  <script src="js/menu.js?v=1.12.0"></script>
-  <script src="js/comun/copia.js?v=1.12.0"></script>
-  <script src="js/copia-menu.js?v=1.12.0"></script>
-  <script src="js/instalar.js?v=1.12.0"></script>
+  <script src="js/idiomas/es.js?v=1.13.0"></script>
+  <script src="js/idiomas/en.js?v=1.13.0"></script>
+  <script src="js/idiomas/faro.js?v=1.13.0"></script>
+  <script src="js/comun/idioma.js?v=1.13.0"></script>
+  <script src="js/comun/pixel.js?v=1.13.0"></script>
+  <script src="js/comun/progreso.js?v=1.13.0"></script>
+  <script src="js/curso/progreso.js?v=1.13.0"></script>
+  <script src="js/curso/bash-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/bashciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/redciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/webciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/socciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/iniciociber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/linux-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/windows-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/camino-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/temas/formatos.js?v=1.13.0"></script>
+  <script src="js/curso/pyciber-temas.js?v=1.13.0"></script>
+  <script src="js/curso/pyciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/cursor.js?v=1.13.0"></script>
+  <script src="js/ejercicios/progreso.js?v=1.13.0"></script>
+  <script src="js/terminal/progreso.js?v=1.13.0"></script>
+  <script src="js/terminal/sprites.js?v=1.13.0"></script>
+  <script src="js/atalaya/progreso.js?v=1.13.0"></script>
+  <script src="js/atalaya/nix.js?v=1.13.0"></script>
+  <script src="js/sql/granja.js?v=1.13.0"></script>
+  <script src="js/sql/en/granja.js?v=1.13.0"></script>
+  <script src="js/sql/lecciones.js?v=1.13.0"></script>
+  <script src="js/sql/temas.js?v=1.13.0"></script>
+  <script src="js/sql/en/temas.js?v=1.13.0"></script>
+  <script src="js/sql/temas-seguridad.js?v=1.13.0"></script>
+  <script src="js/sql/en/temas-seguridad.js?v=1.13.0"></script>
+  <script src="js/sql/progreso.js?v=1.13.0"></script>
+  <script src="js/menu.js?v=1.13.0"></script>
+  <script src="js/comun/copia.js?v=1.13.0"></script>
+  <script src="js/copia-menu.js?v=1.13.0"></script>
+  <script src="js/instalar.js?v=1.13.0"></script>
 </body>
 </html>

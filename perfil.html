@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-t="perfil.titulo_pagina">Logros y perfil — Código Retro</title>
+  <meta name="theme-color" content="#171221">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono-192.png">
+  <link rel="stylesheet" href="css/estilo.css?v=1.13.0">
+  <link rel="stylesheet" href="css/taller.css?v=1.13.0">
+  <link rel="stylesheet" href="css/perfil.css?v=1.13.0">
+</head>
+<body>
+  <header class="barra"><h1 data-t="perfil.titulo">Logros y perfil</h1><a class="boton" href="index.html" data-t="apoya.menu_principal">← Menú principal</a>    <div class="selector-idioma" role="group" aria-label="Idioma" data-t-aria="idioma.selector">
+      <button type="button" data-idioma="es" aria-pressed="true" aria-label="Español" data-t-aria="idioma.es">ES</button>
+      <span aria-hidden="true">|</span>
+      <button type="button" data-idioma="en" aria-pressed="false" aria-label="Inglés" data-t-aria="idioma.en">EN</button>
+    </div>
+  </header>
+  <main class="contenedor pagina-perfil">
+    <section class="panel ficha-rango" aria-labelledby="rango">
+      <canvas id="insignia-rango" width="12" height="13" aria-hidden="true"></canvas>
+      <div class="datos-rango">
+        <p class="etiqueta" data-t="perfil.tu_rango">Tu rango</p>
+        <h2 id="rango">Aprendiz</h2>
+        <p id="avance-total"></p>
+        <div id="barra-total"></div>
+        <p id="siguiente-rango"></p>
+        <dl class="cifras">
+          <div><dt data-t="perfil.logros">Logros</dt><dd id="cifra-logros"></dd></div>
+          <div><dt data-t="perfil.terminados">Cursos y juegos terminados</dt><dd id="cifra-terminados"></dd></div>
+        </dl>
+      </div>
+    </section>
+    <section aria-labelledby="titulo-logros">
+      <h2 id="titulo-logros" data-t="perfil.logros">Logros</h2>
+      <ul id="logros" class="logros"></ul>
+    </section>
+    <section aria-labelledby="titulo-cursos">
+      <h2 id="titulo-cursos" data-t="perfil.curso_a_curso">Curso a curso</h2>
+      <div id="cursos"></div>
+    </section>
+    <p class="nota-perfil" data-t="perfil.nota">Los logros salen de tu progreso, que se guarda solo en este navegador. La copia del menú principal también los guarda.</p>
+  </main>
+  <script src="js/idiomas/es.js?v=1.13.0"></script>
+  <script src="js/idiomas/en.js?v=1.13.0"></script>
+  <script src="js/comun/idioma.js?v=1.13.0"></script>
+  <script src="js/comun/progreso.js?v=1.13.0"></script>
+  <script src="js/curso/progreso.js?v=1.13.0"></script>
+  <script src="js/curso/bash-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/bashciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/redciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/webciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/socciber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/iniciociber-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/linux-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/windows-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/camino-progreso.js?v=1.13.0"></script>
+  <script src="js/curso/temas/formatos.js?v=1.13.0"></script>
+  <script src="js/curso/pyciber-temas.js?v=1.13.0"></script>
+  <script src="js/curso/pyciber-progreso.js?v=1.13.0"></script>
+  <script src="js/ejercicios/progreso.js?v=1.13.0"></script>
+  <script src="js/terminal/progreso.js?v=1.13.0"></script>
+  <script src="js/atalaya/progreso.js?v=1.13.0"></script>
+  <script src="js/sql/progreso.js?v=1.13.0"></script>
+  <script src="js/comun/perfil.js?v=1.13.0"></script>
+  <script src="js/perfil.js?v=1.13.0"></script>
+</body>
+</html>

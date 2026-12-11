@@ -14,6 +14,7 @@ const es = [
   ['«Command \'cowsay\' not found» y cómo instalarlo', /Command 'cowsay' not found[\s\S]*sudo apt install cowsay/],
   ['failed', /^failed\n$/],
   ['root y una línea con COMMAND=/usr/bin/whoami', /^root\n.* sudo: aprendiz : .*COMMAND=\/usr\/bin\/whoami\n$/],
+  ['8', /^8\n$/],
   ['«Rules updated» y luego «Status: inactive»', /^Rules updated\n[\s\S]*Status: inactive\n$/]
 ];
 const en = [
@@ -27,10 +28,11 @@ const en = [
   ['“Command \'cowsay\' not found” and how to install it', /Command 'cowsay' not found[\s\S]*sudo apt install cowsay/],
   ['failed', /^failed\n$/],
   ['root and a line with COMMAND=/usr/bin/whoami', /^root\n.* sudo: apprentice : .*COMMAND=\/usr\/bin\/whoami\n$/],
+  ['8', /^8\n$/],
   ['“Rules updated” and then “Status: inactive”', /^Rules updated\n[\s\S]*Status: inactive\n$/]
 ];
 
-const estructura = temas => temas.map(({ proyecto, pasos }) => ({ proyecto, pasos: pasos.map(paso => ({
+const estructura = temas => temas.map(({ id, proyecto, pasos }) => ({ id, proyecto, pasos: pasos.map(paso => ({
   claves: Object.keys(paso).filter(c => c !== 'idioma').sort(),
   tipo: paso.tipo
 })) }));
@@ -56,9 +58,11 @@ function probarPaso(prueba, etiqueta, paso, prediccion) {
 }
 
 function probarCurso(prueba, etiqueta, curso, predicciones) {
-  prueba(etiqueta + ' · 12 temas y 105 pasos, con el proyecto al final', () => {
-    assert.deepEqual(curso.map(t => t.pasos.length), [8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8]);
-    assert.deepEqual(curso.map(t => t.proyecto), [...Array(11).fill(false), true]);
+  prueba(etiqueta + ' · 13 temas y 116 pasos, con el proyecto al final', () => {
+    assert.deepEqual(curso.map(t => t.pasos.length), [8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 11, 9, 8]);
+    assert.deepEqual(curso.map(t => t.proyecto), [...Array(12).fill(false), true]);
+    // «Registros a fondo» (12) va antes de «Red y cortafuegos» (10) y del proyecto (11), que conservan su número.
+    assert.deepEqual(curso.map(t => t.id), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 10, 11]);
   });
   prueba(etiqueta + ' · hay una predicción por cada caso esperado', () => {
     assert.equal(curso.flatMap(t => t.pasos).filter(p => p.tipo === 'predice').length, predicciones.length);

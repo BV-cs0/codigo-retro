@@ -39,6 +39,7 @@ const job = { fs: { 'job.txt': 'JOB: the lighthouse website\n1. Account for mart
 const marta = [{ nombre: 'marta', grupos: ['www-data'] }];
 const server = { fs: { ...job.fs, 'index.html': page }, sistema: { instalados: ['nginx'], usuarios: marta } };
 const published = { fs: { ...job.fs, '/var/www/html/index.html': page }, sistema: { instalados: ['nginx'], usuarios: marta } };
+const { web, otroDia: anotherDay } = typeof module !== 'undefined' ? require('../linux-registros') : CR.RegistrosLinux;
 
 const datos = [
   ['What is Linux?', [
@@ -149,6 +150,19 @@ const datos = [
     ['r', 'Count the failures', 'Someone has tried to get in over SSH. Show how many times they got the password wrong according to /var/log/auth.log. Only the number must come out.', 'cat /var/log/auth.log', 'grep "Failed password" /var/log/auth.log | wc -l', '3\n', { casos: [{ fs: { '/var/log/auth.log': auth }, salida: '1\n' }], pista: 'grep "Failed password" /var/log/auth.log gets those lines. Pipe them into wc -l to count them (grep -c works too).' }],
     ['s', 'Logs cheat sheet', 'Logs tell you what happened: learn to read them and you will know what goes on in the machine.', '/var/log/auth.log                 # logins and sudo\n/var/log/syslog                   # the rest of the system\ngrep "Failed password" auth.log   # wrong passwords\ngrep Accepted auth.log            # logins that worked\njournalctl -u ssh                 # journal of a service\njournalctl -n 20                  # the last 20 lines\ntail -n 5 file                    # the end of a log', {}]
   ]],
+  ['Logs in depth', [
+    ['e', 'The nginx logs', 'Every program can keep its own logs. nginx, the web server, keeps its logs in /var/log/nginx: access.log records every visit and error.log, whatever goes wrong.', 'ls -l /var/log/nginx', web],
+    ['e', 'One line per visit', 'Each line of access.log is a request: the IP of the visitor, the date, what they asked for (in quotes), the response code, the bytes sent and, at the end, the program they asked with, the user agent. 200 means “all good” and 404, “does not exist”.', 'head -n 2 /var/log/nginx/access.log', web],
+    ['e', 'Just the addresses', '`cut` splits each line on a separator and keeps one piece. With -d " " it splits on spaces, and -f 1 keeps the first field: the IP.', 'cut -d " " -f 1 /var/log/nginx/access.log', web],
+    ['e', 'Who visits most', 'This pipeline is the most used recipe for analysing logs: `sort` puts repeated lines together, `uniq -c` counts how many there are of each and `sort -rn` sorts from most to fewest.', 'cut -d " " -f 1 /var/log/nginx/access.log | sort | uniq -c | sort -rn', web],
+    ['e', 'What does not exist', 'Asking for /favicon.ico and getting a 404 is normal: browsers look for the site icon on their own. But nobody asks for /.env, /.git/config or /wp-login.php by chance: it is a scanner looking for forgotten files. The quote before the 404 makes grep find only the response code.', 'grep \'" 404 \' /var/log/nginx/access.log', web],
+    ['p', 'The tool’s fingerprint', 'Many tools introduce themselves in the user agent, and Nikto, a web scanner, signs every request with its name. A careful attacker changes it, so do not rely on that alone.', 'grep -c Nikto /var/log/nginx/access.log', ['8', '1', '0'], web],
+    ['e', 'What went wrong', 'error.log records every failure while serving a request: the time, the file nginx looked for and who asked for it. If a website gives errors, it is the first place to look.', 'tail -n 2 /var/log/nginx/error.log', web],
+    ['e', 'What was installed', '/var/log/dpkg.log keeps every package that is installed (install), updated (upgrade) or removed (remove), with its date. If something shows up that nobody installed, such as an attack tool, be suspicious.', 'grep " install " /var/log/dpkg.log', web],
+    ['e', 'Connecting the dots', 'The same IP that scanned the website at 02:31 tried SSH passwords at 02:40. A single clue says little; crossing different logs tells the whole story, and that is what a SOC analyst does.', 'grep 203.0.113.9 /var/log/auth.log', web],
+    ['r', 'The scanner', 'Find out which IP asked for the most pages that do not exist. Show only the first line of the count: how many it asked for and which IP it is.', 'grep \'" 404 \' /var/log/nginx/access.log', 'grep \'" 404 \' /var/log/nginx/access.log | cut -d " " -f 1 | sort | uniq -c | sort -rn | head -n 1', '      6 203.0.113.9\n', { ...web, casos: [{ ...anotherDay, salida: '      3 198.51.100.23\n' }], pista: 'Take the IPs out of those lines with cut -d " " -f 1, count them with sort | uniq -c | sort -rn and keep the first one with head -n 1.' }],
+    ['s', 'Logs in depth cheat sheet', 'With cut, sort, uniq and grep you can analyse any text log, whether it comes from a website, SSH or a firewall.', '/var/log/nginx/access.log     # visits to the website\n/var/log/nginx/error.log      # what went wrong\n/var/log/dpkg.log             # installed packages\ncut -d " " -f 1 file          # the first field\nsort | uniq -c | sort -rn     # count and sort\ngrep \'" 404 \' access.log       # pages that do not exist\ngrep -c Nikto access.log      # how many lines have it\nhead -n 1                     # just the first one', web]
+  ]],
   ['Network and firewall', [
     ['e', 'Your address', 'Every machine on a network has an IP address. `ip addr` shows yours: the eth0 one is the network one, and 127.0.0.1 is you talking to yourself (localhost).', 'ip addr', net],
     ['e', 'Names and addresses', '/etc/hosts says which address each name has without asking anyone. On the internet, DNS does that job.', 'cat /etc/hosts', net],
@@ -183,11 +197,14 @@ const frases = [
   'Packages, repositories and apt.',
   'What is running and how to control it.',
   'What the system writes down and how to read it.',
+  'Visits to the website, packages and how to find whoever is attacking.',
   'Your address, the open ports and how to close them.',
   'Set up a web server from start to finish.'
 ];
+// The number of each topic in the saved progress: the same as in linux-temas.js.
+const NUMEROS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 10, 11];
 const temas = datos.map(([titulo, pasos], indice) => ({
-  titulo, frase: frases[indice], necesita: indice ? conPunto(datos[indice - 1][0]) : 'Nothing: start here.',
+  id: NUMEROS[indice], titulo, frase: frases[indice], necesita: indice ? conPunto(datos[indice - 1][0]) : 'Nothing: start here.',
   proyecto: indice === datos.length - 1, pasos: pasos.map(ficha)
 }));
 if (typeof module !== 'undefined') module.exports = temas;

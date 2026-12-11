@@ -36,14 +36,17 @@ const nodo = (tag, texto = '') => Object.assign(document.createElement(tag), { t
 const boton = (texto, onclick) => Object.assign(nodo('button', texto), { type: 'button', onclick });
 const totalPasos = temas.reduce((n, tema) => n + tema.pasos.length, 0);
 let t, i, ficha, intento, pistas, ejecucion, reloj;
-const id = () => t + ':' + i;
+// Cada tema guarda su progreso con su número (tema.id), no con su posición: así se pueden
+// añadir temas en medio sin mezclar lo que ya estaba hecho. Sin número, vale la posición.
+const numero = j => temas[j].id ?? j;
+const id = () => numero(t) + ':' + i;
 const controles = ['ejecutar', 'paso', 'restaurar', 'comprobar'].filter(k => k !== 'paso' || motor.pasoAPaso);
 const editor = CR.Editor.crear({ entrada: $('codigo'), espejo: $('espejo'), numeros: $('numeros'),
   contador: $('contador'), error: $('error') }, codigo => P.guardar(id(), { [campoCodigo]: codigo }));
 const ajustar = texto => editor.configurar({ lenguaje: motor.lenguaje, ordenes: motor.ordenes }, texto);
 const esReto = () => ['reto', 'arregla'].includes(ficha.tipo);
 const original = () => ficha.codigo === 'anterior' ?
-  P.estado(t + ':' + (i - 1))[campoCodigo] ?? ficha.anterior : ficha.codigo;
+  P.estado(numero(t) + ':' + (i - 1))[campoCodigo] ?? ficha.anterior : ficha.codigo;
 function barraTema(tema, hechos) {
   const barra = Object.assign(nodo('progress'), { max: tema.pasos.length, value: hechos });
   barra.setAttribute('aria-label', traducir("curso.progreso_de") + tema.titulo);
@@ -57,18 +60,18 @@ function indice(enfocar = true) {
   $('cartuchos').replaceChildren(...temas.map((tema, j) => {
     const b = boton('', () => abrir(j, 0));
     b.className = tema.proyecto ? 'cartucho dorado' : 'cartucho';
-    const hechos = P.total(j + ':');
+    const hechos = P.total(numero(j) + ':');
     b.append(nodo('strong', (j + 1) + ' · ' + tema.titulo), nodo('span', tema.frase),
       barraTema(tema, hechos), nodo('span', cuenta(tema, hechos)), nodo('small', traducir("curso.necesitas") + tema.necesita));
     return b;
   }));
   if (enfocar) $('continuar').focus();
 }
-const permitido = (tema, paso) => CR.Avance.permitido(paso, j => P.estado(tema + ':' + j).hecho);
+const permitido = (tema, paso) => CR.Avance.permitido(paso, j => P.estado(numero(tema) + ':' + j).hecho);
 function progreso() {
   $('siguiente').disabled = !P.estado(id()).hecho;
   $('puntos').replaceChildren(...temas[t].pasos.map((paso, j) => {
-    const actual = i === j, hecho = P.estado(t + ':' + j).hecho;
+    const actual = i === j, hecho = P.estado(numero(t) + ':' + j).hecho;
     const b = boton(String(j + 1), () => abrir(t, j));
     b.disabled = permitido(t, j) !== j;
     if (hecho) b.className = 'completo';
@@ -81,7 +84,7 @@ function completar(acierto) {
   const nuevo = !P.estado(id()).hecho;
   P.guardar(id(), { hecho: true });
   progreso();
-  if (nuevo && P.total(t + ':') === temas[t].pasos.length) Sonido.tocar('victoria');
+  if (nuevo && P.total(numero(t) + ':') === temas[t].pasos.length) Sonido.tocar('victoria');
   else if (acierto) Sonido.tocar(acierto);
   else if (nuevo) Sonido.tocar('paso');
 }
@@ -117,7 +120,7 @@ function abrir(tema, paso) {
   Sonido.activar();
   parar();
   t = tema; i = permitido(tema, paso); ficha = temas[t].pasos[i];
-  P.guardar('ultima', { t, i });
+  P.guardar('ultima', { t: numero(t), i });
   intento = P.estado(id()).intento || 0;
   pistas = 0;
   $('indice').hidden = $('final-curso').hidden = true;
@@ -150,7 +153,7 @@ function finalCurso() {
   if (document.documentElement.lang === 'en') $('letras-final').width = 198;
   CR.Pixel.texto($('letras-final').getContext('2d'), traducir("curso.final_del_curso"), 3, 3, 2, '#ffe27f');
   $('progreso-temas').replaceChildren(...temas.map((tema, j) => {
-    const hechos = P.total(j + ':');
+    const hechos = P.total(numero(j) + ':');
     const li = nodo('li');
     li.append(nodo('strong', tema.titulo), barraTema(tema, hechos), nodo('span', cuenta(tema, hechos)));
     return li;
@@ -277,7 +280,10 @@ function comprobar() {
 }
 $('temas').onclick = indice;
 $('volver-temas').onclick = indice;
-$('continuar').onclick = () => { const ultima = P.estado('ultima'); abrir(ultima.t ?? 0, ultima.i ?? 0); };
+$('continuar').onclick = () => {
+  const ultima = P.estado('ultima'), tema = temas.findIndex((_, j) => numero(j) === ultima.t);
+  abrir(Math.max(tema, 0), tema < 0 ? 0 : ultima.i ?? 0);
+};
 $('anterior').onclick = () => abrir(t, i - 1);
 $('siguiente').onclick = $('siguiente-tema').onclick = siguiente;
 $('ejecutar').onclick = () => ejecutar();

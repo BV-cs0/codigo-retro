@@ -26,14 +26,18 @@ function ficha(idioma, tema, paso, [tipo, titulo, texto, ...resto]) {
 }
 // «Necesitas: …» repite el título del tema anterior, con su punto si no acaba en «?».
 const conPunto = titulo => /[?.]$/.test(titulo) ? titulo : titulo + '.';
+// El número de cada tema, en el orden en que se muestran. El progreso se guarda con él y de él
+// sale el sitio de cada respuesta correcta. Los 13 temas de la 1.12.0 conservan el suyo; los
+// nuevos (VPN y los equipos rojo, azul y morado) siguen la cuenta aunque se muestren antes.
+const NUMEROS = [0, 1, 2, 3, 4, 5, 6, 7, 13, 8, 9, 10, 11, 14, 15, 16, 12];
 function construir(idioma, datos) {
   const temas = datos.map(([titulo, frase, fichas], i) => ({
-    titulo, frase, proyecto: false, necesita: i ? conPunto(datos[i - 1][0]) : textos[idioma].inicio,
-    pasos: fichas.map((datosFicha, j) => ficha(idioma, i, j, datosFicha))
+    id: NUMEROS[i], titulo, frase, proyecto: false, necesita: i ? conPunto(datos[i - 1][0]) : textos[idioma].inicio,
+    pasos: fichas.map((datosFicha, j) => ficha(idioma, NUMEROS[i], j, datosFicha))
   }));
   CR.Idioma?.registrar?.(idioma, 'camino', temas);
   return temas;
 }
-CR.Camino = { construir };
+CR.Camino = { construir, NUMEROS };
 if (typeof module !== 'undefined') module.exports = CR.Camino;
 })(globalThis.CR = globalThis.CR || {});
