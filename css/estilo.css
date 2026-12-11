@@ -138,3 +138,7 @@ footer { margin-top: 2rem; text-align: center; color: var(--suave); }
   .inicio { animation: none; }
   .tarjeta:hover { transform: none; }
 }
+
+/* Bandera al final de un curso de ciber (js/comun/banderas.js). */
+.bandera-final { margin: .8rem 0; }
+.bandera-final code { overflow-wrap: anywhere; user-select: all; }

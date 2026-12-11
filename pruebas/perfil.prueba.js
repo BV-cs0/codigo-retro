@@ -7,11 +7,12 @@ const MODULOS = {
   ProgresoLinux: 'linux', ProgresoWindows: 'windows', ProgresoFaro: 'faro', ProgresoCurso: 'python', ProgresoAvanzado: 'pythonav',
   ProgresoSQL: 'sql', ProgresoSQLAvanzado: 'sqlav', ProgresoBash: 'bash', ProgresoBashAvanzado: 'bashav', ProgresoTaller: 'taller',
   ProgresoCamino: 'camino', ProgresoInicioCiber: 'ciberinicio', ProgresoBashCiber: 'ciberbash', ProgresoPyCiber: 'pyciber',
-  ProgresoRedCiber: 'ciberred', ProgresoWebCiber: 'ciberweb', ProgresoSocCiber: 'cibersoc'
+  ProgresoRedCiber: 'ciberred', ProgresoWebCiber: 'ciberweb', ProgresoSocCiber: 'cibersoc', ProgresoRedes: 'redes'
 };
-function falso(hechos = {}, aciertos = 0) {
+function falso(hechos = {}, aciertos = 0, banderas = 0) {
   const C = Object.fromEntries(Object.entries(MODULOS).map(([modulo, id]) => [modulo, { total: () => hechos[id] ?? 0 }]));
   C.ProgresoCamino.aciertos = () => aciertos;
+  C.Banderas = { capturadas: () => ({ size: banderas }) };
   C.Progreso = { total: demo => hechos[demo] ?? 0 };
   C.ProgresoAtalaya = { navegador: () => ({ resumen: () => ({ hechas: hechos.atalaya ?? 0 }) }) };
   return C;
@@ -38,7 +39,7 @@ function probarLogica(prueba) {
     assert.equal(perfil.rango, 'aprendiz');
     assert.deepEqual(perfil.siguiente, { id: 'iniciado', desde: 15 });
     assert.equal(perfil.terminados, 0);
-    assert.equal(perfil.logros.length, 22);
+    assert.equal(perfil.logros.length, 24);
     assert.deepEqual(conseguidos(perfil), []);
   });
   prueba('Perfil · los logros salen del progreso de cada curso', () => {
@@ -65,7 +66,7 @@ function probarLogica(prueba) {
     assert.deepEqual(equipos({ ...rojo, ...azul }), ['rojo', 'azul', 'morado']);
   });
   prueba('Perfil · con todo hecho, leyenda; con un paso menos, todavía no', () => {
-    const todo = resumen(falso(TODO, PREGUNTAS_CAMINO));
+    const todo = resumen(falso(TODO, PREGUNTAS_CAMINO, 6));
     assert.equal(todo.porcentaje, 100);
     assert.equal(todo.rango, 'leyenda');
     assert.equal(todo.siguiente, null);
@@ -91,6 +92,32 @@ function probarLogica(prueba) {
     assert.equal(de('windows').hechos, 0);
     assert.equal(de('faro').hechos, 0);
     assert.equal(de('camino').aciertos, PREGUNTAS_CAMINO);
+  });
+}
+
+function probarBanderas(prueba) {
+  prueba('Perfil · banderas: solo cuentan las buenas, una vez cada una', () => {
+    const Banderas = require('../js/comun/banderas');
+    const datos = new Map();
+    const almacen = { getItem: k => datos.get(k) ?? null, setItem: (k, v) => datos.set(k, String(v)) };
+    assert.equal(Banderas.capturar('FLAG{inventada}', almacen), null);
+    assert.equal(Banderas.capturar('', almacen), null);
+    assert.deepEqual(Banderas.capturar('  flag{bash_ofensivo_7c2f81e0d94a} ', almacen), { curso: 'ciberbash', nueva: true });
+    assert.deepEqual(Banderas.capturar('FLAG{bash_ofensivo_7c2f81e0d94a}', almacen), { curso: 'ciberbash', nueva: false });
+    assert.deepEqual([...Banderas.capturadas(almacen)], ['ciberbash']);
+    // Lo guardado a mano que no sea una lista de cursos se ignora.
+    datos.set('cr-banderas', '["ciberbash","inventado"]');
+    assert.equal(Banderas.capturadas(almacen).size, 1);
+    datos.set('cr-banderas', '{roto');
+    assert.equal(Banderas.capturadas(almacen).size, 0);
+    // Una bandera por curso de ciber con pantalla final, y todas con el formato de Atalaya.
+    assert.deepEqual(Banderas.CURSOS, CURSOS.filter(c => c.grupo === 'ciber' && c.unidad === 'pasos' && c.id !== 'camino').map(c => c.id));
+    assert.equal(Banderas.CURSOS.length, require('../js/comun/perfil').BANDERAS);
+  });
+  prueba('Perfil · Cazabanderas pide las seis', () => {
+    assert.ok(conseguidos(resumen(falso({}, 0, 6))).includes('cazabanderas'));
+    assert.ok(!conseguidos(resumen(falso({}, 0, 5))).includes('cazabanderas'));
+    assert.equal(resumen(falso({}, 0, 9)).banderas, 6);
   });
 }
 
@@ -142,7 +169,8 @@ function contarContenido() {
     robot: estrellas('robot'), mago: estrellas('mago'), granja: estrellas('granja'),
     camino: pasos(camino), ciberinicio: pasos(CursoInicio), atalaya: CR.Atalaya.lista('es').length,
     ciberbash: pasos(CursoBashCiber), pyciber: pasos(PyCiber), ciberred: pasos(CursoRedCiber),
-    ciberweb: pasos(CursoWebCiber), cibersoc: pasos(CursoSocCiber)
+    ciberweb: pasos(CursoWebCiber), cibersoc: pasos(CursoSocCiber),
+    redes: require('../js/redes/misiones').construir('es').capitulos.flatMap(c => c.misiones).length
   };
 }
 
@@ -157,6 +185,7 @@ function probarTotales(prueba) {
 
 module.exports = prueba => {
   probarLogica(prueba);
+  probarBanderas(prueba);
   probarTextos(prueba);
   probarTotales(prueba);
 };

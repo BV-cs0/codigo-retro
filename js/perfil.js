@@ -88,12 +88,35 @@
     }));
   }
 
+  // Banderas: una por curso de ciber, con su nombre y si ya está capturada.
+  function pintarBanderas(perfil) {
+    const capturadas = CR.Banderas.capturadas();
+    $('cifra-banderas').textContent = perfil.banderas + ' / ' + CR.Perfil.BANDERAS;
+    $('lista-banderas').replaceChildren(...CR.Banderas.CURSOS.map(id => {
+      const datos = perfil.cursos.find(c => c.id === id);
+      const tiene = capturadas.has(id);
+      return nodo('li', tiene ? 'bandera capturada' : 'bandera', (tiene ? '🚩 ' : '· ') + t(datos.nombre));
+    }));
+  }
+  $('form-bandera').addEventListener('submit', evento => {
+    evento.preventDefault();
+    const entrada = $('entrada-bandera');
+    const resultado = CR.Banderas.capturar(entrada.value);
+    const nombre = resultado && t(CR.Perfil.CURSOS.find(c => c.id === resultado.curso).nombre);
+    $('estado-bandera').textContent = !resultado ? t('banderas.mala')
+      : t(resultado.nueva ? 'banderas.buena' : 'banderas.repetida', { curso: nombre });
+    if (resultado) entrada.value = '';
+    actualizar();
+  });
+
   function actualizar() {
     CR.ProgresoFaro.refrescar();
+    CR.ProgresoRedes.refrescar();
     const perfil = CR.Perfil.resumen(CR);
     pintarResumen(perfil);
     $('logros').replaceChildren(...perfil.logros.map(logro));
     pintarCursos(perfil.cursos);
+    pintarBanderas(perfil);
   }
   actualizar();
   // Al volver con el botón Atrás desde un curso, el progreso puede haber cambiado.

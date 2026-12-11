@@ -19,6 +19,8 @@ function resolver(s, host) {
 }
 function ip(s) { return resolver(s, s.identidad.maquina)?.[1] ?? ''; }
 R('ip', ['ip addr'], c => {
+  // En el laboratorio de redes, ip y ping hablan con la red simulada (comandos/laboratorio.js).
+  if (c.sesion.lab) return Shell.Laboratorio.ip(c);
   if (c.args.join(' ') !== 'addr') c.invalido(c.args.join(' ') || 'ip');
   c.out('1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN\n' +
     '    inet 127.0.0.1/8 scope host lo\n' +
@@ -26,6 +28,7 @@ R('ip', ['ip addr'], c => {
     '    inet ' + ip(c.sesion) + '/24 brd ' + (c.sesion.reto ? '10.9.0.255' : '10.7.0.255') + ' scope global eth0\n');
 }, { addr: CR.t('faro2.ipAddr') });
 R('ping', ['ping -c 2 boya'], c => {
+  if (c.sesion.lab) return Shell.Laboratorio.ping(c);
   const [op, cantidad, host] = c.args;
   if (c.args.length !== 3 || op !== '-c' || !/^\d+$/.test(cantidad) ||
       Number(cantidad) < 1 || Number(cantidad) > 10) c.invalido(c.args.join(' ') || 'ping');

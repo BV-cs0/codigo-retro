@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 
 const raiz = join(__dirname, '..');
-const paginas = ['index', 'curso', 'bash', 'ejercicios', 'terminal', 'creador', 'apoya', 'perfil', 'robot', 'mago', 'granja', 'sql'];
+const paginas = ['index', 'curso', 'bash', 'ejercicios', 'terminal', 'creador', 'apoya', 'perfil', 'robot', 'mago', 'granja', 'sql', 'redes'];
 const scripts = ['js/idiomas/es.js', 'js/idiomas/en.js', 'js/idiomas/faro.js', 'js/comun/idioma.js'];
 const leer = archivo => readFileSync(join(raiz, archivo), 'utf8');
 

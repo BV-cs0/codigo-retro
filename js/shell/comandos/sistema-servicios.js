@@ -229,6 +229,7 @@ R('journalctl', '/usr/bin/journalctl', ['journalctl -u ssh', 'journalctl -n 5', 
 // --- ss ----------------------------------------------------------------------------
 const nombresPuerto = { 22: 'ssh', 80: 'http', 443: 'https' };
 R('ss', '/usr/bin/ss', ['ss -tuln', 'sudo ss -tulnp'], c => {
+  if (c.sesion.lab) return S.Laboratorio.ss(c);
   const { flags, args } = opciones(c, 'tulnpa');
   if (args.length) return c.invalido(args[0]);
   Y.revisar(c.sesion);

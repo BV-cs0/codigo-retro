@@ -6,12 +6,13 @@ if (typeof module !== 'undefined') {
   require('./sfa');
   require('./analizador');
   require('./expansion');
-  for (const nombre of ['rutas', 'listado', 'texto', 'buscar', 'diff', 'sesion', 'entorno', 'procesos', 'espacio', 'red'])
+  for (const nombre of ['rutas', 'listado', 'texto', 'archivar', 'buscar', 'diff', 'sesion', 'entorno', 'procesos', 'espacio', 'red'])
     require('./comandos/' + nombre);
   require('./hashes');
   require('./comandos/atalaya');
   require('./comandos/sistema');
   require('./comandos/sistema-servicios');
+  require('./comandos/laboratorio');
   require('./ayuda');
 }
 const { SFA, identidad, rutaAbsoluta } = Shell.SFA;
@@ -390,7 +391,7 @@ function* ejecutarNodo(nodo, sesion, destino, entrada, captura, profundidad) {
 }
 class Sesion {
   constructor({ fs = {}, cwd, idioma, mision = null, captura = false, dialecto = null,
-    entorno = {}, procesos = [], remoto, red = mision?.red, reto, cuenta, sistema } = {}) {
+    entorno = {}, procesos = [], remoto, red = mision?.red, reto, cuenta, sistema, lab = mision?.lab } = {}) {
     this.idioma = idioma ?? CR.Idioma.actual();
     this.identidad = cuenta ?? identidad(this.idioma);
     this.reto = reto;
@@ -401,6 +402,11 @@ class Sesion {
       this.identidad = { ...this.identidad, grupos: Shell.Sistema.gruposIniciales(this.identidad) };
       fs = { ...Shell.Sistema.archivos(this.identidad, this.idioma), ...fs };
       procesos = Shell.Sistema.procesos(this.identidad, procesos, sistema);
+    }
+    // Laboratorio de redes: una red local simulada (js/shell/comandos/laboratorio.js).
+    if (lab) {
+      this.lab = lab;
+      fs = { ...Shell.Laboratorio.archivos(lab, this.identidad), ...fs };
     }
     const { home, usuario, maquina } = this.identidad;
     this.fs = new SFA(red ? { '/etc/hosts': Shell.Red.red(this.idioma).archivo, ...fs } : fs,

@@ -3,8 +3,10 @@
   const traducir = CR.t;
   const $ = id => document.getElementById(id);
   const { SFA, Ayuda } = CR.Shell;
-  const Misiones = CR.Idioma.contenido('terminal');
-  const progreso = CR.ProgresoFaro;
+  // Por defecto, El Faro. redes.html cambia el contenido y el progreso con CR.ConfigTerminal.
+  const config = CR.ConfigTerminal ?? {};
+  const Misiones = CR.Idioma.contenido(config.contenido ?? 'terminal');
+  const progreso = config.progreso ?? CR.ProgresoFaro;
   function nodo(tipo, texto, clase) {
     const n = document.createElement(tipo);
     if (texto !== undefined) n.textContent = texto;
@@ -67,7 +69,7 @@
       return ficha;
     });
     const temporada = Misiones.capitulos.findIndex(c => c.temporada === 2);
-    fichas.splice(temporada, 0, nodo('h2', traducir('faro2.temporada'), 'faro-temporada'));
+    if (temporada >= 0) fichas.splice(temporada, 0, nodo('h2', traducir('faro2.temporada'), 'faro-temporada'));
     $('lista-capitulos').replaceChildren(...fichas);
   }
   function pestanas() {

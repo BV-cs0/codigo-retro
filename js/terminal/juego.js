@@ -3,8 +3,12 @@
   const traducir = typeof module !== 'undefined' ? require('../comun/idioma').t : globalThis.CR.t;
   const { $, nodo, chuleta, mapa, objetivos, capitulos, pestanas } = CR.PanelesFaro;
   const { Bash } = CR.Shell;
-  const Misiones = CR.Idioma.contenido('terminal');
-  const { ProgresoFaro: progreso, Sonido, SpritesFaro } = CR;
+  // La misma página sirve a El Faro y al Laboratorio de redes (redes.html pone CR.ConfigTerminal).
+  const config = CR.ConfigTerminal ?? { extras: ['base64', 'xxd', 'md5sum', 'sha256sum', 'curl', 'find', 'ls', 'sudo',
+    CR.Idioma.actual() === 'en' ? 'submit' : 'enviar'] };
+  const Misiones = CR.Idioma.contenido(config.contenido ?? 'terminal');
+  const progreso = config.progreso ?? CR.ProgresoFaro;
+  const { Sonido, SpritesFaro } = CR;
   const misiones = Misiones.capitulos.flatMap(c => c.misiones);
   const input = $('linea');
   const salida = $('salida');
@@ -52,14 +56,13 @@
     $('numero-mision').textContent = capitulo.titulo + ' · ' + i + ' / ' + capitulo.misiones.length;
     $('titulo-mision').textContent = actual.titulo;
     $('texto-mision').textContent = "Lumen: " + actual.texto;
-    $('aviso-simulacion').hidden = capitulo.temporada !== 2;
+    $('aviso-simulacion').hidden = capitulo.temporada !== 2 && !capitulo.simulado;
     $('texto-pista').textContent = '';
     $('pista').disabled = false;
     prompt($('prompt'));
     objetivos(actual, sesion);
     mapa(sesion);
-    chuleta([...new Set([...aprendidos(true), 'base64', 'xxd', 'md5sum', 'sha256sum', 'curl', 'find', 'ls',
-      'sudo', CR.Idioma.actual() === 'en' ? 'submit' : 'enviar'])], $('chuleta'));
+    chuleta([...new Set([...aprendidos(true), ...(config.extras ?? [])])], $('chuleta'));
     input.focus();
   }
   function victoria() {
@@ -70,7 +73,7 @@
     const nuevas = mision.comandos.filter(c => !antes.includes(c));
     const siguiente = misiones[misiones.indexOf(mision) + 1];
     $('torre').hidden = Boolean(siguiente);
-    $('titulo-victoria').textContent = siguiente ? traducir("terminal.mision_cumplida_2") : traducir("terminal.faro_7_encendido_2");
+    $('titulo-victoria').textContent = siguiente ? traducir("terminal.mision_cumplida_2") : traducir(config.final ?? "terminal.faro_7_encendido_2");
     $('cierre').textContent = "Lumen: " + mision.cierre;
     $('aprendido').replaceChildren();
     if (!siguiente) $('aprendido').append(nodo('p', traducir("terminal.has_aprendido") + aprendidos(false).length + traducir("terminal.comandos")));

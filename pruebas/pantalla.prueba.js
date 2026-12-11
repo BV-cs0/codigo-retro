@@ -715,10 +715,15 @@ function probarAtalaya(prueba) {
       ids['cerrar-reto'].click();
     }
     assert.equal(ids.final.open, true);
-    assert.equal(ids['final-total'].textContent, '26 / 26 retos · 6275 puntos');
+    assert.equal(ids['final-total'].textContent, '32 / 32 retos · 7875 puntos');
+    // El último reto es de Windows: la consola es PowerShell y la chuleta, la suya.
+    assert.match(ids.prompt.textContent, /^PS C:\\Users\\aprendiz>$/);
+    assert.equal(ids.chuleta.children[0].children[0].textContent, 'Get-Process');
     const en = cargar('retos.html', storage, {}, 'en').ids;
     assert.equal(en.etica.open, undefined);
-    assert.equal(en.total.textContent, '26 / 26 challenges · 6275 points');
+    assert.equal(en.total.textContent, '32 / 32 challenges · 7875 points');
+    assert.match(en.prompt.textContent, /^PS C:\\Users\\apprentice>$/);
+    en.categorias.children[0].children.find(n => n.tagName === 'BUTTON').click();
     assert.match(en.prompt.textContent, /^analyst@watchtower/);
     en['abrir-etica'].click();
     assert.equal(en.etica.open, true);
@@ -947,15 +952,15 @@ function probarPrimerosPasos(prueba) {
     assert.equal(ids.rango.textContent, 'Aprendiz');
     assert.equal(ids['avance-total'].textContent, `120 de ${total} en todo el juego · ${Math.floor(12000 / total)} %`);
     assert.equal(ids['siguiente-rango'].textContent, 'Próximo rango: Iniciado, al 15 %.');
-    assert.equal(ids['cifra-logros'].textContent, '3 / 22');
-    assert.equal(ids['cifra-terminados'].textContent, '1 / 21');
-    assert.equal(ids.logros.children.length, 22);
+    assert.equal(ids['cifra-logros'].textContent, '3 / 24');
+    assert.equal(ids['cifra-terminados'].textContent, '1 / 22');
+    assert.equal(ids.logros.children.length, 24);
     assert.equal(ids.logros.children[0].className, 'logro conseguido');
     assert.equal(texto(ids.logros.children[0].children[1]), 'Primer paso|Completa tu primer paso en cualquier curso.|Conseguido');
     assert.equal(ids.logros.children[2].className, 'logro');
     assert.equal(texto(ids.logros.children[4].children[1]), 'Pingüino|Termina Linux desde cero.|Conseguido');
     assert.deepEqual(ids.cursos.children.map(g => g.children[0].textContent), ['Aprende', 'Practica', 'Ciberseguridad']);
-    assert.equal(ids.cursos.children.flatMap(g => g.children[1].children).length, 21);
+    assert.equal(ids.cursos.children.flatMap(g => g.children[1].children).length, 22);
     const [linuxCurso] = ids.cursos.children[0].children[1].children;
     assert.equal(linuxCurso.className, 'curso-perfil terminado');
     assert.equal(linuxCurso.children[0].href, 'linux.html');
@@ -973,7 +978,24 @@ function probarPrimerosPasos(prueba) {
     const taller = CURSOS.find(c => c.id === 'taller').total;
     assert.equal(cargar('ejercicios.html', storage).ids['fichas-taller'].children.length, taller);
   });
-  prueba('Defensa SOC en pantalla · sigue usando su propio temario', () => {
+  prueba('Logros y perfil en pantalla · entregar banderas', () => {
+    const memoria = new Map();
+    const storage = { getItem: k => memoria.get(k), setItem: (k, v) => memoria.set(k, v) };
+    const { ids } = cargar('perfil.html', storage);
+    const entregar = valor => {
+      ids['entrada-bandera'].value = valor;
+      ids['form-bandera'].emitir('submit', { preventDefault() {} });
+      return ids['estado-bandera'].textContent;
+    };
+    assert.equal(ids['cifra-banderas'].textContent, '0 / 6');
+    assert.match(entregar('FLAG{falsa}'), /no es de ningún curso/);
+    assert.equal(entregar('FLAG{red_ofensiva_0a9e5c3f71b8}'), '¡Bandera capturada! Es la de Red ofensiva.');
+    assert.equal(ids['entrada-bandera'].value, '');
+    assert.equal(entregar('FLAG{red_ofensiva_0a9e5c3f71b8}'), 'Ya tenías la bandera de Red ofensiva.');
+    assert.equal(ids['cifra-banderas'].textContent, '1 / 6');
+    assert.equal(ids['lista-banderas'].children.filter(li => li.className === 'bandera capturada').length, 1);
+    assert.equal(memoria.get('cr-banderas'), '["ciberred"]');
+  });  prueba('Defensa SOC en pantalla · sigue usando su propio temario', () => {
     const { ids } = cargar('cibersoc.html');
     ids.cartuchos.children[0].click();
     assert.equal(ids['titulo-paso'].textContent, 'La cola de alertas');

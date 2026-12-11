@@ -22,10 +22,13 @@ ejecutar ese archivo de verdad como root (root lee y escribe todo en el sistema 
 requisito (opcional): { cumplido(sesion) → booleano, falta: texto }. La bandera solo
 cuenta si además se cumple (por ejemplo, haber quitado un permiso con chmod).
 solucion incluye la entrega. cierre.comandos contiene nombres de órdenes.
+
+Retos de Windows (categoría G): windows: true, equipo (las opciones del equipo simulado de
+js/ps/equipo.js) y chuleta: [[orden, ejemplo]]. fs queda vacío.
 */
 (function (CR) {
 'use strict';
-const categorias = ['A', 'B', 'C', 'D', 'E', 'F'];
+const categorias = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 const porIdioma = { es: {}, en: {} };
 function registrar(categoria, idiomas) {
   for (const idioma of ['es', 'en']) porIdioma[idioma][categoria] = idiomas[idioma];
@@ -34,6 +37,8 @@ function lista(idioma) {
   return categorias.flatMap(c => porIdioma[idioma][c] ?? []);
 }
 function sesion(reto, idioma) {
+  // Los retos de Windows (windows: true) usan PowerShell: js/atalaya/windows.js.
+  if (reto.windows) return CR.Atalaya.sesionWindows(reto, idioma);
   const usuario = idioma === 'en' ? 'analyst' : 'analista';
   const maquina = idioma === 'en' ? 'watchtower' : 'atalaya';
   const cuenta = { usuario, maquina, home: '/home/' + usuario };

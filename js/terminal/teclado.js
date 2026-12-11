@@ -64,7 +64,9 @@
     function completar() {
       const estado = input.value + '\0' + input.selectionStart;
       if (tab?.estado === estado) { eventos.listar(tab.lista); tab = null; return; }
-      const propuesta = sugerir(input.value, input.selectionStart, sesion());
+      // Una sesión con su propio sugerir (la consola de PowerShell de Atalaya) completa a su manera.
+      const s = sesion();
+      const propuesta = s.sugerir ? s.sugerir(input.value, input.selectionStart) : sugerir(input.value, input.selectionStart, s);
       if (!propuesta.lista.length) return;
       input.value = propuesta.nuevo;
       input.setSelectionRange(propuesta.cursor, propuesta.cursor);

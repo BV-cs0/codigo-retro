@@ -1,5 +1,12 @@
 # Novedades
 
+## 1.14.0 (2026-12-12)
+
+- Juego nuevo en Ciberseguridad, «Laboratorio de redes»: 3 capítulos y 15 misiones con Lumen en una red simulada de siete equipos. Enseña `ip addr` e `ip route`, `ping`, `traceroute`, `dig`, `/etc/hosts` y `/etc/resolv.conf`, `ss` y `nmap` (`-sn`, `-p` y `-sV`).
+- Operación Atalaya suma 6 retos de «Incidentes en Windows» (32 en total): se investigan con PowerShell un proceso que gasta toda la CPU, un arranque escondido en el registro, un ataque de contraseñas en el Visor de eventos, un administrador de más, una conexión sospechosa y un servicio fantasma. La consola completa órdenes y rutas con Tab, y en el móvil sus tablas se desplazan de lado en vez de partirse.
+- Banderas en los cursos de ciberseguridad: al terminar Primeros pasos, Bash ofensivo, Python ofensivo, Red ofensiva, Web ofensivo o Defensa SOC, su pantalla final da una bandera. Se entrega en «Logros y perfil», que cuenta las capturadas.
+- Dos logros nuevos: «Cazabanderas» (las seis banderas) y «En la red» (terminar el laboratorio).
+- La terminal simulada aprende `sed` (sustituir, borrar e imprimir líneas, rangos, `-n`, `-i` y `-E`) y `tar` (crear, listar y sacar paquetes con `-c`, `-t`, `-x`, `-v`, `-z`, `-f` y `-C`).
 ## 1.13.0 (2026-12-11)
 
 - Página nueva, «Logros y perfil»: tu rango (de Aprendiz a Leyenda), 22 logros con su medalla y el progreso de cada curso y juego, con enlace a cada uno. Se abre desde «Tu progreso» en el menú. Los logros salen de tu progreso, así que la copia también los guarda.

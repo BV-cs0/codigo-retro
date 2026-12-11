@@ -29,9 +29,11 @@ function probarHerramientas(prueba) {
 function probarRetos(prueba) {
   const es = Atalaya.lista('es'), en = Atalaya.lista('en');
   prueba('Atalaya · estructura bilingüe y plazas reservadas', () => {
-    assert.deepEqual(es.map(r => r.id), [...['A','B','C','D','E'].flatMap(c => [1, 2, 3, 4].map(n => c + n)), 'F1', 'F2', 'F3', 'F4', 'F5', 'F6']);
+    assert.deepEqual(es.map(r => r.id), [...['A','B','C','D','E'].flatMap(c => [1, 2, 3, 4].map(n => c + n)), 'F1', 'F2', 'F3', 'F4', 'F5', 'F6',
+      'G1', 'G2', 'G3', 'G4', 'G5', 'G6']);
     assert.deepEqual(es.map(r => r.puntos), en.map(r => r.puntos));
-    assert.equal(es.reduce((suma, r) => suma + r.puntos, 0), 6300);
+    assert.equal(es.reduce((suma, r) => suma + r.puntos, 0), 7900);
+    assert.equal(ProgresoAtalaya.crear({ getItem() {} }).resumen().total, es.length);
     assert.deepEqual(es.map(estructura), en.map(estructura));
   });
   for (const idioma of ['es', 'en']) for (const reto of Atalaya.lista(idioma)) {
@@ -117,7 +119,7 @@ function probarEscalada(prueba) {
 }
 // Retos en los que la bandera (o la contraseña) está escrita en algún sitio y hay que copiarla.
 // En los demás, la bandera es la respuesta que se averigua: una IP, un nombre, una ruta.
-const escondidas = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'D1', 'D3', 'D4', 'E1', 'E2', 'E3', 'F6'];
+const escondidas = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'D1', 'D3', 'D4', 'E1', 'E2', 'E3', 'F6', 'G6'];
 function probarBanderas(prueba) {
   prueba('Atalaya · las banderas escondidas son largas y no se pueden adivinar', () => {
     const banderas = ['es', 'en'].flatMap(idioma => Atalaya.lista(idioma)
@@ -156,6 +158,39 @@ module.exports = prueba => {
     assert.equal(p.mejor('B4'), 150);
     p.resolver('B4', 300, 1);
     p.resolver('B4', 300, 2);
-    assert.deepEqual(ProgresoAtalaya.crear(almacen).resumen(), { hechas: 1, total: 26, puntos: 225 });
+    assert.deepEqual(ProgresoAtalaya.crear(almacen).resumen(), { hechas: 1, total: 32, puntos: 225 });
   });
+  probarWindows(prueba);
 };
+// G · Windows: la consola de PowerShell que usa la página de Atalaya.
+function probarWindows(prueba) {
+  const reto = (id, idioma = 'es') => Atalaya.lista(idioma).find(r => r.id === id);
+  prueba('Atalaya Windows · prompt, entrega, cls y errores de PowerShell', () => {
+    const s = Atalaya.sesion(reto('G1'), 'es');
+    assert.equal(s.prompt(), 'PS C:\\Users\\aprendiz>');
+    assert.equal(s.ejecutar('cd C:\\Windows').codigo, 0);
+    assert.equal(s.prompt(), 'PS C:\\Windows>');
+    assert.deepEqual(s.ejecutar('cls').eventos, [{ estilo: 'limpiar' }]);
+    assert.match(s.ejecutar('ls -la').error, /NamedParameterNotFound|AmbiguousParameter|ParameterBindingException/);
+    assert.match(s.ejecutar('enviar').error, /Bandera incorrecta/);
+    assert.deepEqual(s.historial, ['cd C:\\Windows', 'cls', 'ls -la', 'enviar']);
+    // Las líneas del prompt no se repiten: la página ya escribe la orden.
+    assert.ok(s.ejecutar('Get-Location').eventos.every(e => !/^PS /.test(e.texto)));
+  });
+  prueba('Atalaya Windows · Tab completa cmdlets, carpetas y archivos', () => {
+    const s = Atalaya.sesion(reto('G4'), 'es');
+    assert.equal(s.sugerir('get-pro', 7).nuevo, 'Get-Process ');
+    assert.deepEqual(s.sugerir('Get-LocalG', 10).lista, ['Get-LocalGroup', 'Get-LocalGroupMember']);
+    assert.equal(s.sugerir('Get-Content Desk', 16).nuevo, 'Get-Content Desktop\\');
+    assert.equal(s.sugerir('Get-Content Desktop\\eq', 22).nuevo, 'Get-Content Desktop\\equipo.txt ');
+    assert.equal(s.sugerir('dir | Sort-Ob', 13).nuevo, 'dir | Sort-Object ');
+    assert.equal(s.sugerir('cd Saved', 8).nuevo, "cd 'Saved Games\\'");
+  });
+  prueba('Atalaya Windows · cada reto trae su chuleta con las órdenes que usa', () => {
+    for (const idioma of ['es', 'en']) for (const r of Atalaya.lista(idioma).filter(x => x.windows)) {
+      assert.ok(r.chuleta.length >= 5);
+      assert.ok(r.chuleta.some(([orden]) => orden === (idioma === 'es' ? 'enviar' : 'submit')));
+      for (const comando of r.cierre.comandos) assert.ok(r.chuleta.some(([orden, ejemplo]) => orden === comando || ejemplo.includes(comando)), comando);
+    }
+  });
+}

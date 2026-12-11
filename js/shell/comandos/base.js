@@ -18,7 +18,13 @@ function registrar(nombre, descripcion, ejemplos, ejecutar, opciones = {}) {
 }
 // Órdenes del curso de Linux (apt, systemctl...): fuera de él, como si no existieran.
 const soloSistema = new Set();
-const disponible = (nombre, sesion) => Boolean(sesion?.sistema) || !soloSistema.has(nombre);
+// Órdenes del laboratorio de redes (nmap, dig...): solo existen en él. ss también, aunque sea del Ubuntu.
+const soloLab = new Set();
+function disponible(nombre, sesion) {
+  if (soloLab.has(nombre)) return Boolean(sesion?.lab);
+  if (!soloSistema.has(nombre)) return true;
+  return Boolean(sesion?.sistema) || (Boolean(sesion?.lab) && nombre === 'ss');
+}
 function opciones(ctx, permitidas = '', valores = '') {
   const flags = Object.create(null);
   const args = [];
@@ -71,7 +77,7 @@ function recorrer(ctx, visible, maximo, visitar, nivel = 0) {
   } catch (e) { ctx.error(ctx.nombre + ": '" + visible + "': " + e.message, ctx.nombre === 'grep' ? 2 : 1); }
 }
 Shell.Base = { S, comandos, ayuda, registrar, opciones, archivos, operar, recorrer, lineas, filas, cmp,
-  soloSistema, disponible };
+  soloSistema, soloLab, disponible };
 if (typeof module !== 'undefined') module.exports = CR.Shell.Base;
 })(globalThis.CR = globalThis.CR || {});
 

@@ -279,6 +279,7 @@ function aplicar(eq, o) {
   if (o.defender) Object.assign(eq.defender, o.defender);
   if (o.politica) eq.politicas.LocalMachine = o.politica;
   if (o.instalados) eq.instalados.push(...o.instalados);
+  if (o.conexiones) eq.conexiones.push(...o.conexiones);
   eq.inicio = o.carpeta ? rutaCompleta(eq, o.carpeta) : eq.casa;
 }
 

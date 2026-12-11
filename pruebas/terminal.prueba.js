@@ -89,10 +89,12 @@ function probarMotorInteractivo(prueba) {
   prueba('El Faro · ayuda enumera todos los comandos registrados', () => {
     const r = new Sesion().ejecutar('help');
     // Las órdenes del Ubuntu del curso de Linux (apt, systemctl...) no existen en El Faro.
-    const propias = comandos.filter(nombre => !globalThis.CR.Shell.Base.soloSistema.has(nombre));
+    const propias = comandos.filter(nombre => !globalThis.CR.Shell.Base.soloSistema.has(nombre) && !globalThis.CR.Shell.Base.soloLab.has(nombre));
     assert.deepEqual(r.salida.trimEnd().split('\n').map(l => l.split(/\s+/)[0]), propias);
     const linux = new Sesion({ sistema: true }).ejecutar('help');
-    assert.deepEqual(linux.salida.trimEnd().split('\n').map(l => l.split(/\s+/)[0]), comandos);
+    // Las del laboratorio de redes (nmap, dig...) solo existen allí.
+    assert.deepEqual(linux.salida.trimEnd().split('\n').map(l => l.split(/\s+/)[0]),
+      comandos.filter(nombre => !globalThis.CR.Shell.Base.soloLab.has(nombre)));
   });
 }
 
@@ -153,9 +155,9 @@ function probarIdiomas(prueba) {
 function probarDiagnosticos(prueba) {
   for (const idioma of ['es', 'en']) prueba('El Faro · comandos ausentes y erratas · ' + idioma, () => {
     const s = Bash.sesionTerminal({ idioma });
-    const comandos = 'sed awk vim vi nano sudo su apt scp wget top chown tar zip unzip git python python3';
+    const comandos = 'awk vim vi nano sudo su apt scp wget top chown zip unzip git python python3';
     for (const nombre of comandos.split(' ')) {
-      const linea = nombre === 'sed' ? 'sed s/a/b/ x' : nombre;
+      const linea = nombre;
       const r = s.ejecutar(linea);
       assert.equal(r.codigo, 127, linea);
       assert.equal(r.error, nombre + (idioma === 'en' ? ' is not available in this simulator.\n' : ' no está en este simulador.\n'));

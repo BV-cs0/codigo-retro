@@ -54,3 +54,6 @@ body.faro { background: #131222; color: #eae6ff; font-family: "Courier New", mon
   .guardia { grid-template-columns: minmax(0, 1fr); }
   .pantalla-crt { height: 54vh; min-height: 200px; }
 }
+
+/* Retos de Windows: las tablas de PowerShell conservan sus columnas y se desplazan de lado. */
+.pantalla-crt.consola-windows { white-space: pre; overflow-wrap: normal; overflow-x: auto; }

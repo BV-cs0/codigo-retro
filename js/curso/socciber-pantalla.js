@@ -150,6 +150,8 @@ function finalCurso() {
   $('paso-curso').hidden = true;
   $('final-curso').hidden = false;
   $('progreso-final').textContent = P.total() + ' / ' + totalPasos + traducir("curso.pasos_completados");
+  const bandera = { socciber: 'cibersoc', iniciociber: 'ciberinicio' }[curso.id];
+  if (bandera) CR.Banderas?.mostrar(bandera, P.total() >= totalPasos);
   if (document.documentElement.lang === 'en') $('letras-final').width = 198;
   CR.Pixel.texto($('letras-final').getContext('2d'), traducir("curso.final_del_curso"), 3, 3, 2, '#ffe27f');
   $('progreso-temas').replaceChildren(...temas.map((tema, j) => {

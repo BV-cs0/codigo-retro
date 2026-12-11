@@ -21,7 +21,8 @@
     { id: 'granja', grupo: 'practica', pagina: 'granja.html', nombre: 'granja.granja_de_bina', unidad: 'estrellas', total: 15, leer: C => C.Progreso.total('granja') },
     { id: 'camino', grupo: 'ciber', pagina: 'camino.html', nombre: 'camino.titulo', unidad: 'pasos', total: 179, leer: C => C.ProgresoCamino.total() },
     { id: 'ciberinicio', grupo: 'ciber', pagina: 'ciberinicio.html', nombre: 'ciberinicio.titulo', unidad: 'pasos', total: 44, leer: C => C.ProgresoInicioCiber.total() },
-    { id: 'atalaya', grupo: 'ciber', pagina: 'retos.html', nombre: 'atalaya.title', unidad: 'retos', total: 26, leer: C => C.ProgresoAtalaya.navegador().resumen().hechas },
+    { id: 'redes', grupo: 'ciber', pagina: 'redes.html', nombre: 'redes.titulo', unidad: 'misiones', total: 15, leer: C => C.ProgresoRedes.total() },
+    { id: 'atalaya', grupo: 'ciber', pagina: 'retos.html', nombre: 'atalaya.title', unidad: 'retos', total: 32, leer: C => C.ProgresoAtalaya.navegador().resumen().hechas },
     { id: 'ciberbash', grupo: 'ciber', pagina: 'ciberbash.html', nombre: 'ciberbash.bash_ofensivo', unidad: 'pasos', total: 31, leer: C => C.ProgresoBashCiber.total() },
     { id: 'pyciber', grupo: 'ciber', pagina: 'ciberpython.html', nombre: 'pyciber.python_ofensivo', unidad: 'pasos', total: 31, leer: C => C.ProgresoPyCiber.total() },
     { id: 'ciberred', grupo: 'ciber', pagina: 'ciberred.html', nombre: 'ciberred.red_ofensiva', unidad: 'pasos', total: 24, leer: C => C.ProgresoRedCiber.total() },
@@ -30,6 +31,8 @@
   ];
   // Preguntas de El camino, para el logro de acertarlas todas.
   const PREGUNTAS_CAMINO = 60;
+  // Banderas de los cursos de ciber (js/comun/banderas.js), para el logro de entregarlas todas.
+  const BANDERAS = 6;
 
   const terminado = (...ids) => p => ids.every(id => p[id].hechos >= p[id].total);
   // Pasos, misiones, retos y ejercicios; las estrellas de los minijuegos no cuentan como pasos.
@@ -53,9 +56,11 @@
     { id: 'estrellas', color: 'practica', cumple: terminado('robot', 'mago', 'granja') },
     { id: 'buen_pie', color: 'ciber', cumple: terminado('ciberinicio') },
     { id: 'camino', color: 'ciber', cumple: terminado('camino') },
+    { id: 'enredado', color: 'ciber', cumple: terminado('redes') },
     { id: 'buen_ojo', color: 'ciber', cumple: p => p.camino.aciertos >= PREGUNTAS_CAMINO },
     { id: 'bandera', color: 'ciber', cumple: p => p.atalaya.hechos >= 1 },
     { id: 'vigia', color: 'ciber', cumple: terminado('atalaya') },
+    { id: 'cazabanderas', color: 'ciber', cumple: (p, extra) => extra.banderas >= BANDERAS },
     { id: 'rojo', color: 'rojo', cumple: rojo },
     { id: 'azul', color: 'azul', cumple: azul },
     { id: 'morado', color: 'morado', cumple: p => rojo(p) && azul(p) },
@@ -84,6 +89,7 @@
     const hechos = cursos.reduce((suma, c) => suma + c.hechos, 0);
     const total = cursos.reduce((suma, c) => suma + c.total, 0);
     // Se compara sin redondear: el 100 % solo llega con todo hecho.
+    const extra = { banderas: Math.min(C.Banderas?.capturadas().size ?? 0, BANDERAS) };
     const alcanzado = rango => hechos * 100 >= rango.desde * total;
     const indice = RANGOS.findLastIndex(alcanzado);
     return {
@@ -92,10 +98,11 @@
       terminados: cursos.filter(c => c.hechos >= c.total).length,
       rango: RANGOS[indice].id,
       siguiente: RANGOS[indice + 1] ?? null,
-      logros: LOGROS.map(({ id, color, cumple }) => ({ id, color, conseguido: cumple(progreso) }))
+      banderas: extra.banderas,
+      logros: LOGROS.map(({ id, color, cumple }) => ({ id, color, conseguido: cumple(progreso, extra) }))
     };
   }
 
-  CR.Perfil = { CURSOS, LOGROS, RANGOS, PREGUNTAS_CAMINO, resumen };
+  CR.Perfil = { CURSOS, LOGROS, RANGOS, PREGUNTAS_CAMINO, BANDERAS, resumen };
   if (typeof module !== 'undefined') module.exports = CR.Perfil;
 })(globalThis.CR ||= {});

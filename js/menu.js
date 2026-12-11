@@ -20,8 +20,10 @@
   const bash = document.getElementById('bash-menu');
   const linux = document.getElementById('linux-menu');
   const windows = document.getElementById('windows-menu');
+  const lumenRedes = document.getElementById('lumen-redes-menu');
   SpritesFaro.animar(cuadro => {
     SpritesFaro.retrato(lumen, cuadro);
+    SpritesFaro.retrato(lumenRedes, cuadro);
     SpritesFaro.terminalBash(bash, cuadro);
     SpritesFaro.servidorLinux(linux, cuadro);
     SpritesFaro.consolaWindows(windows, cuadro);
@@ -33,6 +35,8 @@
       traducir('atalaya.total', window.CR.ProgresoAtalaya.navegador().resumen());
     ProgresoFaro.refrescar();
     document.getElementById('total-faro').textContent = ProgresoFaro.total() + traducir("menu.60_misiones");
+    window.CR.ProgresoRedes.refrescar();
+    document.getElementById('total-redes').textContent = window.CR.ProgresoRedes.total() + traducir("redes.de_misiones");
     document.getElementById('resueltos-menu').textContent = window.CR.ProgresoTaller.total() + traducir("menu.70_resueltos");
     document.getElementById('total-bash').textContent = window.CR.ProgresoBash.total() + traducir("menu.66_pasos");
     document.getElementById('total-linux').textContent = window.CR.ProgresoLinux.total() + traducir("linux.pasos");

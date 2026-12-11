@@ -3,8 +3,8 @@
 const traducir = typeof module !== 'undefined' ? require('../comun/idioma').t : globalThis.CR.t;
 const Shell = CR.Shell = CR.Shell || {};
 const { ayuda, registrar: R, opciones, disponible } = typeof module !== 'undefined' ? require('./comandos/base') : Shell.Base;
-const noDisponibles = new Set(('sed awk vim vi nano sudo su apt apt-get scp wget top ' +
-  'chown tar zip unzip git python python3 emacs more rsync systemctl htop').split(' '));
+const noDisponibles = new Set(('awk vim vi nano sudo su apt apt-get scp wget top ' +
+  'chown zip unzip git python python3 emacs more rsync systemctl htop').split(' '));
 const ingles = { mision: 'mission', responder: 'answer', enviar: 'submit' };
 const aliases = { mission: 'mision', answer: 'responder', submit: 'enviar' };
 const canonico = (nombre, idioma) => (nombre === 'submit' || idioma === 'en') && Object.hasOwn(aliases, nombre) ? aliases[nombre] : nombre;

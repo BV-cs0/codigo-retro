@@ -45,3 +45,11 @@
   .ficha-rango { grid-template-columns: minmax(0, 1fr); justify-items: start; }
   #insignia-rango { width: 72px; height: 78px; }
 }
+
+/* Banderas: el campo para pegarlas y la lista de las seis. */
+.banderas-perfil { margin: 1.2rem 0; }
+.form-bandera { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.form-bandera input { flex: 1 1 14rem; min-width: 0; font-family: inherit; }
+.lista-banderas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .35rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+.bandera { color: var(--suave); }
+.bandera.capturada { color: #a9f4c1; }

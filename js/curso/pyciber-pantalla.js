@@ -74,6 +74,7 @@
     $('paso-curso').hidden = true;
     $('final-curso').hidden = false;
     $('progreso-final').textContent = P.total() + ' / ' + P.cantidad + traducir("curso.pasos_completados");
+    window.CR.Banderas?.mostrar('pyciber', P.total() >= P.cantidad);
     const titulo = $('letras-final').getContext('2d');
     if (document.documentElement.lang === 'en') $('letras-final').width = 198;
     window.CR.Pixel.texto(titulo, traducir("curso.final_del_curso"), 3, 3, 2, '#fff0a9');

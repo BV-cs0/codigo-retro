@@ -39,6 +39,11 @@ function tablero() {
 }
 function chuleta(comandos, destino) {
   const dl = nodo('dl', '');
+  // Los retos de Windows traen su propia chuleta de PowerShell.
+  if (reto.chuleta) {
+    for (const [orden, ejemplo] of reto.chuleta) dl.append(nodo('dt', orden), nodo('dd', ejemplo));
+    return destino.replaceChildren(dl);
+  }
   for (const comando of new Set(comandos)) {
     const ficha = CR.Shell.Ayuda.ficha(comando, idioma);
     dl.append(nodo('dt', comando), nodo('dd', ficha?.ejemplos.join('\n') ?? comando));
@@ -46,6 +51,7 @@ function chuleta(comandos, destino) {
   destino.replaceChildren(dl);
 }
 function textoPrompt() {
+  if (sesion.windows) return pregunta ?? sesion.prompt();
   const { usuario, maquina, home } = sesion.identidad;
   const ruta = sesion.cwd === home || sesion.cwd.startsWith(home + '/') ? '~' + sesion.cwd.slice(home.length) : sesion.cwd;
   return pregunta ?? usuario + '@' + maquina + ':' + ruta + '$';
@@ -92,6 +98,8 @@ function escribir(eventos) {
 function iniciar(actual, enfocar = false) {
   reto = actual;
   sesion = Atalaya.sesion(reto, idioma);
+  // Las tablas de PowerShell no se parten: en pantallas estrechas se desplazan de lado.
+  document.getElementById('pantalla').classList.toggle('consola-windows', Boolean(sesion.windows));
   progreso.abrir(reto.id);
   pistas = 0;
   pregunta = null;
