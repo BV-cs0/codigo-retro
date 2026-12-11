@@ -5,26 +5,195 @@ const Shell = CR.Shell = CR.Shell || {};
 const { patron, nombre } = typeof module !== 'undefined' ? require('./sfa') : Shell.SFA;
 const Lexico = typeof module !== 'undefined' ? require('./lexico') : Shell.Lexico;
 if (typeof module !== 'undefined') require('./aritmetica');
+const V = typeof module !== 'undefined' ? require('./variables') : Shell.Variables;
+// Un error de expansión detiene el script, como en Bash cuando no es interactivo.
+const fatal = (mensaje, codigo = 1) => Object.assign(new Error(mensaje), { fatal: true, codigo });
+const fuera = clave => new Error(traducir("shell.expansion_de_parametro_fuera_del") + clave);
+const texto = (t, sesion) => trozos(t, sesion).map(p => p.texto).join('');
+const calcular = (t, sesion) => Shell.Aritmetica.calcular(texto(t, sesion), sesion.vars, 0, sesion.opciones?.nounset);
+const separador = sesion => sesion.vars.IFS === undefined ? ' ' : V.escalar(sesion.vars.IFS).slice(0, 1);
+// Una palabra dentro de ${...}: las comillas agrupan y las partes sin comillas también se expanden.
+// Devuelve el texto y qué letras pueden actuar como comodín en un patrón.
+function interior(t, sesion) {
+  let salida = '';
+  const activos = [];
+  const poner = (trozo, activo) => { for (const c of trozo) { activos[salida.length] = activo; salida += c; } };
+  for (let i = 0; i < t.length;) {
+    if (t[i] === "'") {
+      const fin = t.indexOf("'", i + 1);
+      poner(t.slice(i + 1, fin < 0 ? t.length : fin), false);
+      i = fin < 0 ? t.length : fin + 1;
+    } else if (t[i] === '"') {
+      let fin = i + 1;
+      while (fin < t.length && t[fin] !== '"') fin += t[fin] === '\\' ? 2 : 1;
+      poner(texto(t.slice(i + 1, fin), sesion), false);
+      i = fin + 1;
+    } else if (t[i] === '\\' && i + 1 < t.length) {
+      poner(t[i + 1], false);
+      i += 2;
+    } else {
+      let fin = i;
+      while (fin < t.length && !`'"\\`.includes(t[fin])) fin = Math.max(fin + 1, Lexico.sustitucion(t, fin));
+      poner(texto(t.slice(i, fin), sesion), true);
+      i = fin;
+    }
+  }
+  return { texto: salida, activos };
+}
+const palabra = (t, sesion) => interior(t, sesion).texto;
+function patronInterior(t, sesion) {
+  const { texto: p, activos } = interior(t, sesion);
+  return { vacio: !p, regex: patron(p, i => activos[i], false) };
+}
+function subindice(valor, t, sesion) {
+  if (V.esArreglo(valor) && valor.asociativo) return palabra(t, sesion);
+  const n = Number(calcular(t, sesion));
+  if (n >= 0 || !V.esArreglo(valor)) return n;
+  return V.siguiente(valor) + n;
+}
+// El valor de un parámetro: un texto, undefined si no existe o { lista } si son varias palabras.
+function leer(nombre, indice, sesion) {
+  if (nombre === '@' || nombre === '*') return { lista: sesion.args || [], todos: nombre, posicional: true };
+  if (nombre === '?') return String(sesion.codigo);
+  if (nombre === '#') return String(sesion.args?.length ?? 0);
+  if (/^\d{2,}$/.test(nombre)) return (Number(nombre) === 0 ? sesion.vars[0] : sesion.args?.[Number(nombre) - 1]);
+  let valor = sesion.vars[nombre];
+  if (valor === undefined && nombre === 'LINENO' && sesion.lineaBash) valor = String(sesion.lineaBash);
+  if (indice === undefined) return V.escalar(valor);
+  if (indice === '@' || indice === '*')
+    return { lista: valor === undefined ? [] : V.esArreglo(valor) ? V.valores(valor) : [valor], todos: indice, valor };
+  const clave = subindice(valor, indice, sesion);
+  if (!V.esArreglo(valor)) return clave === 0 ? valor : undefined;
+  return valor.mapa.get(clave);
+}
+function quitar(v, op, re) {
+  const n = v.length;
+  const corte = op[0] === '#' ? i => re.test(v.slice(0, i)) && v.slice(i) : i => re.test(v.slice(i)) && v.slice(0, i);
+  const orden = (op === '#' || op === '%%') ? [...Array(n + 1).keys()] : [...Array(n + 1).keys()].reverse();
+  for (const i of orden) {
+    const resto = corte(i);
+    if (resto !== false) return resto;
+  }
+  return v;
+}
+function reemplazar(v, modo, re, nuevo) {
+  if (modo === '#') return quitar(v, '##', re) === v && !re.test('') ? v : nuevo + quitar(v, '##', re);
+  if (modo === '%') return quitar(v, '%%', re) === v && !re.test('') ? v : quitar(v, '%%', re) + nuevo;
+  let salida = '';
+  for (let i = 0; i < v.length;) {
+    let fin = -1;
+    for (let j = v.length; j > i; j--) if (re.test(v.slice(i, j))) { fin = j; break; }
+    if (fin < 0) { salida += v[i++]; continue; }
+    salida += nuevo;
+    if (modo !== '/') return salida + v.slice(fin);
+    i = fin;
+  }
+  return salida;
+}
+function mayusculas(v, op, re, vacio) {
+  const cambiar = op[0] === '^' ? c => c.replace(/[a-z]/, l => l.toUpperCase()) : c => c.replace(/[A-Z]/, l => l.toLowerCase());
+  return [...v].map((c, i) => (op.length === 2 || i === 0) && (vacio || re.test(c)) ? cambiar(c) : c).join('');
+}
+function recortar(r, inicio, largo, sesion) {
+  const desde = Number(calcular(inicio, sesion));
+  const cuanto = largo === undefined ? undefined : Number(calcular(largo, sesion));
+  if (typeof r === 'object') {
+    const lista = r.posicional ? [sesion.vars[0] ?? '', ...r.lista] : r.lista;
+    const claves = r.posicional || !V.esArreglo(r.valor) ? lista.map((_, i) => i) : V.claves(r.valor);
+    const base = desde < 0 ? (r.posicional ? lista.length : V.esArreglo(r.valor) ? V.siguiente(r.valor) : lista.length) + desde : desde;
+    const elegidos = lista.filter((_, i) => claves[i] >= base);
+    if (cuanto < 0) throw fatal(largo + ': substring expression < 0');
+    return { ...r, lista: cuanto === undefined ? elegidos : elegidos.slice(0, cuanto) };
+  }
+  const v = r ?? '';
+  const base = desde < 0 ? Math.max(v.length + desde, desde < -v.length ? v.length + 1 : 0) : desde;
+  if (base > v.length) return '';
+  if (cuanto === undefined) return v.slice(base);
+  const fin = cuanto < 0 ? v.length + cuanto : base + cuanto;
+  if (fin < base) throw fatal(largo + ': substring expression < 0');
+  return v.slice(base, fin);
+}
+// Con set -u, ${#x} de una variable sin definir detiene el script. ${#a[@]} solo hace fallar la orden
+// si el array nunca recibió valores (declare -a sin =()), si no existe o si es una variable normal.
+function sinValor(nombre, indice, r) {
+  if (indice === undefined && r === undefined)
+    throw fatal((/^\d+$/.test(nombre) ? '$' + nombre : nombre) + ': unbound variable', 127);
+  if ((indice === '@' || indice === '*') && typeof r === 'object' && !r.posicional &&
+    !(V.esArreglo(r.valor) && !(r.valor.declarada && !r.valor.mapa.size)))
+    throw Object.assign(new Error('bash: ' + nombre + ': unbound variable'), { codigo: 1, orden: true });
+}
+const cadaUno = (r, f) => typeof r === 'object' ? { ...r, lista: r.lista.map(f) } : f(r ?? '');
+function porDefecto(r, nombre, indice, dosPuntos, op, resto, sesion) {
+  const presente = typeof r === 'object' ? r.lista.length > 0 && (!dosPuntos || r.lista.join('') !== '') :
+    r !== undefined && (!dosPuntos || r !== '');
+  if (op === '+') return presente ? palabra(resto, sesion) : '';
+  if (presente) return r;
+  if (op === '-') return palabra(resto, sesion);
+  if (op === '?') {
+    const quien = /^\d+$/.test(nombre) ? nombre : nombre + (indice === undefined ? '' : '[' + indice + ']');
+    throw fatal(quien + ': ' + (palabra(resto, sesion) || 'parameter null or not set'), 127);
+  }
+  const valor = palabra(resto, sesion);
+  if (!/^[A-Za-z_]\w*$/.test(nombre)) throw fatal('$' + nombre + ': cannot assign in this way');
+  const actual = sesion.vars[nombre];
+  sesion.vars[nombre] = indice === undefined || !V.esArreglo(actual) ? valor : V.con(actual, subindice(actual, indice, sesion), valor);
+  return valor;
+}
+function operar(r, nombre, indice, resto, sesion, clave) {
+  const defecto = resto.match(/^(:?)([-=?+])([\s\S]*)$/);
+  if (defecto) return porDefecto(r, nombre, indice, defecto[1] === ':', defecto[2], defecto[3], sesion);
+  const quita = resto.match(/^(##?|%%?)([\s\S]*)$/);
+  if (quita) {
+    const { regex } = patronInterior(quita[2], sesion);
+    return cadaUno(r, v => quitar(v, quita[1], regex));
+  }
+  const cambia = resto.match(/^\/([/#%]?)((?:\\.|[^/])*)(?:\/([\s\S]*))?$/);
+  if (cambia) {
+    const { regex, vacio } = patronInterior(cambia[2], sesion);
+    const nuevo = palabra(cambia[3] ?? '', sesion);
+    return cadaUno(r, v => vacio ? v : reemplazar(v, cambia[1], regex, nuevo));
+  }
+  const corta = resto.match(/^:([^:]*)(?::([\s\S]*))?$/);
+  if (corta && corta[1].trim()) return recortar(r, corta[1], corta[2], sesion);
+  const letras = resto.match(/^(\^\^?|,,?)([\s\S]*)$/);
+  if (letras) {
+    const { regex, vacio } = patronInterior(letras[2], sesion);
+    return cadaUno(r, v => mayusculas(v, letras[1], regex, vacio));
+  }
+  throw fuera(clave);
+}
 function parametro(clave, sesion) {
-  if (clave === '?') return String(sesion.codigo);
-  if (clave === '#') return String(sesion.args?.length ?? 0);
-  if (clave === '@' || clave === '*') return (sesion.args || []).join(' ');
-  if (/^[A-Za-z_]\w*$|^[0-9]$/.test(clave)) return sesion.vars[clave] ?? '';
-  if (/^\d{2,}$/.test(clave)) {
-    const i = Number(clave);
-    return (i === 0 ? sesion.vars[0] : sesion.args?.[i - 1]) ?? '';
+  const forma = clave.match(/^([#!]?)([A-Za-z_]\w*|\d+|[@*#?])(?:\[([^\]]*)\])?([\s\S]*)$/);
+  if (!forma || (forma[1] === '#' && clave === '#')) {
+    if (clave === '#') return String(sesion.args?.length ?? 0);
+    throw fuera(clave);
   }
-  if (/^#[A-Za-z_]\w*$/.test(clave)) return String(new TextEncoder().encode(parametro(clave.slice(1), sesion)).length);
-  const defecto = clave.match(/^([A-Za-z_]\w*|\d):-(.*)$/s);
-  if (defecto) return parametro(defecto[1], sesion) || trozos(defecto[2], sesion).map(t => t.texto).join('');
-  const quitar = clave.match(/^([A-Za-z_]\w*)%([^*?\[]+)$/);
-  if (quitar) {
-    const v = parametro(quitar[1], sesion);
-    return v.endsWith(quitar[2]) ? v.slice(0, -quitar[2].length) : v;
+  const [, prefijo, nombre, indice, resto] = forma;
+  if (prefijo === '!' && indice === undefined && /^(?:[A-Za-z_]\w*|\d+)$/.test(nombre)) {
+    // ${!ref} o ${!1}: el valor de la variable cuyo nombre guarda ref (o el primer argumento).
+    const destino = leer(nombre, undefined, sesion);
+    if (destino === undefined) return parametro(nombre + resto, sesion) && '';
+    if (!/^(?:[A-Za-z_]\w*(?:\[[^\]]*\])?|\d+|[@*#?])$/.test(destino)) throw fatal(destino + ': invalid indirect expansion');
+    return parametro(destino + resto, sesion);
   }
-  const reemplazar = clave.match(/^([A-Za-z_]\w*)\/\/([^/*?\[]+)\/([^/]*)$/);
-  if (reemplazar) return parametro(reemplazar[1], sesion).replaceAll(reemplazar[2], reemplazar[3]);
-  throw new Error(traducir("shell.expansion_de_parametro_fuera_del") + clave);
+  if (prefijo === '!') {
+    if (resto || (indice !== '@' && indice !== '*')) throw fuera(clave);
+    const valor = sesion.vars[nombre];
+    const lista = valor === undefined ? [] : V.esArreglo(valor) ? V.claves(valor).map(String) : ['0'];
+    return indice === '@' ? { lista } : lista.join(separador(sesion));
+  }
+  const r = leer(nombre, indice, sesion);
+  if (prefijo === '#') {
+    if (resto) throw fuera(clave);
+    if (sesion.opciones?.nounset) sinValor(nombre, indice, r);
+    if (typeof r === 'object') return String(r.lista.length);
+    return String(new TextEncoder().encode(r ?? '').length);
+  }
+  if (!resto && r === undefined && sesion.opciones?.nounset)
+    throw fatal((/^\d+$/.test(nombre) ? '$' + nombre : nombre + (indice === undefined ? '' : '[' + indice + ']')) + ': unbound variable', 127);
+  const valor = resto ? operar(r, nombre, indice, resto, sesion, clave) : r;
+  if (typeof valor !== 'object') return valor ?? '';
+  return valor.todos === '*' ? valor.lista.join(separador(sesion)) : { lista: valor.lista };
 }
 function trozos(texto, sesion, documento = false) {
   const valores = [];
@@ -41,19 +210,31 @@ function trozos(texto, sesion, documento = false) {
     if (literal) valores.push({ texto: literal, expansion: false });
     literal = '';
     let valor;
-    if (token.startsWith('$((')) valor = String(Shell.Aritmetica.calcular(token.slice(3, -2), sesion.vars));
+    if (token.startsWith('$((')) valor = String(calcular(token.slice(3, -2), sesion));
     else if (token.startsWith('$(') || token.startsWith('`')) {
       if (!Shell.Bash) throw new Error(traducir("shell.sustitucion_de_comandos_no_disponible"));
       valor = Shell.Bash.capturar(token.startsWith('`') ? token.slice(1, -1) : token.slice(2, -1), sesion);
     } else valor = parametro(token.startsWith('${') ? token.slice(2, -1) : token.slice(1), sesion);
-    valores.push({ texto: valor, expansion: true, varios: /^\$(?:@|\{@\})$/.test(token) });
+    if (typeof valor === 'object') valores.push({ texto: valor.lista.join(' '), expansion: true, varios: true, lista: valor.lista });
+    else valores.push({ texto: valor, expansion: true });
     i += token.length;
   }
   if (literal) valores.push({ texto: literal, expansion: false });
   return valores;
 }
+// Separadores de IFS: los blancos se agrupan; cualquier otro (una coma) corta siempre, aunque quede vacío.
+function separadores(sesion) {
+  const ifs = sesion.vars.IFS === undefined ? ' \t\n' : V.escalar(sesion.vars.IFS);
+  if (!ifs) return null;
+  const escapar = t => t.replace(/[\\\]^-]/g, '\\$&');
+  const blancos = [...ifs].filter(c => ' \t\n'.includes(c)).join(''), otros = [...ifs].filter(c => !' \t\n'.includes(c)).join('');
+  const b = blancos ? '[' + escapar(blancos) + ']*' : '';
+  const corte = otros ? b + '[' + escapar(otros) + ']' + b + (blancos ? '|[' + escapar(blancos) + ']+' : '') : '[' + escapar(blancos) + ']+';
+  return new RegExp('(' + corte + ')');
+}
 function campos(partes, sesion, literal, comodines = !literal) {
   const valores = [{ texto: '', activos: [] }];
+  const corte = literal ? null : separadores(sesion);
   let presente = literal;
   const insertar = (texto, activo) => {
     const actual = valores[valores.length - 1];
@@ -71,18 +252,18 @@ function campos(partes, sesion, literal, comodines = !literal) {
     for (const pieza of piezas) {
       const valor = pieza.texto;
       if (pieza.varios && !libre && !literal) {
-        for (const [j, arg] of (sesion.args || []).entries()) {
+        for (const [j, arg] of pieza.lista.entries()) {
           if (j) valores.push({ texto: '', activos: [] });
           insertar(arg, false);
           presente = true;
         }
-      } else if (pieza.expansion && libre && !literal) {
-          for (const trozo of valor.split(/([ \t\n]+)/)) {
-            if (/^[ \t\n]+$/.test(trozo)) {
-              if (presente) valores.push({ texto: '', activos: [] });
-              presente = false;
-            } else insertar(trozo, true);
-          }
+      } else if (pieza.expansion && libre && !literal && corte) {
+        valor.split(corte).forEach((trozo, k) => {
+          if (k % 2 === 0) { insertar(trozo, true); return; }
+          // Un separador que no es blanco cierra el campo aunque esté vacío.
+          if (presente || !/^[ \t\n]+$/.test(trozo)) valores.push({ texto: '', activos: [] });
+          presente = false;
+        });
       } else insertar(valor, libre && comodines);
     }
   }
@@ -169,6 +350,9 @@ function expandir(palabra, sesion, literal = false) {
   return (literal ? [palabra.partes] : llaves(palabra.partes))
     .flatMap(partes => campos(partes, sesion, literal)).flatMap(c => literal ? [c.texto] : glob(c, sesion));
 }
+function camposCondicion(palabra, sesion) {
+  return campos(palabra.partes, sesion, true, true)[0] ?? { texto: '', activos: [] };
+}
 function patronPalabra(palabra, sesion) {
   const [{ texto, activos }] = campos(palabra.partes, sesion, true, true);
   return patron(texto, i => activos[i], false);
@@ -176,7 +360,7 @@ function patronPalabra(palabra, sesion) {
 function expandirDocumento(texto, sesion) {
   return trozos(texto, sesion, true).map(p => p.texto).join('');
 }
-Shell.Expansion = { expandir, expandirDocumento, patronPalabra };
+Shell.Expansion = { expandir, expandirDocumento, patronPalabra, camposCondicion, texto, fatal };
 if (typeof module !== 'undefined') module.exports = CR.Shell.Expansion;
 })(globalThis.CR = globalThis.CR || {});
 

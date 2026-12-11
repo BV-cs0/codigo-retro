@@ -10,6 +10,10 @@ require('../js/sql/temas');
 require('../js/sql/en/temas');
 require('../js/sql/temas-seguridad');
 require('../js/sql/en/temas-seguridad');
+require('../js/sql/granja-avanzada');
+require('../js/sql/avanzado-temas');
+require('../js/sql/en/avanzado-temas');
+require('../js/sql/progreso');
 const { SQL, ValidarSQL: V, Contenido } = CR;
 
 function comprobarPrediccion(paso, r) {
@@ -27,6 +31,30 @@ function ficha(paso, granja) {
   assert.equal(r.error?.mensaje || null, paso.error || null);
   if (paso.tipo === 'predice') comprobarPrediccion(paso, r);
   if (paso.solucion) assert.equal(V.comprobar(paso, paso.solucion, granja), null);
+}
+// En SQL avanzado, además, el código con el que empieza un reto o un arreglo no lo aprueba.
+function fichaAvanzada(paso, granja) {
+  ficha(paso, granja);
+  if (paso.solucion) assert.notEqual(V.comprobar(paso, paso.codigo, granja), null, 'el código inicial ya aprueba');
+}
+function avanzado(prueba) {
+  const resumir = pasos => pasos.map(({ id, tipo, requiere, error }) => ({ id, tipo, requiere, error: Boolean(error) }));
+  const forma = idioma => Contenido[idioma].sqlAvanzado.map(t => ({ id: t.id, pasos: resumir(t.pasos) }));
+  prueba('SQL avanzado bilingüe · misma estructura y mismos errores', () => {
+    assert.deepEqual(forma('es'), forma('en'));
+    assert.deepEqual(forma('es').map(t => t.pasos.length), [9, 8, 9, 9, 7, 9, 7, 8, 8, 9, 5]);
+    assert.equal(forma('es')[0].pasos[0].id, 'sqlav-1:1');
+  });
+  prueba('SQL avanzado · la cuenta de pasos del progreso coincide', () => {
+    const P = CR.ProgresoSQLAvanzado;
+    assert.equal(P.cantidad, P.pasos().length);
+    assert.equal(P.total(), 0);
+  });
+  for (const idioma of ['es', 'en']) {
+    const { sqlAvanzado, sqlGranjaAvanzada } = Contenido[idioma];
+    for (const tema of sqlAvanzado) for (const paso of tema.pasos)
+      prueba('SQL avanzado ' + idioma + ' · ' + paso.id, () => fichaAvanzada(paso, sqlGranjaAvanzada));
+  }
 }
 function formulario(prueba) {
   const granja = Contenido.es.sqlGranja;
@@ -112,6 +140,7 @@ module.exports = prueba => {
       prueba('SQL curso ' + idioma + ' · ' + paso.id, () => ficha(paso, sqlGranja));
   }
   formulario(prueba);
+  avanzado(prueba);
   prueba('SQL parámetros de editor y de casos', () => {
     const granja = Contenido.es.sqlGranja;
     const caso = { requiere: 'parametros', casos: [

@@ -2,9 +2,11 @@
   'use strict';
   const I = CR.sqlInterno;
   const { nulo, valor, texto, entero, real, numero, verdad, logico, compararAfin } = I;
+  const comparaciones = new Set(['=', '==', '!=', '<>', '<', '<=', '>', '>=', 'IS', 'BETWEEN']);
   function resolver(n, ambito) {
+    // Las columnas de excluded (ON CONFLICT) solo responden con su prefijo.
     const posibles = ambito.columnas.filter(c => I.ascii(c.nombre) === I.ascii(n.nombre) &&
-      (!n.tabla || I.ascii(c.tabla) === I.ascii(n.tabla)));
+      (n.tabla ? I.ascii(c.tabla) === I.ascii(n.tabla) : !c.soloCalificada));
     const ruta = n.tabla ? n.tabla + '.' + n.nombre : n.nombre;
     if (posibles.length > 1) I.fallo('ambiguous column name: ' + ruta, n.t, 'ambigua');
     if (posibles.length) return { ...posibles[0], nivel: 0 };
@@ -17,7 +19,8 @@
   }
   function hijos(n) {
     return [n.expr, n.izq, n.der, n.alto, n.base, n.otro,
-      ...(n.lista || []), ...(n.args || []), ...(n.ramas || []).flatMap(r => [r.cuando, r.valor])].filter(Boolean);
+      ...(n.lista || []), ...(n.args || []), ...(n.ramas || []).flatMap(r => [r.cuando, r.valor]),
+      ...(n.ventana?.particion || []), ...(n.ventana?.orden || []).map(o => o.expr)].filter(Boolean);
   }
   function preparar(n, ambito, ctx, permite = true) {
     if (!n) return;
@@ -34,19 +37,33 @@
     if (n.clase === 'funcion') I.validarFuncion(n, permite);
     if (n.clase === 'binaria' && ['=', '==', '!=', '<>'].includes(n.op) &&
       (n.izq.tipo === 'null' || n.der.tipo === 'null')) ctx.consejo('igualNull', n.t);
+    // Comparar con una subconsulta de varias columnas es comparar con una fila: SQLite da otro error.
+    if (n.clase === 'binaria' && comparaciones.has(n.op))
+      for (const lado of [n.izq, n.der, n.alto]) if (lado?.clase === 'escalar') lado.comparada = true;
     for (const h of hijos(n)) preparar(h, ambito, ctx, permite && !(n.clase === 'funcion' && I.agregado(n)));
     if (n.consulta) {
       I.prepararConsulta(n.consulta, ctx, ambito);
       if (n.clase !== 'existe') {
         const columnas = n.consulta.ramas[0].proyeccion;
         if (columnas.length !== 1)
-          I.fallo('sub-select returns ' + columnas.length + ' columns - expected 1', n.t, 'columna');
+          I.fallo(n.comparada ? 'row value misused' : 'sub-select returns ' + columnas.length + ' columns - expected 1', n.t, 'columna');
         n.afinidad = columnas[0].expr.ref?.tipo;
       }
     }
   }
   function contieneAgregado(n) {
     return n && ((n.clase === 'funcion' && I.agregado(n)) || hijos(n).some(contieneAgregado));
+  }
+  // La primera función de ventana de una expresión, también si llega a través de un alias.
+  function ventanaEn(n) {
+    if (!n) return null;
+    if (n.clase === 'funcion' && n.ventana) return { nodo: n };
+    if (n.clase === 'columna' && n.ref?.alias && ventanaEn(n.ref.alias)) return { nodo: n, alias: true };
+    for (const h of hijos(n)) {
+      const v = ventanaEn(h);
+      if (v) return v;
+    }
+    return null;
   }
   function aritmetica(a, b, op) {
     if (a === nulo || b === nulo) return nulo;
@@ -131,9 +148,23 @@
     }
     return evaluar(n.otro, ctx);
   }
+  // CAST sigue las reglas de afinidad de SQLite según las letras del tipo.
+  function convertir(n, ctx) {
+    const x = evaluar(n.expr, ctx);
+    if (x === nulo) return nulo;
+    const tipo = n.tipo;
+    if (tipo.includes('INT')) return entero(Math.trunc(numero(x).valor));
+    if (/CHAR|CLOB|TEXT/.test(tipo)) return texto(I.comoTexto(x));
+    if (tipo === '' || tipo.includes('BLOB')) return x;
+    if (/REAL|FLOA|DOUB/.test(tipo)) return real(numero(x).valor);
+    const num = numero(x);
+    return num.tipo === 'real' && Number.isInteger(num.valor) && Math.abs(num.valor) < 2 ** 53 && x.tipo === 'text'
+      ? entero(num.valor) : num;
+  }
   function evaluar(n, ctx) {
     if (!n) return nulo;
     switch (n.clase) {
+      case 'cast': return convertir(n, ctx);
       case 'literal': return valor(n.valor, n.tipo);
       case 'parametro': return ctx.parametros[n.indice];
       case 'columna': return leerColumna(n, ctx);
@@ -152,5 +183,5 @@
       }
     }
   }
-  Object.assign(I, { preparar, evaluar, contieneAgregado, hijos });
+  Object.assign(I, { preparar, evaluar, contieneAgregado, ventanaEn, hijos });
 })();

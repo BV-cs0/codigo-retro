@@ -241,6 +241,7 @@ const temas = [
         titulo: "Arguments cheat sheet",
         texto: ["Change the script arguments to try these parameters."],
         codigo: "echo \"$0\"\necho \"$#\"\necho \"$1\"\nprintf \"%s\\n\" \"$@\"\nshift\nexit 0",
+        args: ["report.txt","3"],
         idioma: "en"
       }
     ]

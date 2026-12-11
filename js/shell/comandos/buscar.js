@@ -84,6 +84,7 @@ function procesar(c, flags, regex, archivo, texto, prefijo) {
   filas(texto).forEach((fila, i) => {
     if (regex.test(fila) !== Boolean(flags.v)) coincidencias.push([fila, i + 1]);
   });
+  if (flags.q) return coincidencias.length > 0;
   if (flags.l) {
     if (coincidencias.length) c.out(archivo + '\n');
   } else if (flags.c) c.out(prefijo + coincidencias.length + '\n');
@@ -91,7 +92,7 @@ function procesar(c, flags, regex, archivo, texto, prefijo) {
   return coincidencias.length > 0;
 }
 R('grep', traducir("shell.filtra_lineas_por_un_patron"), ['grep -n tormenta manual.txt', 'grep -ri contraseña /srv'], c => {
-  const { args, flags } = opciones(c, 'hinrcvlwExF');
+  const { args, flags } = opciones(c, 'hinrcvlwExFq');
   if (!args.length) return c.invalido('grep');
   const patron = args.shift();
   let regex;
@@ -112,6 +113,6 @@ R('grep', traducir("shell.filtra_lineas_por_un_patron"), ['grep -n tormenta manu
   }
   if (!encontrado && !c.codigo) c.codigo = 1;
 }, { '-i': traducir("shell.ignora_mayusculas"), '-n': traducir("shell.numera_las_coincidencias"), '-r': traducir("shell.recorre_carpetas"),
-  '-c': traducir("shell.cuenta_coincidencias"), '-v': traducir("shell.invierte_el_filtro"), '-l': traducir("shell.solo_nombres"), '-w': traducir("shell.palabras_completas"), '-E': traducir("shell.expresion_extendida") });
+  '-c': traducir("shell.cuenta_coincidencias"), '-v': traducir("shell.invierte_el_filtro"), '-l': traducir("shell.solo_nombres"), '-q': traducir("shell.solo_el_codigo"), '-w': traducir("shell.palabras_completas"), '-E': traducir("shell.expresion_extendida") });
 })(globalThis.CR = globalThis.CR || {});
 

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   if (typeof module !== 'undefined' && module.exports) {
-    for (const archivo of ['lexico', 'analizador', 'valores', 'funciones', 'expresiones', 'consulta', 'cambios'])
+    for (const archivo of ['lexico', 'analizador', 'valores', 'funciones', 'fechas', 'expresiones', 'ventanas', 'consulta', 'cambios'])
       require('./' + archivo);
   }
   const I = CR.sqlInterno;
@@ -21,7 +21,7 @@
   function contexto(sql, tablas, pasos, consejos, parametros) {
     let recorridas = 0;
     return {
-      tablas, pasos, parametros, fila: [],
+      tablas, pasos, parametros, fila: [], materializadas: new Map(),
       recorre(n, token) {
         recorridas += n;
         if (recorridas > 100000) I.limite(token);
@@ -63,6 +63,7 @@
         const r = s.clase === 'select' ? I.consultar(s, ctx) : I.cambiar(s, ctx);
         respuesta.resultados.push(normalizar({ ...r, sentencia: s.clase }));
       }
+      if (tablas.respaldo) respuesta.consejos.push({ clave: 'transaccionAbierta', datos: [], linea: 1, columna: 1 });
     } catch (err) {
       const clave = err.clave || (err instanceof RangeError ? 'limite' : 'interno');
       const datos = err.datos || [];
@@ -71,7 +72,7 @@
       const mensaje = clave === 'noSoportado' ? sinSoporte : clave === 'limite' ? LIMITE : err.message;
       const posicion = ubicacion(typeof sql === 'string' ? sql : '', err.token);
       respuesta.error = { mensaje, explicacion: traducir('error_' + clave, datos, mensaje), clave, ...posicion };
-      if (clave === 'precision' || clave === 'limite') respuesta.error.mensaje = respuesta.error.explicacion;
+      if (['precision', 'limite', 'recursion'].includes(clave)) respuesta.error.mensaje = respuesta.error.explicacion;
       if (clave === 'agregado') respuesta.consejos.push({ clave: 'agregado', datos, ...ubicacion(sql, err.token) });
     }
     respuesta.marcas = [...(parser?.marcas || [])];
@@ -89,7 +90,7 @@
     return tablas;
   }
   function publicar(tablas, conIdentidades) {
-    return Object.fromEntries([...tablas.values()].map(t => {
+    return Object.fromEntries([...tablas.values()].filter(t => !t.vista).map(t => {
       const columnas = t.columnas.map(({ defecto, predeterminado, ...c }) => ({ ...c }));
       const filas = t.filas.map(f => f.map(v => v.valor));
       const ids = conIdentidades ? { ids: t.filas.map(f => I.identidadFila(f)) } : {};

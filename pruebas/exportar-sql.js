@@ -1,25 +1,34 @@
 'use strict';
 const { existsSync } = require('node:fs');
 const { join } = require('node:path');
-const { casos } = require('./datos-sql');
+const { casos: basicos } = require('./datos-sql');
+const { casos: avanzados } = require('./datos-sql-avanzado');
+const casos = [...basicos, ...avanzados];
 const SQL = require('../js/sql/motor');
 
 function cargarCurso(idioma) {
   require('../js/comun/idioma');
   require('../js/sql/granja');
   require('../js/sql/en/granja');
+  require('../js/sql/granja-avanzada');
   require('../js/sql/lecciones');
   const prefijo = idioma === 'en' ? 'en/' : '';
   require('../js/sql/' + prefijo + 'temas');
   require('../js/sql/' + prefijo + 'temas-seguridad');
+  require('../js/sql/' + prefijo + 'avanzado-temas');
   const datos = CR.Contenido[idioma];
   const pasos = [...datos.sqlTemas, datos.sqlSeguridad].flatMap(tema => tema.pasos);
-  return pasos.flatMap(paso => paso.tipo === 'formulario' ? casosFormulario(paso) : casosPaso(paso, datos));
+  // SQL avanzado trabaja con la granja ampliada, que añade la tabla de trabajadores.
+  const avanzados = datos.sqlAvanzado.flatMap(tema => tema.pasos);
+  return [
+    ...pasos.flatMap(paso => paso.tipo === 'formulario' ? casosFormulario(paso) : casosPaso(paso, datos.sqlGranja)),
+    ...avanzados.flatMap(paso => casosPaso(paso, datos.sqlGranjaAvanzada))
+  ];
 }
 // Las chuletas con ? no tienen zona de parámetros: se comparan con dos valores de ejemplo.
 const EJEMPLO_RESUMEN = ['bina', 'x'];
-function casosPaso(paso, datos) {
-  const bd = paso.bd || datos.sqlGranja;
+function casosPaso(paso, granja) {
+  const bd = paso.bd || granja;
   const base = paso.tipo === 'resumen' && /\?/.test(paso.codigo) ? EJEMPLO_RESUMEN : paso.parametros || [];
   const casos = [{ sql: paso.codigo, id: 'ejemplo', parametros: base }, { sql: paso.solucion, id: 'solucion', parametros: base }];
   if (typeof paso.solucion === 'string')
@@ -57,7 +66,7 @@ function sentencias(sql) {
 function exportar(idioma) {
   const curso = existsSync(join(__dirname, '../js/sql/temas.js')) ? cargarCurso(idioma) : [];
   return [...casos, ...curso].map(c => ({
-    ...c, sentencias: sentencias(c.sql), motor: SQL.crear(c.bd).ejecutar(c.sql, c.parametros)
+    ...c, sentencias: sentencias(c.sql).map(s => c.ordenado ? { ...s, orden: true } : s), motor: SQL.crear(c.bd).ejecutar(c.sql, c.parametros)
   }));
 }
 if (require.main === module) {

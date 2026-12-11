@@ -105,6 +105,7 @@ function abrir(tema, paso) {
   for (const k of ['respuesta', 'ayuda', 'estado', 'salida', 'variables']) $(k).replaceChildren();
   $('archivo').textContent = ficha.archivo || 'script.sh';
   $('argumentos').value = (ficha.args || []).map(a => /^[\w./-]+$/.test(a) ? a : "'" + a.replaceAll("'", "'\\''") + "'").join(' ');
+  $('campo-argumentos').hidden = !ficha.args;
   ajustar(P.estado(id())[campoCodigo] ?? original());
   mostrarFicha();
   const inicial = new S.SFA.SFA(ficha.fs, identidad);

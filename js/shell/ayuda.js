@@ -2,14 +2,15 @@
 'use strict';
 const traducir = typeof module !== 'undefined' ? require('../comun/idioma').t : globalThis.CR.t;
 const Shell = CR.Shell = CR.Shell || {};
-const { ayuda, registrar: R, opciones } = typeof module !== 'undefined' ? require('./comandos/base') : Shell.Base;
+const { ayuda, registrar: R, opciones, disponible } = typeof module !== 'undefined' ? require('./comandos/base') : Shell.Base;
 const noDisponibles = new Set(('sed awk vim vi nano sudo su apt apt-get scp wget top ' +
   'chown tar zip unzip git python python3 emacs more rsync systemctl htop').split(' '));
 const ingles = { mision: 'mission', responder: 'answer', enviar: 'submit' };
 const aliases = { mission: 'mision', answer: 'responder', submit: 'enviar' };
 const canonico = (nombre, idioma) => (nombre === 'submit' || idioma === 'en') && Object.hasOwn(aliases, nombre) ? aliases[nombre] : nombre;
 const nombreVisible = (nombre, idioma) => idioma === 'en' && Object.hasOwn(ingles, nombre) ? ingles[nombre] : nombre;
-const nombres = idioma => Object.keys(ayuda).map(c => nombreVisible(c, idioma)).sort();
+const nombres = (idioma, sesion) => Object.keys(ayuda).filter(c => disponible(c, sesion))
+  .map(c => nombreVisible(c, idioma)).sort();
 const palabras = { nota: 'note', hola: 'hello', nombres: 'names', puntos: 'scores',
   datos: 'data', faro: 'beacon', antes: 'before', despues: 'after', uno: 'one', dos: 'two', fotos: 'photos',
   almacen: 'storeroom', vieja: 'old', otra: 'other', copia: 'copy', secretos: 'secrets', tormenta: 'storm',
@@ -26,11 +27,11 @@ function ficha(nombre, idioma) {
 }
 R('help', traducir("shell.lista_los_comandos_del_simulador"), ['help', 'man ls'], c => {
   opciones(c);
-  for (const nombre of nombres(c.sesion.idioma)) c.out(nombre.padEnd(11) + ficha(nombre, c.sesion.idioma).descripcion + '\n');
+  for (const nombre of nombres(c.sesion.idioma, c.sesion)) c.out(nombre.padEnd(11) + ficha(nombre, c.sesion.idioma).descripcion + '\n');
 });
 R('man', traducir("shell.abre_el_manual_de_un"), ['man ls', 'man grep'], c => {
   const { args } = opciones(c);
-  const manual = ficha(args[0], c.sesion.idioma);
+  const manual = disponible(args[0], c.sesion) ? ficha(args[0], c.sesion.idioma) : undefined;
   if (!manual) return c.error('No manual entry for ' + (args[0] || ''));
   c.out(args[0].toUpperCase() + '\n\n' + manual.descripcion + '\n');
   for (const [op, texto] of Object.entries(manual.opciones)) c.out('  ' + op + '  ' + texto + '\n');
@@ -47,9 +48,9 @@ function distancia(a, b) {
   }
   return fila[b.length];
 }
-function sugerir(palabra, idioma) {
+function sugerir(palabra, idioma, sesion) {
   const texto = traducir[idioma] ?? traducir;
-  const opciones = nombres(idioma).map(c => [c, distancia(palabra, c)]).filter(([c, d]) => {
+  const opciones = nombres(idioma, sesion).map(c => [c, distancia(palabra, c)]).filter(([c, d]) => {
     const longitud = Math.min(c.length, palabra.length);
     return longitud >= 2 && d <= (longitud >= 6 ? 2 : 1);
   }).sort((a, b) => a[1] - b[1] || a[0].length - b[0].length);
@@ -58,13 +59,13 @@ function sugerir(palabra, idioma) {
     return texto("shell.sugerencia", { comando: mejor[0] });
   return texto("shell.usa_help_para_ver_los");
 }
-function explicar(error, idioma) {
+function explicar(error, idioma, sesion) {
   const texto = traducir[idioma] ?? traducir;
   if (error.endsWith(': command not found')) {
-    const palabra = error.replace(/^.*?: line \d+: |^bash: /, '').slice(0, -': command not found'.length);
-    return sugerir(palabra, idioma);
+    const palabra = error.replace(/^.*?: line \d+: |^bash: |^sudo: /, '').slice(0, -': command not found'.length);
+    return sugerir(palabra, idioma, sesion);
   }
-  if (error.includes("[: missing ']'")) return texto("shell.cierra_la_condicion_con_y");
+  if (error.includes("[: missing `]'")) return texto("shell.cierra_la_condicion_con_y");
   if (error.includes('[: too many arguments')) return texto("shell.la_condicion_recibio_palabras_de");
   if (error.includes('unexpected EOF while looking')) return texto("shell.revisa_que_las_comillas_abiertas");
   if (error.includes('unexpected end of file')) return texto("shell.revisa_que_los_bloques_se");

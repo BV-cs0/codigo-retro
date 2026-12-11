@@ -1,8 +1,11 @@
 (function (CR) {
   'use strict';
   const { $, nodo, boton, t, tabla, tablas, mostrar, texto } = CR.VistasSQL;
-  const P = CR.ProgresoSQL, V = CR.ValidarSQL, temas = P.temas();
-  const granja = CR.Idioma.contenido('sqlGranja');
+  // La misma pantalla sirve a SQL básico (sql.html) y a SQL avanzado (sqlavanzado.html),
+  // que es la única página que carga el temario avanzado.
+  const avanzado = Boolean(CR.Idioma.contenido('sqlAvanzado'));
+  const P = avanzado ? CR.ProgresoSQLAvanzado : CR.ProgresoSQL, V = CR.ValidarSQL, temas = P.temas();
+  const granja = CR.Idioma.contenido(avanzado ? 'sqlGranjaAvanzada' : 'sqlGranja');
   const campo = CR.Idioma.actual() === 'es' ? 'codigo' : 'codigoEn';
   let tema, ficha, indice, bd, campos, traza, etapa, pistas;
   const editor = CR.Editor.crear({ entrada: $('codigo'), espejo: $('espejo'), numeros: $('numeros'),
@@ -38,6 +41,16 @@
     botones('traza', true);
     editor.destacar(0);
   }
+  // SQL básico cierra su lista de temas con una tarjeta que lleva a SQL avanzado.
+  function tarjetaAvanzado() {
+    const progreso = CR.ProgresoSQLAvanzado, total = progreso.total();
+    const enlace = Object.assign(nodo('a', ''), { href: 'sqlavanzado.html', className: 'boton cartucho siguiente-curso' });
+    const barra = Object.assign(nodo('progress'), { max: progreso.cantidad, value: total });
+    barra.setAttribute('aria-label', CR.t('curso.progreso_de') + CR.t('sqlav.titulo'));
+    enlace.append(nodo('strong', CR.t('sqlav.continua')), nodo('span', CR.t('sqlav.frase')), barra,
+      nodo('span', t('progreso', { n: total, total: progreso.cantidad })), nodo('small', CR.t('avanzado.aparte')));
+    return enlace;
+  }
   function portada() {
     if (ficha) cerrarTraza();
     botones('indice', false);
@@ -57,7 +70,7 @@
       }
       b.append(nodo('span', t('progreso', { n: hechas, total: tm.pasos.length })));
       return b;
-    }));
+    }), ...(avanzado ? [] : [tarjetaAvanzado()]));
   }
   function restaurarDatos() {
     bd = CR.SQL.crear(inicial());

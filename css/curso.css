@@ -59,6 +59,11 @@
   background: #392c1c;
 }
 .cartucho.dorado strong { color: #ffda79; }
+/* Tarjeta del básico que lleva a Python avanzado, con el azul lavanda de ese curso. */
+.cartucho.siguiente-curso { border-color: #aab4ff; background: #1f2247; }
+.cartucho.siguiente-curso:hover { border-color: #d4d9ff; }
+.cartucho.siguiente-curso strong { color: #aab4ff; }
+.cartucho.siguiente-curso progress { accent-color: #aab4ff; }
 .terminal:has(#entrada-terminal:not([hidden])) #salida::after { content: none; }
 #entrada-terminal:not([hidden]) { display: inline; }
 #entrada {
@@ -82,3 +87,6 @@
 #progreso-temas { list-style: none; padding: 0; margin: 1rem auto; text-align: left; max-width: 890px; }
 #progreso-temas li { background: var(--fondo); padding: .85rem; }
 .acciones-final { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; }
+/* Python avanzado: la misma pantalla que el básico, en azul lavanda. */
+.curso-avanzado { --acento: #aab4ff; }
+.curso-avanzado #puntos .completo { background: #343a78; }

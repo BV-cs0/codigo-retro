@@ -34,7 +34,7 @@ module.exports = prueba => {
     assert.equal(s.ejecutar('echo "$? $nombre"').salida, '130 Ana\n');
   });
   prueba('Bash · set informa de las opciones no admitidas', () => {
-    for (const script of ['set -e', 'set --opcion-inexistente', 'set']) {
+    for (const script of ['set -x', 'set --opcion-inexistente', 'set', 'set -o vi']) {
       const r = Bash.correr(script);
       assert.equal(r.salida, '');
       assert.equal(r.codigo, 2);

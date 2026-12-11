@@ -43,7 +43,7 @@ const datos = [
     ["e","Códigos de salida","$? muestra el código de la última orden. Cero indica éxito. exit termina el script con el código indicado.","false\necho \"$?\"\nexit 1\necho \"No se ejecuta\""],
     ["r","Sumar argumentos","Escribe suma.sh para imprimir la suma de sus dos argumentos.","","# suma.sh\necho \"$(($1 + $2))\"","7\n",{"archivo":"suma.sh","args":["3","4"],"requiere":["aritmetica"],"casos":[{"args":["-2","9"],"salida":"7\n"}]}],
     ["r","Saludar con o sin argumento","Guarda $1 en nombre. Si no hay argumentos, pide el nombre con [ $# -eq 0 ] && read. El lado derecho de && solo se ejecuta si el izquierdo tiene éxito.","nombre=$1\n","nombre=$1\n[ $# -eq 0 ] && read -p \"¿Nombre? \" nombre\necho \"Hola, $nombre\"","Hola, Ana\n",{"args":["Ana"],"requiere":["read"],"casos":[{"args":[],"entradas":["Leo"],"salida":"Hola, Leo\n"}]}],
-    ["s","Chuleta de argumentos","Prueba los parámetros cambiando los argumentos del script.","echo \"$0\"\necho \"$#\"\necho \"$1\"\nprintf \"%s\\n\" \"$@\"\nshift\nexit 0"]
+    ["s","Chuleta de argumentos","Prueba los parámetros cambiando los argumentos del script.","echo \"$0\"\necho \"$#\"\necho \"$1\"\nprintf \"%s\\n\" \"$@\"\nshift\nexit 0",{"args":["informe.txt","3"]}]
   ]],
   ["Condiciones", [
     ["e","Una decisión","[ es una orden. Separa [ y ] del resto con espacios. then inicia el bloque y fi lo cierra.","edad=18\nif [ \"$edad\" -ge 18 ]; then\n  echo \"Acceso permitido\"\nfi"],

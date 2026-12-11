@@ -2,7 +2,33 @@
 'use strict';
 const traducir = typeof module !== 'undefined' ? require('../comun/idioma').t : globalThis.CR.t;
 const palabra = t => t?.partes?.length === 1 && t.partes[0].modo === 'libre' ? t.partes[0].texto : t?.valor;
+const entradas = ['<', '<<', '<<<', '>', '>>', '2>', '2>>'], copias = ['>&2', '1>&2', '2>&1'];
 class Parser extends S.Analizador.Analizador {
+  // Redirecciones detrás de un bloque: done < datos, } > informe, fi 2>&1...
+  redirecciones(nodo) {
+    const lista = [];
+    while (entradas.includes(this.mirar()?.valor) || copias.includes(this.mirar()?.valor)) {
+      const op = this.tomar();
+      if (copias.includes(op.valor)) { lista.push({ operador: op.valor }); continue; }
+      const destino = this.tomar();
+      if (destino?.tipo !== 'palabra') throw new Error(traducir("shell.falta_el_destino_de_la"));
+      lista.push({ operador: op.valor, destino, documento: op.documento, literal: op.literal });
+    }
+    return lista.length ? { ...nodo, redirecciones: lista } : nodo;
+  }
+  tuberia() {
+    if (!this.es('!')) return super.tuberia();
+    const linea = this.tomar().linea;
+    return { tipo: 'negacion', nodo: super.tuberia(), linea };
+  }
+  grupo() {
+    const abre = this.tomar();
+    const cierre = abre.valor === '(' ? ')' : '}';
+    const cuerpo = this.bloque(cierre);
+    if (!cuerpo.pasos.length) throw new Error("syntax error near unexpected token `" + cierre + "'");
+    this.exigir(cierre);
+    return { tipo: cierre === ')' ? 'subshell' : 'grupo', cuerpo, linea: abre.linea };
+  }
   es(...ops) { return ops.includes(palabra(this.mirar())); }
   exigir(...ops) {
     if (!this.mirar()) throw new Error('syntax error: unexpected end of file');
@@ -47,11 +73,6 @@ class Parser extends S.Analizador.Analizador {
     this.exigir('do');
     nodo.cuerpo = this.bloque('done');
     this.exigir('done');
-    if (['<', '<<'].includes(this.mirar()?.valor)) {
-      const op = this.tomar();
-      nodo.entrada = { ...op, destino: this.tomar() };
-      if (nodo.entrada.destino?.tipo !== 'palabra') throw new Error(traducir("shell.falta_el_destino_de_la"));
-    }
     return nodo;
   }
   casos() {
@@ -86,14 +107,18 @@ class Parser extends S.Analizador.Analizador {
     this.exigir('}');
     return { tipo: 'funcion', nombre, cuerpo };
   }
-  comando() {
-    const token = this.mirar();
+  compuesto() {
     if (this.es('if')) return this.ramas();
     if (this.es('for', 'while', 'until')) return this.bucle();
     if (this.es('case')) return this.casos();
+    if (this.es('{', '(')) return this.grupo();
+  }
+  comando() {
+    const token = this.mirar();
+    const bloque = this.compuesto();
+    if (bloque) return this.redirecciones(bloque);
     if (this.es('select')) throw Object.assign(new Error(traducir("shell.select_no_esta_en_este")), { linea: token.linea });
-    if (this.tokens[this.indice + 1]?.valor === '(' && /=$/.test(palabra(token) ?? ''))
-      throw Object.assign(new Error(traducir("shell.los_arrays_no_estan_en")), { linea: token.linea });
+    if (this.tokens[this.indice + 1]?.valor === '(' && /^[A-Za-z_]\w*\+?=$/.test(palabra(token) ?? '')) return this.simple();
     if (this.es('function') || this.tokens[this.indice + 1]?.valor === '(') return this.funcion();
     if (['aritmetica', 'condicion'].includes(token.tipo)) return this.tomar();
     if (this.es('then', 'elif', 'else', 'fi', 'do', 'done', 'esac', '}')) {
@@ -104,7 +129,7 @@ class Parser extends S.Analizador.Analizador {
 }
 function analizar(texto) {
   const tokens = S.Lexico.tokenizar(texto.replace(/\r\n/g, '\n'), true);
-  const excluido = tokens.find(t => ['&', '<<<'].includes(t.valor));
+  const excluido = tokens.find(t => t.valor === '&');
   if (excluido) throw new Error(excluido.valor + traducir("shell.no_esta_en_este_simulador_2"));
   return new Parser(tokens, []).bloque();
 }

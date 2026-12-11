@@ -1,9 +1,13 @@
 (function (CR) {
 'use strict';
 const traducir = typeof module !== 'undefined' ? require('../comun/idioma').t : globalThis.CR.t;
-CR.Idioma.registrar('es', 'bash', CR.CursoBash);
-const temas = CR.Idioma.contenido('bash');
-const { ProgresoBash: P, ValidarBash: V, Shell: S, Sonido } = CR;
+// La misma pantalla sirve a Bash básico (bash.html) y a Bash avanzado (bashavanzado.html),
+// que es la única página que carga el temario avanzado.
+const avanzado = Boolean(CR.TemasBashAvanzado);
+if (!avanzado) CR.Idioma.registrar('es', 'bash', CR.CursoBash);
+const temas = CR.Idioma.contenido(avanzado ? 'bashAvanzado' : 'bash');
+const P = avanzado ? CR.ProgresoBashAvanzado : CR.ProgresoBash;
+const { ValidarBash: V, Shell: S, Sonido } = CR;
 const idioma = CR.Idioma.actual();
 const identidad = S.SFA.identidad(idioma);
 const saludo = idioma === 'en' ? 'hello.sh' : 'saludo.sh';
@@ -11,7 +15,8 @@ const campoCodigo = idioma === 'en' ? 'codigoEn' : 'codigo';
 const $ = id => document.getElementById(id);
 const nodo = (tag, texto = '') => Object.assign(document.createElement(tag), { textContent: texto });
 const boton = (texto, onclick) => Object.assign(nodo('button', texto), { type: 'button', onclick });
-const ordenes = S.Ejecutor.comandos.concat('read', 'printf', 'test', 'exit', 'shift', 'export').map(nombre => ({ nombre }));
+const ordenes = S.Ejecutor.comandos.concat('read', 'printf', 'test', 'exit', 'shift', 'export', 'declare', 'local',
+  'mapfile', 'readarray', 'getopts', 'set', 'trap', 'unset', 'return').map(nombre => ({ nombre }));
 let t, i, ficha, intento, pistas, ejecucion, reloj, mini;
 const id = () => t + ':' + i;
 const controles = ['ejecutar', 'paso', 'restaurar', 'comprobar'];
@@ -27,6 +32,16 @@ function barraTema(tema, hechos) {
   return barra;
 }
 const cuenta = (tema, hechos) => hechos + ' / ' + tema.pasos.length + traducir("curso.pasos");
+// Bash básico cierra su lista de temas con una tarjeta que lleva a Bash avanzado.
+function tarjetaAvanzado() {
+  const progreso = CR.ProgresoBashAvanzado, total = progreso.total();
+  const enlace = Object.assign(nodo('a'), { href: 'bashavanzado.html', className: 'boton cartucho siguiente-curso' });
+  const barra = Object.assign(nodo('progress'), { max: progreso.cantidad, value: total });
+  barra.setAttribute('aria-label', traducir("curso.progreso_de") + traducir("bashav.titulo"));
+  enlace.append(nodo('strong', traducir("bashav.continua")), nodo('span', traducir("bashav.frase")), barra,
+    nodo('span', total + ' / ' + progreso.cantidad + traducir("curso.pasos")), nodo('small', traducir("avanzado.aparte")));
+  return enlace;
+}
 function indice(enfocar = true) {
   parar();
   $('indice').hidden = false;
@@ -38,7 +53,7 @@ function indice(enfocar = true) {
     b.append(nodo('strong', (j + 1) + ' · ' + tema.titulo), nodo('span', tema.frase),
       barraTema(tema, hechos), nodo('span', cuenta(tema, hechos)), nodo('small', traducir("curso.necesitas") + tema.necesita));
     return b;
-  }));
+  }), ...(avanzado ? [] : [tarjetaAvanzado()]));
   if (enfocar) $('continuar').focus();
 }
 const permitido = (tema, paso) => CR.Avance.permitido(paso, j => P.estado(tema + ':' + j).hecho);
@@ -106,13 +121,14 @@ function abrir(tema, paso) {
   $('titulo-paso').textContent = ficha.titulo;
   $('texto').replaceChildren(...ficha.texto.map(introducir));
   for (const k of ['respuesta', 'ayuda', 'estado', 'salida', 'variables']) $(k).replaceChildren();
-  $('archivo').textContent = ficha.archivo || (t === 0 ? saludo : 'script.sh');
+  $('archivo').textContent = ficha.archivo || (t === 0 && !avanzado ? saludo : 'script.sh');
   $('argumentos').value = (ficha.args || []).map(a => /^[\w./-]+$/.test(a) ? a : "'" + a.replaceAll("'", "'\\''") + "'").join(' ');
+  $('campo-argumentos').hidden = !ficha.args;
   ajustar(P.estado(id())[campoCodigo] ?? original());
   mostrarFicha();
   const inicial = new S.SFA.SFA(ficha.fs, identidad);
   mostrarArchivos(inicial.nodos, inicial.nodos);
-  mini = t === 0 && i === 2 ? new S.Ejecutor.Sesion({ fs: { [saludo]: original() }, idioma }) : null;
+  mini = !avanzado && t === 0 && i === 2 ? new S.Ejecutor.Sesion({ fs: { [saludo]: original() }, idioma }) : null;
   $('mini-terminal').hidden = !mini;
   if (mini) $('salida').textContent = traducir("curso.prueba_bash_saludo_sh_saludo");
   if (ficha.tipo === 'resumen') completar();
@@ -128,7 +144,8 @@ function finalCurso() {
   parar();
   $('paso-curso').hidden = true;
   $('final-curso').hidden = false;
-  $('progreso-final').textContent = P.total() + traducir("curso.66_pasos_completados");
+  const pasos = temas.reduce((suma, tema) => suma + tema.pasos.length, 0);
+  $('progreso-final').textContent = P.total() + ' / ' + pasos + traducir("curso.pasos_completados");
   if (document.documentElement.lang === 'en') $('letras-final').width = 198;
   CR.Pixel.texto($('letras-final').getContext('2d'), traducir("curso.final_del_curso"), 3, 3, 2, '#ffe27f');
   $('progreso-temas').replaceChildren(...temas.map((tema, j) => {
@@ -169,7 +186,7 @@ function pintar() {
   mostrarArchivos(antes, sesion.fs.nodos);
   if (paso) $('variables').replaceChildren(...Object.entries(sesion.vars).filter(([, v]) => v !== undefined).map(([k, v]) => {
     const tr = nodo('tr');
-    tr.append(Object.assign(nodo('th', k), { scope: 'row' }), nodo('td', JSON.stringify(v)));
+    tr.append(Object.assign(nodo('th', k), { scope: 'row' }), nodo('td', S.Variables.mostrar(v)));
     return tr;
   }));
 }

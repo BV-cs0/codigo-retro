@@ -45,8 +45,10 @@
     if (paso.salidaEsperada !== undefined && normal(resultado.salida) !== normal(paso.salidaEsperada)) {
       return traducir("curso.tu_programa_imprimio") + lineas(resultado.salida) + traducir("curso.se_esperaba_2") + lineas(paso.salidaEsperada) + '.';
     }
+    const nombresRequisito = { comprension: 'curso.requisito_comprension', class: 'curso.requisito_clase', decorador: 'curso.requisito_decorador' };
     for (const requisito of paso.requiere || []) {
-      if (!Py.contiene(programa.ast, requisito)) return traducir("curso.este_paso_pide_usar") + requisito + '.';
+      const nombre = Object.hasOwn(nombresRequisito, requisito) ? traducir(nombresRequisito[requisito]) : requisito;
+      if (!Py.contiene(programa.ast, requisito)) return traducir("curso.este_paso_pide_usar") + nombre + '.';
     }
     if (partida && !partida.motor.ganado()) return traducir("curso.el_programa_termino_y_el");
     for (const prueba of paso.pruebas || []) {

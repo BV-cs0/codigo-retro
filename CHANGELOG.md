@@ -1,5 +1,14 @@
 # Novedades
 
+## 1.12.0 (2026-12-11)
+
+- Curso nuevo, «Linux desde cero»: 12 temas y 105 pasos en un Ubuntu 24.04 simulado, desde qué es Linux hasta montar un servidor web con nginx. Usa `sudo`, `apt`, `systemctl`, `journalctl`, `ufw` y las cuentas de usuario.
+- Curso nuevo, «Windows desde cero»: 12 temas y 133 pasos en un Windows 11 simulado con PowerShell 5.1. Enseña carpetas, archivos, tuberías, usuarios, UAC, permisos NTFS, el registro, procesos y servicios, el Visor de eventos, el cortafuegos y Defender. Termina con un equipo atacado que hay que investigar y limpiar.
+- Curso nuevo en Ciberseguridad, «El camino a la ciberseguridad»: 13 temas y 132 pasos para leer y contestar, con 44 preguntas, sobre redes, IP, puertos, DNS, criptografía, ataques, defensa, hacking ético y las profesiones.
+- Python, SQL y Bash se dividen en básico y avanzado. Python avanzado tiene 10 temas y 76 pasos, SQL avanzado 11 temas y 88 pasos, y Bash avanzado 11 temas y 100 pasos. Cada avanzado se abre desde la última tarjeta de su básico.
+- Terminal Linux pasa a la sección Aprende.
+- El campo «Argumentos» solo aparece en los pasos que lo usan.
+
 ## 1.11.0 (2026-12-10)
 
 - Curso nuevo en Ciberseguridad, «Primeros pasos», para empezar de cero: 6 temas y 44 pasos en español e inglés.

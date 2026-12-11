@@ -22,3 +22,10 @@
 .portada-sql .escena { background: #253d2b; min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
 .portada-sql .escena canvas { width: min(90%, 100px); }
 
+/* SQL avanzado: la misma pantalla que el básico, en azul cielo. También su tarjeta en el básico. */
+.sql-avanzado { --acento: #8fd3ff; --fondo: #14202b; }
+.sql-avanzado #puntos .completo { background: #24506b; }
+.curso-sql .cartucho.siguiente-curso { border-color: #8fd3ff; background: #16283a; }
+.curso-sql .cartucho.siguiente-curso:hover { border-color: #cdeeff; }
+.curso-sql .cartucho.siguiente-curso strong { color: #8fd3ff; }
+.curso-sql .cartucho.siguiente-curso progress { accent-color: #8fd3ff; }

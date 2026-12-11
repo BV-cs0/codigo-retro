@@ -1,0 +1,32 @@
+/* «Windows desde cero»: los estilos de curso de bash.css con un acento azul y la consola de PowerShell 5.1. */
+.curso-windows { --acento: #7cc4ff; --fondo: #10161f; }
+.curso-windows .bocadillo strong { color: #7cc4ff; }
+.curso-windows .guia canvas { width: 47px; height: 47px; }
+.curso-windows #nix-final { width: 192px; max-width: 100%; image-rendering: pixelated; }
+.curso-windows .editor { height: 180px; }
+.curso-windows .avanzado { display: none; }
+.curso-windows .parametro { color: #c6c6c6; }
+/* La consola azul de Windows PowerShell; los errores salen en rojo sobre negro, como allí. */
+.curso-windows .terminal { background: #012456; color: #eeedf0; max-height: 22rem; }
+.curso-windows .terminal pre { color: #eeedf0; white-space: pre; overflow-wrap: normal; }
+.curso-windows .terminal .eco { color: #eeedf0; }
+.curso-windows .terminal .error { color: #ff6b6b; background: #000; }
+.curso-windows .terminal .aviso { color: #ffff66; background: #000; }
+.curso-windows .terminal .color-black { color: #6a6a6a; }
+.curso-windows .terminal .color-darkblue, .curso-windows .terminal .color-blue { color: #6fa8ff; }
+.curso-windows .terminal .color-darkgreen, .curso-windows .terminal .color-green { color: #5fe37a; }
+.curso-windows .terminal .color-darkcyan, .curso-windows .terminal .color-cyan { color: #61e8f0; }
+.curso-windows .terminal .color-darkred, .curso-windows .terminal .color-red { color: #ff6b6b; }
+.curso-windows .terminal .color-darkmagenta, .curso-windows .terminal .color-magenta { color: #f08cf0; }
+.curso-windows .terminal .color-darkyellow, .curso-windows .terminal .color-yellow { color: #ffff66; }
+.curso-windows .terminal .color-gray, .curso-windows .terminal .color-darkgray { color: #b4b4b4; }
+.curso-windows .terminal .color-white { color: #fff; }
+.tarjeta.portada-windows {
+  --marco: #2d6bb3;
+  --tema: #7cc4ff;
+  --escena: #0f1722;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-windows .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-windows .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }

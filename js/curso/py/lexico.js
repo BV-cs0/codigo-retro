@@ -4,7 +4,7 @@
   const fallo = (tipo, linea, mensaje, original = mensaje) => { throw { tipo, linea, mensaje, original }; };
   const palabra = /^[\p{ID_Start}_][\p{ID_Continue}]*/u;
   const numero = /^(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?/;
-  const simbolo = /^(?:\*\*|\/\/|[=!<>+\-*/]=|[+\-*/%=<>(){}\[\]:,.])/;
+  const simbolo = /^(?:\*\*|\/\/|[=!<>+\-*/]=|[+\-*/%=<>(){}\[\]:,.&|^@])/;
   const cadena = /^(["'])((?:\\.|(?!\1).)*?)\1/;
   function finCampo(texto, inicio, linea) {
     let llaves = 0;

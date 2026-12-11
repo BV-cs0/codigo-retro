@@ -1,0 +1,36 @@
+/* El camino a la ciberseguridad: un curso para leer, en azul cielo, con una sola columna. */
+.curso-camino { --acento: #8fdcff; --fondo: #0d1820; }
+.curso-camino #paso-curso { max-width: 760px; margin-inline: auto; }
+.curso-camino .lectura { display: grid; gap: .8rem; }
+.curso-camino #etiqueta { margin: 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--acento); }
+.curso-camino .guia canvas { flex: 0 0 47px; width: 47px; height: 47px; image-rendering: pixelated; }
+.curso-camino .bocadillo strong { color: var(--acento); }
+.curso-camino .bocadillo p { margin-top: .35rem; }
+/* Los esquemas se dibujan con letras: deben caber en un móvil sin cortar líneas. */
+.curso-camino #esquema {
+  margin: 0; padding: .65rem .8rem; overflow-x: auto;
+  border-left: 3px solid var(--acento); background: #08121a; color: #cdeeff;
+  font: inherit; font-size: .85rem; line-height: 1.45; white-space: pre;
+}
+.curso-camino #opciones { margin-top: 0; }
+.curso-camino #opciones button { padding: .6rem .75rem; }
+.curso-camino #respuesta:empty { display: none; }
+.curso-camino #respuesta { padding: .55rem .65rem; background: var(--fondo); border: 2px solid var(--borde); }
+.curso-camino #repetir { margin-top: .6rem; }
+.curso-camino #puntos .completo { background: #1d4256; }
+.curso-camino #final-curso canvas { margin-inline: auto; }
+.curso-camino #nix-final { width: 96px; height: 96px; image-rendering: pixelated; }
+.curso-camino #aciertos-final { margin-top: .4rem; color: var(--acento); }
+.curso-camino #progreso-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+.curso-camino #progreso-temas li { display: grid; gap: .35rem; }
+.curso-camino #progreso-temas progress { width: 100%; accent-color: var(--acento); }
+.curso-camino #progreso-temas small { color: var(--suave); }
+.tarjeta.portada-camino {
+  --marco: #2f6f8c;
+  --tema: #8fdcff;
+  --escena: #0a1d28;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-camino .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-camino .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }

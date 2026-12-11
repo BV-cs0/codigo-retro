@@ -4,21 +4,27 @@
   const [S, V, I] = typeof module !== 'undefined' ? [require('./sintaxis'), require('./valores'), require('./integradas')] :
     [window.CR.PySintaxis, window.CR.PyValores, window.CR.PyIntegradas];
   const M = typeof module !== 'undefined' ? require('./modulos') : window.CR.PyModulos;
-  const excepciones = 'Exception ValueError TypeError ZeroDivisionError KeyError IndexError NameError RuntimeError EOFError ModuleNotFoundError AttributeError'.split(' ');
+  const [Objetos, Iteradores] = typeof module !== 'undefined' ? [require('./objetos'), require('./iteradores')] :
+    [window.CR.PyObjetos, window.CR.PyIteradores];
+  const excepciones = 'Exception ValueError TypeError ZeroDivisionError KeyError IndexError NameError RuntimeError EOFError ModuleNotFoundError AttributeError StopIteration'.split(' ');
   const nombresDestino = d => d?.tipo === 'nombre' ? [d.nombre] : d?.tipo === 'tupla' ? d.items.flatMap(nombresDestino) : [];
   function locales(cuerpo, nombres = new Set()) {
     for (const s of cuerpo) {
-      if (s.tipo === 'def' || s.tipo === 'except' && s.nombre) nombres.add(s.nombre);
+      if (s.tipo === 'def' || s.tipo === 'class' || s.tipo === 'except' && s.nombre) nombres.add(s.nombre);
       for (const nombre of nombresDestino(s.destino)) nombres.add(nombre);
       if (s.tipo === 'import') for (const { alias } of s.nombres) nombres.add(alias);
-      if (s.cuerpo && s.tipo !== 'def') locales(s.cuerpo, nombres);
+      if (s.cuerpo && s.tipo !== 'def' && s.tipo !== 'class') locales(s.cuerpo, nombres);
       if (s.ramas) locales(s.ramas, nombres);
     }
     return nombres;
   }
+  // Una función con yield en su cuerpo (sin contar las de dentro) es un generador.
+  const generaValores = cuerpo => cuerpo.some(s => s.tipo === 'yield' || s.tipo !== 'def' && s.tipo !== 'class' &&
+    (s.cuerpo && generaValores(s.cuerpo) || s.ramas && generaValores(s.ramas)));
   function contiene(n, requisito) {
     if (!n || typeof n !== 'object') return false;
     if (requisito === 'input' && n.tipo === 'llamada' && n.base.tipo === 'nombre' && n.base.nombre === 'input') return true;
+    if (requisito === 'decorador' && n.decoradores) return true;
     if (requisito === 'parametro' ? n.tipo === 'def' && n.params.length :
       requisito === 'return' ? n.tipo === 'return' && n.expr : n.tipo === requisito) return true;
     return Object.values(n).some(v => contiene(v, requisito));
@@ -27,7 +33,7 @@
     try {
       const texto = V.repr(valor);
       const letras = [...texto];
-      return ['dict', 'tuple'].includes(V.tipo(valor)) && letras.length > 60 ? letras.slice(0, 59).join('') + '…' : texto;
+      return ['dict', 'tuple', 'set', 'objeto'].includes(V.tipo(valor)) && letras.length > 60 ? letras.slice(0, 59).join('') + '…' : texto;
     }
     catch { return '…'; }
   }
@@ -39,6 +45,7 @@
       this.lineas = 0;
       this.longitudLinea = 0;
       this.instrucciones = 0;
+      this.objetos = 0;
       this.integradas = I.crear(texto => this.escribir(texto), opciones.integradas);
       this.modulos = M.crear(opciones.aleatorios);
       this.entradas = opciones.entradas;
@@ -46,6 +53,7 @@
       this.excepciones = [];
       this.integradas.set('input', { tipo: 'integrada', nombre: 'input', entrada: true });
       for (const nombre of excepciones) this.integradas.set(nombre, { tipo: 'clase', nombre, excepcion: true });
+      this.instalarFunciones();
       this.motor = this.iniciar(codigo);
     }
     get marco() { return this.pila.at(-1); }
@@ -65,9 +73,12 @@
       this.ast = S.analizar(codigo);
       yield* this.bloque(this.ast);
     }
-    *marca(linea) {
+    contar(linea) {
       if (++this.instrucciones > 20000) throw { tipo: 'RuntimeError', linea, limite: true,
         mensaje: traducir("curso.tu_programa_no_termina_nunca") };
+    }
+    *marca(linea) {
+      this.contar(linea);
       this.linea = linea;
       yield linea;
     }
@@ -94,10 +105,16 @@
     estado() {
       const { done, value } = this.final;
       const error = this.fallo ? { ...this.fallo, type: this.fallo.tipo } : null;
+      const variables = this.mirar(() => Object.fromEntries([...this.visibles()].map(([k, v]) => [k, visible(v)])));
       return { hecho: done, linea: error?.linea ?? (typeof value === 'number' ? value : this.linea) ?? 0, salida: this.salida,
         esperandoEntrada: Boolean(value?.esperandoEntrada), eco: value?.eco,
-        variables: Object.fromEntries([...this.visibles()].map(([k, v]) => [k, visible(v)])),
-        llamadas: this.pila.map(m => m.etiqueta).reverse(), error };
+        variables, llamadas: this.pila.map(m => m.etiqueta).filter(Boolean).reverse(), error };
+    }
+    // Los paneles enseñan los objetos sin ejecutar su __str__ ni su __repr__.
+    mirar(leer) {
+      this.mirando = true;
+      try { return leer(); }
+      finally { this.mirando = false; }
     }
     visibles() {
       const ambitos = [];
@@ -155,7 +172,15 @@
         case 'constante': return n.valor;
         case 'float': return V.float(n.valor);
         case 'nombre': return this.leer(n.nombre, e);
-        case 'atributo': return I.metodo(yield* this.expr(n.base, e), n.nombre, e);
+        case 'atributo': return this.miembro(yield* this.expr(n.base, e), n.nombre, e);
+        case 'comprension': return yield* this.comprender(n, e);
+        case 'ternario': return V.verdad(yield* this.expr(n.condicion, e)) ? yield* this.expr(n.si, e) : yield* this.expr(n.no, e);
+        case 'lambda': return yield* this.crearFuncion({ nombre: '<lambda>', params: n.params, expresion: n.cuerpo, cuerpo: [], linea: this.linea }, e);
+        case 'conjunto': {
+          const items = [];
+          for (const item of n.items) items.push(yield* this.expr(item, e));
+          return V.conjunto(items, e);
+        }
         case 'llamada': return yield* this.llamar(n, e);
         case 'indice': case 'corte': return yield* this.referencia(n, e);
         case 'binario': return yield* this.operacion(n, e);
@@ -198,7 +223,9 @@
       const args = [], kw = Object.create(null);
       for (const arg of n.args) {
         const v = yield* this.expr(arg.valor, e);
-        if (arg.nombre) {
+        if (arg.estrella) args.push(...I.lista(v, e));
+        else if (arg.doble) repartir(v, kw, e);
+        else if (arg.nombre) {
           if (Object.hasOwn(kw, arg.nombre)) e('SyntaxError', traducir("curso.ese_argumento_aparece_dos_veces"));
           kw[arg.nombre] = v;
         } else {
@@ -234,6 +261,9 @@
     }
     *invocar(f, args, kw, e) {
       if (f?.ordenar) return yield* this.ordenar(f, args, kw, e);
+      if (f?.especial) return yield* f.especial(args, kw, e);
+      if (f?.propia) return yield* this.instanciar(f, args, kw, e);
+      if (f?.tipo === 'metodo') return yield* this.invocar(f.funcion, [f.sujeto, ...args], kw, e);
       if (f?.entrada) return yield* this.entrada(args, kw, e);
       if (f?.excepcion) return crearExcepcion(f.nombre, args, e);
       if (f?.tipo === 'clase' && f.nombre !== 'NoneType') return this.integradas.get(f.nombre)?.fn?.(args, kw, e) ?? null;
@@ -241,10 +271,27 @@
       if (f?.tipo !== 'funcion') e('TypeError', traducir("curso.este_valor_no_es_una"));
       if (this.pila.length > 100) e('RecursionError', traducir("curso.demasiadas_llamadas_una_dentro_de"));
       const valores = this.argumentos(f, args, kw, e);
-      const etiqueta = f.nombre + '(' + [...valores].map(([k, v]) => k + '=' + visible(v)).join(', ') + ')';
-      this.pila.push({ valores, etiqueta, locales: f.locales, padre: f.padre });
-      try { return (yield* this.bloque(f.cuerpo))?.valor ?? null; }
-      finally { this.pila.pop(); }
+      const etiqueta = f.nombre + '(' + this.mirar(() => [...valores].map(([k, v]) => k + '=' + visible(v)).join(', ')) + ')';
+      const marco = { valores, etiqueta, locales: f.locales, padre: f.padre,
+        metodo: f.clase ? { clase: f.clase, sujeto: args[0] } : undefined };
+      if (f.generador) return this.crearGenerador(f.nombre, this.bloque(f.cuerpo), { marco });
+      this.pila.push(marco);
+      try {
+        if (!f.expresion) return (yield* this.bloque(f.cuerpo))?.valor ?? null;
+        return yield* this.expr(f.expresion, (tipo, mensaje, original) => this.error(tipo, f.linea, mensaje, original));
+      } finally { this.pila.pop(); }
+    }
+    *crearFuncion(s, e) {
+      const defectos = new Map();
+      for (const p of s.params) if (p.defecto) defectos.set(p.nombre, yield* this.expr(p.defecto, e));
+      return { ...s, tipo: 'funcion', defectos, locales: locales(s.cuerpo),
+        generador: generaValores(s.cuerpo), padre: this.ambito() };
+    }
+    *decorar(s, valor, e) {
+      const decoradores = [];
+      for (const d of s.decoradores || []) decoradores.push(yield* this.expr(d, e));
+      for (const decorador of decoradores.reverse()) valor = yield* this.invocar(decorador, [valor], {}, e);
+      return valor;
     }
     *entrada(args, kw, e) {
       if (args.length > 1 || Object.keys(kw).length) e('TypeError', traducir("curso.input_admite_un_argumento_posicional"));
@@ -260,16 +307,30 @@
       const invalido = original => e('TypeError', f.nombre + traducir("curso.necesita") + f.params.length +
         (f.params.length === 1 ? traducir("curso.argumento") : traducir("curso.argumentos")) + ' (' + f.params.map(p => p.nombre).join(', ') + traducir("curso.y_le_has_dado") +
         (args.length + Object.keys(kw).length) + '.', original);
-      if (args.length > f.params.length || Object.keys(kw).some(k => !f.params.some(p => p.nombre === k))) invalido();
-      f.params.forEach(({ nombre }, i) => {
-        if (i < args.length && Object.hasOwn(kw, nombre)) invalido();
-        const v = i < args.length ? args[i] : Object.hasOwn(kw, nombre) ? kw[nombre] : f.defectos.get(nombre);
-        valores.set(nombre, v);
-      });
+      const estrella = f.params.find(p => p.estrella);
+      const conNombre = f.params.filter(p => !p.estrella && !p.doble);
+      const posicionales = estrella ? f.params.slice(0, f.params.indexOf(estrella)) : conNombre;
+      const sobrantes = Object.keys(kw).filter(k => !conNombre.some(p => p.nombre === k));
+      const doble = f.params.find(p => p.doble);
+      if (!estrella && args.length > posicionales.length || !doble && sobrantes.length) invalido();
+      for (const p of f.params) {
+        const { nombre } = p;
+        if (p === estrella) valores.set(nombre, V.tupla(args.slice(posicionales.length)));
+        else if (p === doble) {
+          const resto = V.dict();
+          for (const k of sobrantes) V.poner(resto, k, kw[k], e);
+          valores.set(nombre, resto);
+        } else {
+          const i = posicionales.indexOf(p);
+          const porPosicion = i >= 0 && i < args.length;
+          if (porPosicion && Object.hasOwn(kw, nombre)) invalido();
+          valores.set(nombre, porPosicion ? args[i] : Object.hasOwn(kw, nombre) ? kw[nombre] : f.defectos.get(nombre));
+        }
+      }
       const faltantes = [...valores].filter(([, v]) => v === undefined).map(([nombre]) => V.repr(nombre));
       if (faltantes.length) {
         const nombres = faltantes.length === 1 ? faltantes[0] : faltantes.slice(0, -1).join(', ') + ' and ' + faltantes.at(-1);
-        invalido(f.nombre + '() missing ' + faltantes.length + ' required positional argument' +
+        invalido((f.cualificado ?? f.nombre) + '() missing ' + faltantes.length + ' required positional argument' +
           (faltantes.length === 1 ? '' : 's') + ': ' + nombres);
       }
       return valores;
@@ -279,6 +340,7 @@
       let valor, anterior, ref;
       if (op === '=') valor = yield* this.expr(s.expr, e);
       if (d.tipo === 'indice') ref = yield* this.referencia(d, e, true);
+      if (d.tipo === 'atributo') ref = yield* this.atributoDe(d, e);
       if (op !== '=') {
         anterior = ref ? ref.leer() : this.leer(d.nombre, e);
         const otro = yield* this.expr(s.expr, e);
@@ -304,6 +366,7 @@
     *guardar(d, valor, e) {
       if (d.tipo === 'nombre') this.marco.valores.set(d.nombre, valor);
       else if (d.tipo === 'indice') (yield* this.referencia(d, e, true)).poner(valor);
+      else if (d.tipo === 'atributo') (yield* this.atributoDe(d, e)).poner(valor);
       else {
         const it = V.iterable(valor, e);
         const valores = [];
@@ -327,10 +390,11 @@
         }
       } else {
         let primero = true;
-        for (const v of V.iterable(yield* this.expr(s.expr, e), e)) {
+        const siguiente = this.cursor(yield* this.expr(s.expr, e), e);
+        for (let r = yield* siguiente(); !r.hecho; r = yield* siguiente()) {
           if (!primero) yield* this.marca(s.linea);
           primero = false;
-          yield* this.guardar(s.destino, v, e);
+          yield* this.guardar(s.destino, r.valor, e);
           const fin = yield* this.bloque(s.cuerpo);
           if (fin?.tipo === 'return') return fin;
           if (fin?.tipo === 'break') return;
@@ -432,18 +496,23 @@
             else e('SyntaxError', traducir("curso.indica_la_posicion_o_clave"));
             break;
           case 'while': case 'for': resultado = yield* this.bucle(s, e); break;
-          case 'def': {
-            const defectos = new Map();
-            for (const p of s.params) if (p.defecto) defectos.set(p.nombre, yield* this.expr(p.defecto, e));
-            this.marco.valores.set(s.nombre, { ...s, tipo: 'funcion', defectos,
-              locales: locales(s.cuerpo), padre: this.marco === this.pila[0] ? null : this.marco });
-            break;
-          }
+          case 'def': this.marco.valores.set(s.nombre, yield* this.decorar(s, yield* this.crearFuncion(s, e), e)); break;
+          case 'class': this.marco.valores.set(s.nombre, yield* this.decorar(s, yield* this.definirClase(s, e), e)); break;
+          case 'yield': yield { producido: true, valor: s.expr ? yield* this.expr(s.expr, e) : null }; break;
           case 'return': return { tipo: 'return', valor: s.expr ? yield* this.expr(s.expr, e) : null };
           case 'break': case 'continue': return { tipo: s.tipo };
         }
         if (resultado) return resultado;
       }
+    }
+  }
+  // «**datos» al llamar: cada clave del diccionario pasa a ser un argumento con nombre.
+  function repartir(valor, kw, e) {
+    if (valor?.tipo !== 'dict') e('TypeError', traducir("curso.despues_de_dos_estrellas_va"), 'argument after ** must be a mapping');
+    for (const [clave, v] of valor.pares.values()) {
+      if (typeof clave !== 'string') e('TypeError', traducir("curso.despues_de_dos_estrellas_va"), 'keywords must be strings');
+      if (Object.hasOwn(kw, clave)) e('SyntaxError', traducir("curso.ese_argumento_aparece_dos_veces"));
+      kw[clave] = v;
     }
   }
   function cortar(items, inicio, fin, paso, e) {
@@ -472,6 +541,7 @@
     return clase.nombre === 'Exception' || clase.nombre === error.tipo ||
       clase.nombre === 'NameError' && error.tipo === 'UnboundLocalError';
   }
+  Object.assign(Programa.prototype, Objetos, Iteradores);
   const Py = { ejecutar: (codigo, opciones = {}) => new Programa(codigo, opciones), analizar: S.analizar, contiene };
   if (typeof module !== 'undefined') module.exports = Py;
   else (window.CR ||= {}).Py = Py;

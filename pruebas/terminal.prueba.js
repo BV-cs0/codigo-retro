@@ -88,7 +88,11 @@ function probarMotorInteractivo(prueba) {
   });
   prueba('El Faro · ayuda enumera todos los comandos registrados', () => {
     const r = new Sesion().ejecutar('help');
-    assert.deepEqual(r.salida.trimEnd().split('\n').map(l => l.split(/\s+/)[0]), comandos);
+    // Las órdenes del Ubuntu del curso de Linux (apt, systemctl...) no existen en El Faro.
+    const propias = comandos.filter(nombre => !globalThis.CR.Shell.Base.soloSistema.has(nombre));
+    assert.deepEqual(r.salida.trimEnd().split('\n').map(l => l.split(/\s+/)[0]), propias);
+    const linux = new Sesion({ sistema: true }).ejecutar('help');
+    assert.deepEqual(linux.salida.trimEnd().split('\n').map(l => l.split(/\s+/)[0]), comandos);
   });
 }
 

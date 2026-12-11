@@ -2,18 +2,52 @@
 'use strict';
 const traducir = typeof module !== 'undefined' ? require('../comun/idioma').t : globalThis.CR.t;
 const Shell = CR.Shell = CR.Shell || {};
-const operadores = ['&&', '||', '>>', '2>', '|', ';', '<', '>', '&'];
+// Las redirecciones que copian un descriptor (>&2, 2>&1) van antes que > y & para que no se partan.
+const operadores = ['2>&1', '1>&2', '2>>', '>&2', '&&', '||', '>>', '2>', '|', ';', '<', '>', '&'];
+const escapesC = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', v: '\v',
+  '\\': '\\', "'": "'", '"': '"', '?': '?' };
+// $'...' de Bash: comillas simples que entienden \n, \t, \xHH y los demás escapes de C.
+function comillasC(texto, i) {
+  let valor = '';
+  for (let j = i + 2; j < texto.length; j++) {
+    const c = texto[j];
+    if (c === "'") return { valor, fin: j + 1 };
+    if (c !== '\\') { valor += c; continue; }
+    const resto = texto.slice(j + 1);
+    const codigo = resto.match(/^x([0-9a-fA-F]{1,2})/) || resto.match(/^([0-7]{1,3})/);
+    if (codigo) {
+      valor += String.fromCharCode(parseInt(codigo[1], codigo[0][0] === 'x' ? 16 : 8));
+      j += codigo[0].length;
+    } else if (Object.hasOwn(escapesC, resto[0])) { valor += escapesC[resto[0]]; j++; }
+    else valor += '\\';
+  }
+  throw new Error("unexpected EOF while looking for matching `''");
+}
+// Final de ${...}: admite llaves anidadas, comillas y sustituciones dentro.
+function finLlave(texto, i) {
+  let nivel = 1;
+  for (let j = i + 2; j < texto.length; j++) {
+    const c = texto[j];
+    if (c === '\\') { j++; continue; }
+    if (c === "'" || c === '"') {
+      let k = j + 1;
+      while (k < texto.length && texto[k] !== c) k += c === '"' && texto[k] === '\\' ? 2 : 1;
+      j = k;
+      continue;
+    }
+    if (c === '$' && '({'.includes(texto[j + 1])) { j = sustitucion(texto, j) - 1; continue; }
+    if (c === '{') nivel++;
+    else if (c === '}' && !--nivel) return j + 1;
+  }
+  throw new Error(traducir("shell.expansion_sin_cerrar"));
+}
 function sustitucion(texto, i) {
   if (texto[i] === '`') {
     const fin = texto.indexOf('`', i + 1);
     if (fin < 0) throw new Error(traducir("shell.sustitucion_sin_cerrar"));
     return fin + 1;
   }
-  if (texto.startsWith('${', i)) {
-    const fin = texto.indexOf('}', i + 2);
-    if (fin < 0) throw new Error(traducir("shell.expansion_sin_cerrar"));
-    return fin + 1;
-  }
+  if (texto.startsWith('${', i)) return finLlave(texto, i);
   if (!texto.startsWith('$(', i)) return i;
   let nivel = 1, comilla = '';
   for (let j = i + 2; j < texto.length; j++) {
@@ -133,9 +167,16 @@ class Tokenizador {
       return;
     }
     if (this.compuesto()) return;
-    const op = this.signos.find(s => this.texto.startsWith(s, this.i) && (s !== '2>' || !this.partes.length));
+    const op = this.signos.find(s => this.texto.startsWith(s, this.i) && (!/^\d/.test(s) || !this.partes.length));
     if (op) { this.operador(op); this.i += op.length; return; }
-    if (this.script && /^\$['"!$-]/.test(this.texto.slice(this.i, this.i + 2)))
+    if (this.script && this.texto.startsWith("$'", this.i)) {
+      if (!this.partes.length) this.inicioPalabra = this.i;
+      const { valor, fin } = comillasC(this.texto, this.i);
+      this.mover(fin);
+      this.agregar(valor, 'literal');
+      return;
+    }
+    if (this.script && /^\$["!$-]/.test(this.texto.slice(this.i, this.i + 2)))
       throw Object.assign(new Error(traducir("shell.expansion_fuera_del_subconjunto_admitido")), { linea: this.numero });
     if (!this.partes.length) this.inicioPalabra = this.i;
     const fin = sustitucion(this.texto, this.i);

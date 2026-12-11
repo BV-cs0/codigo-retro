@@ -1,26 +1,46 @@
 (function (CR) {
 'use strict';
-// Pantalla de Defensa SOC. Otro curso con consola puede usarla definiendo antes CR.CursoPantalla.
+// Pantalla de Defensa SOC. Otro curso con consola puede usarla definiendo antes CR.CursoPantalla;
+// si trae su propio motor (Windows desde cero usa PowerShell), lo usa en lugar de Bash.
 const curso = CR.CursoPantalla ?? { id: 'socciber', temas: CR.CursoSocCiber, progreso: CR.ProgresoSocCiber };
 CR.Idioma.registrar('es', curso.id, curso.temas);
 const temas = CR.Idioma.contenido(curso.id);
-const { ValidarBash: V, Shell: S, Sonido } = CR;
+const { Sonido } = CR;
 const P = curso.progreso;
 const idioma = CR.Idioma.actual();
-const identidad = S.SFA.identidad(idioma);
 const traducir = CR.t;
+// Un motor sabe ejecutar el código, comprobar los retos y enseñar los archivos de su sistema.
+function motorBash() {
+  const S = CR.Shell, identidad = S.SFA.identidad(idioma);
+  return {
+    lenguaje: 'bash', validar: CR.ValidarBash, casa: identidad.home, separador: '/', pasoAPaso: true,
+    virtuales: new Set(['/', '/home', identidad.home, '/dev', '/dev/null']),
+    ordenes: S.Ejecutor.comandos.concat('read', 'printf', 'test', 'exit', 'shift', 'export').map(nombre => ({ nombre })),
+    archivo: ficha => ficha.archivo || 'script.sh',
+    inicial: ficha => (ficha.sistema ? new S.Ejecutor.Sesion({ fs: ficha.fs, cwd: ficha.cwd, idioma, procesos: ficha.procesos,
+      sistema: ficha.sistema }).fs : new S.SFA.SFA(ficha.fs, identidad)).nodos,
+    preparar: (codigo, opciones) => S.Bash.preparar(codigo, opciones),
+    nodos: sesion => sesion.fs.nodos,
+    esCarpeta: nodo => Boolean(nodo.carpeta),
+    variables: sesion => Object.entries(sesion.vars).filter(([, v]) => v !== undefined).map(([k, v]) => [k, JSON.stringify(v)]),
+    fallo: resultado => resultado.error || resultado.codigo !== 0,
+    cierre: resultado => traducir("curso.salio_con_codigo") + resultado.codigo + ']\n',
+    eco: true
+  };
+}
+const motor = curso.motor ?? motorBash();
+const V = motor.validar;
 const campoCodigo = idioma === 'en' ? 'codigoEn' : 'codigo';
 const $ = id => document.getElementById(id);
 const nodo = (tag, texto = '') => Object.assign(document.createElement(tag), { textContent: texto });
 const boton = (texto, onclick) => Object.assign(nodo('button', texto), { type: 'button', onclick });
-const ordenes = S.Ejecutor.comandos.concat('read', 'printf', 'test', 'exit', 'shift', 'export').map(nombre => ({ nombre }));
 const totalPasos = temas.reduce((n, tema) => n + tema.pasos.length, 0);
 let t, i, ficha, intento, pistas, ejecucion, reloj;
 const id = () => t + ':' + i;
-const controles = ['ejecutar', 'paso', 'restaurar', 'comprobar'];
+const controles = ['ejecutar', 'paso', 'restaurar', 'comprobar'].filter(k => k !== 'paso' || motor.pasoAPaso);
 const editor = CR.Editor.crear({ entrada: $('codigo'), espejo: $('espejo'), numeros: $('numeros'),
   contador: $('contador'), error: $('error') }, codigo => P.guardar(id(), { [campoCodigo]: codigo }));
-const ajustar = texto => editor.configurar({ lenguaje: 'bash', ordenes }, texto);
+const ajustar = texto => editor.configurar({ lenguaje: motor.lenguaje, ordenes: motor.ordenes }, texto);
 const esReto = () => ['reto', 'arregla'].includes(ficha.tipo);
 const original = () => ficha.codigo === 'anterior' ?
   P.estado(t + ':' + (i - 1))[campoCodigo] ?? ficha.anterior : ficha.codigo;
@@ -106,12 +126,13 @@ function abrir(tema, paso) {
   $('titulo-paso').textContent = ficha.titulo;
   $('texto').replaceChildren(...ficha.texto.map(introducir));
   for (const k of ['respuesta', 'ayuda', 'estado', 'salida', 'variables']) $(k).replaceChildren();
-  $('archivo').textContent = ficha.archivo || 'script.sh';
+  $('archivo').textContent = motor.archivo(ficha);
   $('argumentos').value = (ficha.args || []).map(a => /^[\w./-]+$/.test(a) ? a : "'" + a.replaceAll("'", "'\\''") + "'").join(' ');
+  $('campo-argumentos').hidden = !ficha.args;
   ajustar(P.estado(id())[campoCodigo] ?? original());
   mostrarFicha();
-  const inicial = new S.SFA.SFA(ficha.fs, identidad);
-  mostrarArchivos(inicial.nodos, inicial.nodos);
+  const inicial = motor.inicial(ficha);
+  mostrarArchivos(inicial, inicial);
   if (ficha.tipo === 'resumen') completar();
   else progreso();
   $('titulo-paso').focus();
@@ -136,16 +157,24 @@ function finalCurso() {
   }));
   $('titulo-final').focus();
 }
+// curso.archivos(ruta, cambio, nodo, nodos) elige qué se ve (Linux y Windows esconden el resto del sistema);
+// lo que se ve fuera de la carpeta personal lleva su ruta completa.
 function mostrarArchivos(antes, despues) {
-  const base = identidad.home + '/';
-  const virtuales = new Set(['/', '/home', identidad.home, '/dev', '/dev/null']);
-  const rutas = [...new Set([...antes.keys(), ...despues.keys()])].sort().filter(r => !virtuales.has(r));
+  const { separador } = motor, base = motor.casa + separador;
+  const cambio = ruta => {
+    const a = antes.get(ruta), d = despues.get(ruta);
+    return !a ? 'nuevo' : !d ? 'borrado' : JSON.stringify(a) !== JSON.stringify(d) ? 'modificado' : '';
+  };
+  const rutas = [...new Set([...antes.keys(), ...despues.keys()])].sort()
+    .filter(r => !motor.virtuales.has(r) && (!curso.archivos || curso.archivos(r, cambio(r), despues.get(r) ?? antes.get(r), despues)));
   $('archivos').replaceChildren(...rutas.map(ruta => {
     const a = antes.get(ruta), d = despues.get(ruta);
-    const nombre = ruta.startsWith(base) ? ruta.slice(base.length) : ruta.slice(1);
-    const li = nodo('li', S.SFA.nombre(nombre) + ((d || a).carpeta ? '/' : ''));
-    li.style.paddingInlineStart = nombre.split('/').length - 1 + 'em';
-    li.className = !a ? 'nuevo' : !d ? 'borrado' : JSON.stringify(a) !== JSON.stringify(d) ? 'modificado' : '';
+    const propia = ruta.startsWith(base);
+    const nombre = propia ? ruta.slice(base.length) : ruta.slice(1);
+    const completa = curso.archivos && !propia;
+    const li = nodo('li', (completa ? ruta : nombre.slice(nombre.lastIndexOf(separador) + 1)) + (motor.esCarpeta(d || a) ? separador : ''));
+    li.style.paddingInlineStart = (completa ? 0 : nombre.split(separador).length - 1) + 'em';
+    li.className = cambio(ruta);
     if (li.className) li.append(' · ' + (idioma === 'en' ? traducir('bash.archivo_' + li.className) : li.className));
     li.title = ruta;
     return li;
@@ -163,10 +192,10 @@ function pintar() {
   const { sesion, resultado, offset, antes, paso } = ejecucion;
   salida(resultado.eventos.slice(offset));
   ejecucion.offset = resultado.eventos.length;
-  mostrarArchivos(antes, sesion.fs.nodos);
-  if (paso) $('variables').replaceChildren(...Object.entries(sesion.vars).filter(([, v]) => v !== undefined).map(([k, v]) => {
+  mostrarArchivos(antes, motor.nodos(sesion));
+  if (paso) $('variables').replaceChildren(...motor.variables(sesion).map(([k, v]) => {
     const tr = nodo('tr');
-    tr.append(Object.assign(nodo('th', k), { scope: 'row' }), nodo('td', JSON.stringify(v)));
+    tr.append(Object.assign(nodo('th', k), { scope: 'row' }), nodo('td', v));
     return tr;
   }));
 }
@@ -180,11 +209,17 @@ function parar() {
   $('entrada-terminal').hidden = true;
 }
 function avanzar(entrada) {
-  const r = ejecucion.iterador.next(entrada);
+  let r;
+  try { r = ejecucion.iterador.next(entrada); } catch (e) {
+    parar();
+    $('estado').textContent = e.message;
+    Sonido.tocar('choque');
+    return;
+  }
   pintar();
   if (r.done) {
-    const fallo = ejecucion.resultado.error || ejecucion.resultado.codigo !== 0;
-    salida([{ texto: traducir("curso.salio_con_codigo") + ejecucion.resultado.codigo + ']\n' }]);
+    const fallo = motor.fallo(ejecucion.resultado);
+    if (motor.cierre) salida([{ texto: motor.cierre(ejecucion.resultado) }]);
     parar();
     if (ficha.tipo === 'explica') completar(fallo ? 'choque' : undefined);
     else if (fallo && ficha.tipo !== 'predice') Sonido.tocar('choque');
@@ -208,7 +243,7 @@ function ejecutar(paso = false, predice = false) {
   $('estado').textContent = '';
   try {
     const args = V.leerArgumentos($('argumentos').value);
-    ejecucion = S.Bash.preparar(editor.texto(), { ...ficha, archivo: $('archivo').textContent, args,
+    ejecucion = motor.preparar(editor.texto(), { ...ficha, archivo: $('archivo').textContent, args,
       entradas: predice ? ficha.entradas || [] : undefined, interactiva: !predice,
       paso: paso || (!predice && Number($('velocidad').value) > 0) });
   } catch (e) {
@@ -258,7 +293,8 @@ $('pista').onclick = () => {
 $('entrada-terminal').onsubmit = e => {
   e.preventDefault();
   const valor = $('entrada').value;
-  salida([{ texto: $('prompt').textContent + ($('entrada').type === 'password' ? '' : valor) + '\n' }]);
+  // PowerShell vuelve a ejecutar el script con la respuesta y ya escribe él la pregunta.
+  if (motor.eco) salida([{ texto: $('prompt').textContent + ($('entrada').type === 'password' ? '' : valor) + '\n' }]);
   $('entrada-terminal').hidden = true;
   avanzar(valor);
 };
@@ -268,7 +304,8 @@ $('sonido').onclick = () => {
   CR.Sonido.activar();
   sonido();
 };
-CR.Nix.animar($('nix'), $('nix-final'));
+if (curso.guia) curso.guia($('nix'), $('nix-final'));
+else CR.Nix.animar($('nix'), $('nix-final'));
 sonido();
 indice(false);
 })(globalThis.CR);

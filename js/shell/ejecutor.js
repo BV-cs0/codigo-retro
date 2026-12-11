@@ -10,6 +10,8 @@ if (typeof module !== 'undefined') {
     require('./comandos/' + nombre);
   require('./hashes');
   require('./comandos/atalaya');
+  require('./comandos/sistema');
+  require('./comandos/sistema-servicios');
   require('./ayuda');
 }
 const { SFA, identidad, rutaAbsoluta } = Shell.SFA;
@@ -55,7 +57,7 @@ function contexto(sesion, nombre, args, entrada, captura, resultado) {
     error: (texto, codigo = 1, explicacion) => {
       agregar(resultado, 'error', texto + '\n');
       if (explicacion !== false) {
-        const guia = explicacion || Shell.Ayuda.explicar(texto, sesion.idioma);
+        const guia = explicacion || Shell.Ayuda.explicar(texto, sesion.idioma, sesion);
         resultado.guia.push(guia);
         resultado.eventos.push({ texto: guia + '\n', estilo: 'guia' });
       }
@@ -69,26 +71,35 @@ function contexto(sesion, nombre, args, entrada, captura, resultado) {
     preguntar: (texto, continuar, oculta = false) => { resultado.pendiente = { texto, continuar, oculta }; }
   };
 }
-function redirigir(nodo, sesion, c, flujo) {
-  for (const { operador, destino, documento, literal } of nodo.redirecciones) {
-    if (operador === '<<') {
-      c.entrada = literal ? documento : Shell.Expansion.expandirDocumento(documento, sesion);
-      c.entradaRedirigida = true;
-      continue;
-    }
+// Abre las redirecciones en orden. flujo.salida y flujo.error dicen adónde va cada descriptor:
+// 'salida' o 'error' de la terminal, o { ruta } de un archivo. Así > f 2>&1 y 2>&1 > f no son lo mismo.
+function abrir(redirecciones, sesion) {
+  const flujo = { salida: 'salida', error: 'error' };
+  let entrada;
+  for (const { operador, destino, documento, literal } of redirecciones) {
+    if (operador === '>&2' || operador === '1>&2') { flujo.salida = flujo.error; continue; }
+    if (operador === '2>&1') { flujo.error = flujo.salida; continue; }
+    if (operador === '<<') { entrada = literal ? documento : Shell.Expansion.expandirDocumento(documento, sesion); continue; }
+    if (operador === '<<<') { entrada = expandir(destino, sesion, true)[0] + '\n'; continue; }
     const rutas = expandir(destino, sesion);
     if (rutas.length !== 1) throw new Error('bash: ambiguous redirect');
     const nombre = rutas[0];
-    const ruta = c.ruta(nombre);
+    const ruta = sesion.ruta(nombre, false);
     try {
-      if (operador === '<') { c.entrada = sesion.fs.leer(ruta); c.entradaRedirigida = true; }
+      if (operador === '<') entrada = sesion.fs.leer(ruta);
       else {
-        sesion.fs.escribir(ruta, '', operador === '>>');
-        flujo[operador === '2>' ? 'error' : 'salida'] = ruta;
-        c.captura = Boolean(flujo.salida) || c.captura;
+        sesion.fs.escribir(ruta, '', operador.endsWith('>>'));
+        flujo[operador.startsWith('2') ? 'error' : 'salida'] = { ruta };
       }
     } catch (e) { throw new Error('bash: ' + nombre + ': ' + e.message); }
   }
+  return { flujo, entrada };
+}
+function redirigir(nodo, sesion, c, flujo) {
+  const abierto = abrir(nodo.redirecciones, sesion);
+  Object.assign(flujo, abierto.flujo);
+  if (abierto.entrada !== undefined) { c.entrada = abierto.entrada; c.entradaRedirigida = true; }
+  c.captura = typeof flujo.salida === 'object' || c.captura;
 }
 function vaciar(resultado) {
   for (const clave of ['salida', 'error']) {
@@ -98,17 +109,26 @@ function vaciar(resultado) {
   for (const clave of ['segmentos', 'guia', 'eventos']) resultado[clave] = [];
 }
 function volcar(resultado, destino, flujo, c) {
-  for (const clave of ['salida', 'error']) {
-    if (!flujo[clave] || !resultado[clave]) continue;
-    try { c.fs.escribir(flujo[clave], resultado[clave], true); }
-    catch (e) { c.error(c.nombre + ": write error: " + e.message); delete flujo.error; }
+  const archivos = new Map();
+  const salidaDe = estilo => (estilo === 'error' ? flujo.error : flujo.salida) ?? (estilo === 'error' ? 'error' : 'salida');
+  for (const { texto, estilo } of resultado.eventos) {
+    const fd = estilo === 'limpiar' || estilo === 'guia' ? null : salidaDe(estilo);
+    if (typeof fd === 'object' && fd) archivos.set(fd.ruta, (archivos.get(fd.ruta) ?? '') + texto);
+  }
+  for (const [ruta, texto] of archivos) {
+    try { c.fs.escribir(ruta, texto, true); }
+    catch (e) { agregar(destino, 'error', (c.nombre || 'bash') + ': write error: ' + e.message + '\n'); }
   }
   for (const evento of resultado.eventos) {
     const { texto, estilo } = evento;
-    if (estilo === 'error' || estilo === 'guia') {
-      if (!flujo.error) transferir(destino, { eventos: [evento], codigo: resultado.codigo });
-    } else if (estilo === 'limpiar') destino.eventos.push(evento);
-    else if (!flujo.salida) agregar(destino, 'salida', texto, estilo);
+    if (estilo === 'limpiar') { destino.eventos.push(evento); continue; }
+    if (estilo === 'guia') {
+      if (typeof salidaDe('error') === 'string') transferir(destino, { eventos: [evento], codigo: resultado.codigo });
+      continue;
+    }
+    const fd = salidaDe(estilo);
+    if (fd === 'salida') agregar(destino, 'salida', texto, estilo === 'error' ? '' : estilo);
+    else if (fd === 'error') agregar(destino, 'error', texto);
   }
   destino.codigo = resultado.codigo;
   vaciar(resultado);
@@ -116,8 +136,12 @@ function volcar(resultado, destino, flujo, c) {
 function invocar(c) {
   const nombre = c.nombre;
   if (!nombre) return;
-  const sudoAntiguo = nombre === 'sudo' && !c.sesion.reto && (!c.sesion.terminalBash || !c.args.length);
-  const comando = sudoAntiguo ? undefined : comandos[Shell.Ayuda.canonico(nombre, c.sesion.idioma)];
+  // En el curso de Linux, un programa sin instalar (tree, cowsay) avisa como Ubuntu.
+  if (c.sesion.sistema && Shell.Sistema.falta(c)) return;
+  const sudoAntiguo = nombre === 'sudo' && !c.sesion.reto && !c.sesion.sistema &&
+    (!c.sesion.terminalBash || !c.args.length);
+  const comando = sudoAntiguo || !Shell.Base.disponible(nombre, c.sesion) ? undefined :
+    comandos[Shell.Ayuda.canonico(nombre, c.sesion.idioma)];
   const encontrado = !nombre.includes('/') ? Shell.Entorno?.buscar(c.sesion, nombre) : null;
   if (encontrado && !encontrado.virtual && !Shell.Entorno.integradas.has(nombre))
     c.script = { archivo: encontrado.ruta, args: c.args, directo: true };
@@ -202,11 +226,12 @@ function* ejecutarIntegrada(integrada, volcar) {
     }
   } finally { if (!paso.done) integrada.return(); }
 }
-function restaurarVariables(sesion, vars, argsPrevios) {
-  if (sesion.vars === vars) return;
-  if (sesion.args !== argsPrevios)
-    for (let i = 1; i <= 9; i++) vars[i] = sesion.vars[i];
-  sesion.vars = vars;
+// VAR=valor orden: la asignación solo dura lo que dura la orden. Lo demás que cambie (read, cd...) se queda.
+function restaurarVariables(sesion, previas) {
+  for (const [nombre, valor] of previas) {
+    if (valor === undefined) delete sesion.vars[nombre];
+    else sesion.vars[nombre] = valor;
+  }
 }
 function expandirAlias(nodo, sesion) {
   const vistos = new Set();
@@ -224,9 +249,10 @@ function expandirAlias(nodo, sesion) {
   }
   return { palabras, alias: vistos.values().next().value };
 }
+const declaraciones = new Set(['local', 'export', 'declare', 'typeset', 'readonly']);
 function expandirArgumento(palabra, sesion, declaracion) {
   const [primera, ...resto] = palabra.partes;
-  const asignacion = declaracion && primera.modo === 'libre' && /^[A-Za-z_]\w*=/.exec(primera.texto);
+  const asignacion = declaracion && primera.modo === 'libre' && /^[A-Za-z_]\w*(?:\[[^\]]*\])?\+?=/.exec(primera.texto);
   if (!asignacion) return expandir(palabra, sesion);
   const prefijo = asignacion[0];
   const partes = [{ ...primera, texto: primera.texto.slice(prefijo.length) }, ...resto];
@@ -246,26 +272,40 @@ function* simple(nodo, sesion, destino, entrada, captura, profundidad) {
   const cwd = sesion.cwd;
   sesion.codigoSustitucion = undefined;
   const { palabras, alias } = expandirAlias(nodo, sesion);
-  const declaracion = ['local', 'export'].includes(palabras[0]?.partes[0]?.texto);
-  const argumentos = palabras.flatMap((p, i) => expandirArgumento(p, sesion, declaracion && i > 0));
+  const declaracion = declaraciones.has(palabras[0]?.partes[0]?.texto);
+  // declare m=( ... ): el array viaja aparte, junto a la posición de su argumento.
+  const compuestos = new Map();
+  const argumentos = [];
+  // Algunos errores al expandir (set -u con un array vacío) solo hacen fallar esta orden.
+  let fallo;
+  for (const [i, p] of palabras.entries()) {
+    try {
+      if (p.arreglo && declaracion && i > 0) {
+        compuestos.set(argumentos.length - 1, p.arreglo);
+        argumentos.push(p.partes[0].texto);
+      } else argumentos.push(...expandirArgumento(p, sesion, declaracion && i > 0));
+    } catch (e) {
+      if (!e.orden) throw e;
+      fallo = e;
+      break;
+    }
+  }
   const nombre = argumentos.shift();
   const c = contexto(sesion, nombre, argumentos, entrada, captura, resultado);
   c.resultado = resultado;
-  c.linea = nodo.linea;
+  c.linea = nodo.linea && nodo.linea + (sesion.desfaseLinea ?? 0);
   c.palabras = palabras;
+  c.compuestos = compuestos;
   const flujo = {};
   c.volcar = () => volcar(resultado, destino, flujo, c);
-  const vars = sesion.vars;
-  const argsPrevios = sesion.args;
   const temporal = nombre && nodo.asignaciones.length;
   const exportadas = sesion.exportadas;
-  if (temporal) {
-    sesion.vars = Object.assign(Object.create(null), vars);
-    sesion.exportadas = new Set([...exportadas, ...nodo.asignaciones.map(a => a.nombre)]);
-  }
+  const previas = temporal ? nodo.asignaciones.map(a => [a.nombre, sesion.vars[a.nombre]]) : [];
+  if (temporal) sesion.exportadas = new Set([...exportadas, ...nodo.asignaciones.map(a => a.nombre)]);
   try {
+    if (fallo) throw fallo;
     redirigir(nodo, sesion, c, flujo);
-    for (const { nombre, partes } of nodo.asignaciones) sesion.vars[nombre] = expandir({ partes }, sesion, true)[0] || '';
+    for (const asignacion of nodo.asignaciones) Shell.Variables.asignar(asignacion, sesion);
     const integrado = sesion.dialecto?.invocar?.(c, destino, profundidad);
     if (integrado) yield* ejecutarIntegrada(integrado, c.volcar);
     else invocar(c);
@@ -273,14 +313,17 @@ function* simple(nodo, sesion, destino, entrada, captura, profundidad) {
     if (c.script) yield* ejecutarScript(c, profundidad);
     yield* continuarPreguntas(resultado, c.volcar);
   } catch (e) {
-    if (e.control) {
+    if (e.control || e.fatal || e.descartar) {
       c.volcar();
       throw e;
     }
-    c.error(e.message, e.message.startsWith('bash: ') ? 1 : 2);
+    // En un script, Bash pone delante el archivo y la línea: script.sh: line 4: datos.txt: No such file...
+    const enScript = sesion.archivoBash && !sesion.terminalBash && e.message.startsWith('bash: ');
+    c.error(enScript ? sesion.archivoBash + ': line ' + (c.linea || 1) + ': ' + e.message.slice(6) : e.message,
+      e.codigo ?? (e.message.startsWith('bash: ') ? 1 : 2));
   } finally {
     if (temporal) {
-      restaurarVariables(sesion, vars, argsPrevios);
+      restaurarVariables(sesion, previas);
       sesion.exportadas = exportadas;
     }
   }
@@ -293,23 +336,49 @@ function* simple(nodo, sesion, destino, entrada, captura, profundidad) {
 const ejecutores = {
   simple,
   *lista(nodo, sesion, destino, entrada, captura, profundidad) {
-    for (const { enlace, nodo: paso } of nodo.pasos) {
+    let descartada;
+    for (const [i, { enlace, nodo: paso }] of nodo.pasos.entries()) {
       if ((enlace === '&&' && sesion.codigo) || (enlace === '||' && !sesion.codigo)) continue;
-      yield* ejecutarNodo(paso, sesion, destino, entrada, captura, profundidad);
+      // Con set -e, una orden que falla corta el script, salvo si va antes de && o ||.
+      const vigilada = !['&&', '||'].includes(nodo.pasos[i + 1]?.enlace) && paso.tipo !== 'negacion';
+      if (!vigilada) sesion.sinErrexit = (sesion.sinErrexit ?? 0) + 1;
+      if (nodo.superior && paso.linea && paso.linea === descartada) continue;
+      let ahora = false;
+      try { yield* ejecutarNodo(paso, sesion, destino, entrada, captura, profundidad); }
+      catch (e) {
+        // Un error de cálculo descarta la orden de primer nivel y lo que siga en su misma línea.
+        if (!nodo.superior || !e.descartar) throw e;
+        sesion.dialecto?.avisar?.(sesion, destino, e);
+        destino.codigo = e.codigo;
+        descartada = paso.linea;
+        ahora = true;
+      }
+      finally { if (!vigilada) sesion.sinErrexit--; }
       sesion.codigo = destino.codigo;
+      // Una orden descartada por un error de cálculo no activa set -e.
+      if (vigilada && !ahora && destino.codigo && sesion.opciones?.errexit && !sesion.sinErrexit)
+        throw Object.assign(new Error('exit'), { control: 'exit', codigo: destino.codigo });
     }
   },
   *tuberia(nodo, sesion, destino, entrada, captura, profundidad) {
+    let fallo = 0;
     for (const [i, etapa] of nodo.etapas.entries()) {
       const ultimo = i === nodo.etapas.length - 1;
       const hijo = sesion.subsesion();
       sesion.dialecto?.tuberia?.(hijo, entrada, i);
       const temporal = salida();
-      yield* ejecutarNodo(etapa, hijo, temporal, entrada, !ultimo || captura, profundidad);
+      // Cada etapa es una subshell: un exit dentro solo termina esa etapa.
+      try { yield* ejecutarNodo(etapa, hijo, temporal, entrada, !ultimo || captura, profundidad); }
+      catch (e) {
+        if (e.control !== 'exit') throw e;
+        temporal.codigo = e.codigo;
+      }
       transferir(destino, temporal, !ultimo);
+      if (temporal.codigo) fallo = temporal.codigo;
       if (hijo.aviso) sesion.aviso = hijo.aviso;
       entrada = temporal.salida;
     }
+    if (sesion.opciones?.pipefail) destino.codigo = fallo;
   }
 };
 function* ejecutarNodo(nodo, sesion, destino, entrada, captura, profundidad) {
@@ -321,22 +390,30 @@ function* ejecutarNodo(nodo, sesion, destino, entrada, captura, profundidad) {
 }
 class Sesion {
   constructor({ fs = {}, cwd, idioma, mision = null, captura = false, dialecto = null,
-    entorno = {}, procesos = [], remoto, red = mision?.red, reto, cuenta } = {}) {
+    entorno = {}, procesos = [], remoto, red = mision?.red, reto, cuenta, sistema } = {}) {
     this.idioma = idioma ?? CR.Idioma.actual();
     this.identidad = cuenta ?? identidad(this.idioma);
     this.reto = reto;
     this.entrega = { correcta: false };
+    // Curso de Linux: un Ubuntu simulado con usuarios, paquetes, servicios y registros.
+    const ubuntu = sistema && Shell.Sistema;
+    if (ubuntu) {
+      this.identidad = { ...this.identidad, grupos: Shell.Sistema.gruposIniciales(this.identidad) };
+      fs = { ...Shell.Sistema.archivos(this.identidad, this.idioma), ...fs };
+      procesos = Shell.Sistema.procesos(this.identidad, procesos, sistema);
+    }
     const { home, usuario, maquina } = this.identidad;
     this.fs = new SFA(red ? { '/etc/hosts': Shell.Red.red(this.idioma).archivo, ...fs } : fs,
       this.identidad);
     this.cwd = rutaAbsoluta(cwd ?? home, home, home);
     this.vars = Object.assign(Object.create(null), { HOME: home, USER: usuario, PWD: this.cwd });
     if (idioma === 'en' || cuenta) this.vars.HOSTNAME = maquina;
-    if (Shell.Entorno) this.vars.PATH = Shell.Entorno.PATH;
+    if (Shell.Entorno) this.vars.PATH = ubuntu ? Shell.Sistema.PATH : Shell.Entorno.PATH;
     Object.assign(this.vars, entorno);
     this.exportadas = new Set([...Object.keys(this.vars), 'OLDPWD']);
     this.aliases = new Map();
     this.procesos = new Map(procesos.map(p => [p.pid, { ...p }]));
+    if (ubuntu) this.sistema = Shell.Sistema.crear(sistema, this);
     this.configRemota = remoto;
     this.leidosRemotos = new Set();
     this.historial = [];
@@ -409,7 +486,8 @@ class Sesion {
     this.codigo = 130;
   }
 }
-Shell.Ejecutor = { Sesion, comandos: Object.keys(comandos).sort(), ejecutarNodo, salida, agregar, transferir, contexto };
+Shell.Ejecutor = { Sesion, comandos: Object.keys(comandos).sort(), ejecutarNodo, salida, agregar, transferir, contexto,
+  abrir, volcar, invocar };
 if (typeof module !== 'undefined') require('./bash');
 if (typeof module !== 'undefined') module.exports = CR.Shell.Ejecutor;
 })(globalThis.CR = globalThis.CR || {});

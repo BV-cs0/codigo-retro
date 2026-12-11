@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-t="camino.titulo_pagina">El camino a la ciberseguridad — Código Retro</title>
+  <link rel="stylesheet" href="css/estilo.css?v=1.12.0">
+  <link rel="stylesheet" href="css/curso.css?v=1.12.0">
+  <link rel="stylesheet" href="css/camino.css?v=1.12.0">
+</head>
+<body class="curso curso-camino">
+  <header class="barra">
+    <h1 data-t="camino.titulo">El camino a la ciberseguridad</h1>
+    <nav aria-label="Navegación del curso" data-t-aria="bash.navegacion_del_curso">
+      <a class="boton" href="index.html" data-t="apoya.menu_principal">← Menú principal</a>
+      <button id="temas" hidden data-t="bash.ver_temas">Ver temas</button>
+      <button id="sonido" data-t="bash.silenciar">Silenciar</button>
+
+    <div class="selector-idioma" role="group" aria-label="Idioma" data-t-aria="idioma.selector">
+      <button type="button" data-idioma="es" aria-pressed="true" aria-label="Español" data-t-aria="idioma.es">ES</button>
+      <span aria-hidden="true">|</span>
+      <button type="button" data-idioma="en" aria-pressed="false" aria-label="Inglés" data-t-aria="idioma.en">EN</button>
+    </div>
+    </nav>
+  </header>
+  <main class="contenedor">
+    <section id="indice">
+      <div class="cabecera-partida">
+        <h2 data-t="bash.aprende_paso_a_paso">Aprende paso a paso</h2>
+        <button id="continuar" class="primario" data-t="bash.continuar_donde_lo_deje">Continuar donde lo dejé</button>
+      </div>
+      <div id="cartuchos"></div>
+    </section>
+    <section id="paso-curso" hidden>
+      <p id="posicion"></p>
+      <h2 id="titulo-paso" tabindex="-1"></h2>
+      <section class="panel lectura" aria-labelledby="titulo-paso">
+        <p id="etiqueta"></p>
+        <div class="guia">
+          <canvas id="nix" width="16" height="16" role="img" aria-label="Nix" data-t-aria="ciberinicio.nix"></canvas>
+          <div class="bocadillo"><strong data-t="ciberinicio.nix">Nix · tu guía</strong><div id="texto"></div></div>
+        </div>
+        <pre id="esquema" hidden></pre>
+        <div id="prueba" hidden>
+          <div id="opciones" role="group" aria-labelledby="titulo-paso"></div>
+          <p id="respuesta" role="status"></p>
+          <button id="repetir" type="button" hidden data-t="camino.otra_vez">↺ Responder otra vez</button>
+        </div>
+      </section>
+      <nav class="navegacion" aria-label="Pasos del tema" data-t-aria="bash.pasos_del_tema">
+        <button id="anterior" data-t="bash.anterior">← Anterior</button>
+        <div id="puntos"></div>
+        <button id="siguiente" class="primario" data-t="bash.siguiente">Siguiente →</button>
+      </nav>
+    </section>
+    <section id="final-curso" class="panel" hidden aria-labelledby="titulo-final">
+      <canvas id="nix-final" width="16" height="16" role="img" aria-label="Nix celebrando" data-t-aria="ciberinicio.nix"></canvas>
+      <h2 id="titulo-final" tabindex="-1"><canvas id="letras-final" width="184" height="20" role="img" aria-label="Final del curso" data-t-aria="bash.final_del_curso" data-t="bash.final_del_curso">Final del curso</canvas></h2>
+      <p id="progreso-final"></p>
+      <p id="aciertos-final"></p>
+      <ul id="progreso-temas" class="progreso-temas"></ul>
+      <div class="acciones-final">
+        <button id="volver-temas" data-t="bash.volver_a_los_temas">Volver a los temas</button>
+        <a class="boton primario" href="ciberinicio.html" data-t="camino.seguir">Sigue con Primeros pasos</a>
+        <a class="boton" href="retos.html" data-t="ciberbash.ir_a_atalaya">Ir a Operación Atalaya</a>
+      </div>
+    </section>
+  </main>
+  <script src="js/idiomas/es.js?v=1.12.0"></script>
+  <script src="js/idiomas/en.js?v=1.12.0"></script>
+  <script src="js/comun/idioma.js?v=1.12.0"></script>
+  <script src="js/comun/pixel.js?v=1.12.0"></script>
+  <script src="js/comun/progreso.js?v=1.12.0"></script>
+  <script src="js/comun/sonido.js?v=1.12.0"></script>
+  <script src="js/comun/avance.js?v=1.12.0"></script>
+  <script src="js/atalaya/nix.js?v=1.12.0"></script>
+  <script src="js/curso/camino.js?v=1.12.0"></script>
+  <script src="js/curso/camino-temas.js?v=1.12.0"></script>
+  <script src="js/curso/en/camino-temas.js?v=1.12.0"></script>
+  <script src="js/curso/camino-progreso.js?v=1.12.0"></script>
+  <script src="js/curso/camino-pantalla.js?v=1.12.0"></script>
+</body>
+</html>

@@ -8,6 +8,9 @@ const integradas = new Set(('alias cd echo exit export history pwd type unalias 
 const binarios = new Set(('ls cat head tail wc grep sort uniq cut tr find mkdir rmdir rm touch cp mv diff chmod file tree less bash env printenv which ps pgrep killall ln readlink du df hostname ip ping curl ssh whoami date clear base64 xxd md5sum sha256sum').split(' '));
 const PATH = '/usr/local/bin:/usr/bin:/bin';
 function buscar(sesion, nombre) {
+  // En el curso de Linux, el sistema dice dónde está cada programa y si está instalado.
+  const propia = sesion.sistema ? CR.Shell.Sistema.ruta(sesion, nombre) : undefined;
+  if (propia !== undefined) return propia ? { ruta: propia, virtual: true } : undefined;
   for (const carpeta of (sesion.vars.PATH === undefined ? [] : sesion.vars.PATH.split(':'))) {
     const ruta = sesion.ruta((carpeta ? carpeta + '/' : '') + nombre, false);
     try {
@@ -52,7 +55,22 @@ R('export', ['export PATH="$HOME/bin:$PATH"'], c => {
   }
 });
 R('unset', ['unset NAME'], c => {
-  for (const k of c.args) {
+  const args = c.args.slice();
+  const funciones = args[0] === '-f';
+  if (args[0] === '-f' || args[0] === '-v') args.shift();
+  const V = CR.Shell.Variables;
+  for (const k of args) {
+    if (funciones) { c.sesion.funciones?.delete(k); continue; }
+    // unset 'lista[1]': quita un elemento sin mover los demás.
+    const elemento = V && k.match(/^([A-Za-z_]\w*)\[(.+)\]$/s);
+    if (elemento) {
+      const actual = c.sesion.vars[elemento[1]];
+      if (actual === undefined) continue;
+      const arreglo = V.deTexto(actual);
+      const clave = V.clave(arreglo, [{ modo: 'literal', texto: elemento[2] }], c.sesion);
+      c.sesion.vars[elemento[1]] = V.con(arreglo, clave, undefined);
+      continue;
+    }
     if (!variable.test(k)) c.invalido(k);
     delete c.sesion.vars[k];
     c.sesion.exportadas.delete(k);

@@ -19,7 +19,8 @@ R('ps', ['ps', 'ps aux', 'ps -ef'], c => {
     p => ancho(p.pid, 7) + ' pts/0    00:00:00 ' + p.command.split(' ')[0]));
   else c.invalido(modo);
 }, { 'aux': CR.t('faro2.psAux'), '-ef': CR.t('faro2.psEf') });
-const nombre = p => p.command.split(' ')[0].split('/').pop();
+// «nginx: master process» se llama nginx, sin los dos puntos.
+const nombre = p => p.command.split(' ')[0].split('/').pop().replace(/:$/, '');
 R('pgrep', ['pgrep -l bash', 'pgrep bash'], c => {
   const args = c.args.slice();
   const listar = args[0] === '-l' && args.shift();
@@ -34,6 +35,8 @@ function terminar(c, p, fuerte, prefijo) {
   const user = c.sesion.identidad.usuario;
   if (user !== 'root' && user !== p.user) return c.error(prefijo + 'Operation not permitted');
   if (fuerte || !p.resiste) c.sesion.procesos.delete(p.pid);
+  // En el Ubuntu del curso de Linux, systemd se entera al momento si era el proceso de un servicio.
+  if (c.sesion.sistema) CR.Shell.Sistema.revisar(c.sesion, fuerte ? 'KILL' : 'TERM');
 }
 R('kill', ['kill 120', 'kill -9 120', 'kill -l'], c => {
   if (c.args.join(' ') === '-l') {

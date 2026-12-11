@@ -33,7 +33,8 @@ module.exports = prueba => {
     assert.deepEqual(select('SELECT nombre FROM t WHERE nombre=?', ["' OR '1'='1"]).resultados[0].filas, []);
   });
   prueba('SQL avisa de tipos y órdenes fuera del alcance del simulador', () => {
-    for (const sql of ['ALTER TABLE t RENAME TO z', 'CREATE VIEW v AS SELECT * FROM t', 'SELECT DATE()']) {
+    for (const sql of ['ALTER TABLE t RENAME TO z', 'SAVEPOINT a', "SELECT date('now', 'localtime')",
+      'SELECT n FROM t RIGHT JOIN u ON 1', 'SELECT SUM(n) OVER w FROM t WINDOW w AS ()']) {
       assert.equal(select(sql).error.clave, 'noSoportado');
     }
     assert.equal(select('SELECT 9007199254740993').error.clave, 'precision');

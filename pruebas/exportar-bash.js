@@ -1,6 +1,6 @@
 'use strict';
 const motor = require('./datos-bash');
-const { Bash, CursoBash, CursoBashEn, EjerciciosBash, ValidarBash } = require('./contenido-bash');
+const { Bash, CursoBash, CursoBashEn, BashAvanzado, BashAvanzadoEn, EjerciciosBash, ValidarBash } = require('./contenido-bash');
 const { identidad, rutaAbsoluta } = globalThis.CR.Shell.SFA;
 function exportar({ id, fs = {}, cwd, idioma, archivo, script, args = [], entradas = [], salida, codigo }) {
   const { home } = identidad(idioma);
@@ -14,7 +14,8 @@ function* contenido(idioma) {
   const ingles = idioma === 'en';
   const ejercicios = ingles ? require('../js/ejercicios/en/bash-retos') : EjerciciosBash;
   const curso = ingles ? CursoBashEn : CursoBash;
-  const fichas = curso.flatMap((t, i) => t.pasos.map((p, j) => ['curso-' + (i + 1) + '-' + (j + 1), p]));
+  const numerar = (temas, prefijo) => temas.flatMap((t, i) => t.pasos.map((p, j) => [prefijo + (i + 1) + '-' + (j + 1), p]));
+  const fichas = [...numerar(curso, 'curso-'), ...numerar(ingles ? BashAvanzadoEn : BashAvanzado, 'avanzado-')];
   for (const [id, ficha] of fichas.concat(ejercicios.map(e => ['taller-' + e.id, e]))) {
     const script = ficha.solucion ?? ficha.codigo;
     if (ficha.sinExportar || /\bdate\b/.test(script)) continue;

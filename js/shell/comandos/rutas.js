@@ -141,7 +141,8 @@ R('chmod', traducir("shell.cambia_los_permisos_de_un_archivo"), ['chmod 600 secr
     const nodo = c.fs.obtener(r);
     const usuario = c.sesion.identidad.usuario;
     if (nodo.dueno !== usuario && usuario !== 'root') S.fallo('Operation not permitted');
-    nodo.permisos = cambiarModo(modo, nodo.permisos, nodo.carpeta);
+    // Un nodo nuevo, no el mismo cambiado: así el panel de archivos ve que se modificó.
+    c.fs.poner(c.fs.resolver(r), { ...nodo, permisos: cambiarModo(modo, nodo.permisos, nodo.carpeta) });
   });
 }, { '755': traducir("shell.modo_numerico"), 'u+x': traducir("shell.da_ejecucion_al_dueno"), 'go-w': traducir("shell.quita_escritura_al_grupo_y"), 'a+r': traducir("shell.da_lectura_a_todos") });
 Shell.Rutas = { cambiarModo };

@@ -1,0 +1,17 @@
+/* «Linux desde cero»: los estilos de curso de bash.css con un acento naranja propio. */
+.curso-linux { --acento: #ffb66b; --fondo: #1a1612; }
+.curso-linux .bocadillo strong { color: #ffb66b; }
+.curso-linux .guia canvas { width: 47px; height: 47px; }
+.curso-linux #nix-final { width: 192px; max-width: 100%; image-rendering: pixelated; }
+/* Las órdenes son cortas: un editor más bajo deja a la vista el botón de ejecutar. */
+.curso-linux .editor { height: 180px; }
+.curso-linux .avanzado { display: none; }
+.tarjeta.portada-linux {
+  --marco: #a35a2b;
+  --tema: #ffb66b;
+  --escena: #1d1611;
+  display: grid;
+  grid-template-columns: minmax(6rem, 22%) minmax(0, 1fr);
+}
+.portada-linux .escena { min-height: 110px; border: 0; border-right: 3px solid var(--marco); }
+.portada-linux .escena canvas { width: min(96%, 120px); image-rendering: pixelated; }

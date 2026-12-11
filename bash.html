@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-t="bash.scripting_con_bash_codigo_retro">Scripting con Bash — Código Retro</title>
-  <link rel="stylesheet" href="css/estilo.css?v=1.11.0">
-  <link rel="stylesheet" href="css/curso.css?v=1.11.0">
-  <link rel="stylesheet" href="css/bash.css?v=1.11.0">
+  <title data-t="bash.scripting_con_bash_codigo_retro">Bash básico — Código Retro</title>
+  <link rel="stylesheet" href="css/estilo.css?v=1.12.0">
+  <link rel="stylesheet" href="css/curso.css?v=1.12.0">
+  <link rel="stylesheet" href="css/bash.css?v=1.12.0">
 </head>
 <body class="curso curso-bash">
   <header class="barra">
-    <h1 data-t="bash.scripting_con_bash">Scripting con Bash</h1>
+    <h1 data-t="bash.scripting_con_bash">Bash básico</h1>
     <nav aria-label="Navegación del curso" data-t-aria="bash.navegacion_del_curso">
       <a class="boton" href="index.html" data-t="apoya.menu_principal">← Menú principal</a>
       <button id="temas" hidden data-t="bash.ver_temas">Ver temas</button>
@@ -49,7 +49,7 @@
           </div>
         </section>
         <section id="zona-editor" class="panel">
-          <label class="argumentos"><span data-t="bash.argumentos">Argumentos:</span> <input id="argumentos" autocomplete="off" spellcheck="false"></label>
+          <label class="argumentos" id="campo-argumentos"><span data-t="bash.argumentos">Argumentos:</span> <input id="argumentos" autocomplete="off" spellcheck="false"></label>
           <div class="cabecera-editor"><label for="codigo" id="archivo"></label><span id="contador"></span></div>
           <div class="editor">
             <div id="numeros" aria-hidden="true"></div>
@@ -108,47 +108,50 @@
       </div>
     </section>
   </main>
-  <script src="js/idiomas/es.js?v=1.11.0"></script>
-  <script src="js/idiomas/en.js?v=1.11.0"></script>
-  <script src="js/idiomas/faro.js?v=1.11.0"></script>
-  <script src="js/comun/idioma.js?v=1.11.0"></script>
-  <script src="js/comun/pixel.js?v=1.11.0"></script>
-  <script src="js/comun/progreso.js?v=1.11.0"></script>
-  <script src="js/comun/sonido.js?v=1.11.0"></script>
-  <script src="js/comun/python.js?v=1.11.0"></script>
-  <script src="js/comun/editor.js?v=1.11.0"></script>
-  <script src="js/comun/avance.js?v=1.11.0"></script>
-  <script src="js/terminal/sprites.js?v=1.11.0"></script>
-  <script src="js/shell/sfa.js?v=1.11.0"></script>
-  <script src="js/shell/lexico.js?v=1.11.0"></script>
-  <script src="js/shell/analizador.js?v=1.11.0"></script>
-  <script src="js/shell/aritmetica.js?v=1.11.0"></script>
-  <script src="js/shell/expansion.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/base.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/rutas.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/listado.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/texto.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/buscar.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/diff.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/sesion.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/entorno.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/procesos.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/espacio.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/red.js?v=1.11.0"></script>
-  <script src="js/shell/hashes.js?v=1.11.0"></script>
-  <script src="js/shell/comandos/atalaya.js?v=1.11.0"></script>
-  <script src="js/shell/ayuda.js?v=1.11.0"></script>
-  <script src="js/shell/ejecutor.js?v=1.11.0"></script>
-  <script src="js/shell/bash-sintaxis.js?v=1.11.0"></script>
-  <script src="js/shell/bash-integradas.js?v=1.11.0"></script>
-  <script src="js/shell/bash.js?v=1.11.0"></script>
-  <script src="js/curso/bash-temas.js?v=1.11.0"></script>
-  <script src="js/curso/bash-proyecto.js?v=1.11.0"></script>
-  <script src="js/curso/en/bash-temas.js?v=1.11.0"></script>
-  <script src="js/curso/en/bash-proyecto.js?v=1.11.0"></script>
-  <script src="js/curso/bash-progreso.js?v=1.11.0"></script>
-  <script src="js/curso/bash-validar.js?v=1.11.0"></script>
-  <script src="js/comun/shebang.js?v=1.11.0"></script>
-  <script src="js/curso/bash-pantalla.js?v=1.11.0"></script>
+  <script src="js/idiomas/es.js?v=1.12.0"></script>
+  <script src="js/idiomas/en.js?v=1.12.0"></script>
+  <script src="js/idiomas/faro.js?v=1.12.0"></script>
+  <script src="js/comun/idioma.js?v=1.12.0"></script>
+  <script src="js/comun/pixel.js?v=1.12.0"></script>
+  <script src="js/comun/progreso.js?v=1.12.0"></script>
+  <script src="js/comun/sonido.js?v=1.12.0"></script>
+  <script src="js/comun/python.js?v=1.12.0"></script>
+  <script src="js/comun/editor.js?v=1.12.0"></script>
+  <script src="js/comun/avance.js?v=1.12.0"></script>
+  <script src="js/terminal/sprites.js?v=1.12.0"></script>
+  <script src="js/shell/sfa.js?v=1.12.0"></script>
+  <script src="js/shell/lexico.js?v=1.12.0"></script>
+  <script src="js/shell/analizador.js?v=1.12.0"></script>
+  <script src="js/shell/aritmetica.js?v=1.12.0"></script>
+  <script src="js/shell/variables.js?v=1.12.0"></script>
+  <script src="js/shell/expansion.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/base.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/rutas.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/listado.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/texto.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/buscar.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/diff.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/sesion.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/entorno.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/procesos.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/espacio.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/red.js?v=1.12.0"></script>
+  <script src="js/shell/hashes.js?v=1.12.0"></script>
+  <script src="js/shell/comandos/atalaya.js?v=1.12.0"></script>
+  <script src="js/shell/ayuda.js?v=1.12.0"></script>
+  <script src="js/shell/ejecutor.js?v=1.12.0"></script>
+  <script src="js/shell/bash-sintaxis.js?v=1.12.0"></script>
+  <script src="js/shell/bash-integradas.js?v=1.12.0"></script>
+  <script src="js/shell/printf.js?v=1.12.0"></script>
+  <script src="js/shell/bash-avanzadas.js?v=1.12.0"></script>
+  <script src="js/shell/bash.js?v=1.12.0"></script>
+  <script src="js/curso/bash-temas.js?v=1.12.0"></script>
+  <script src="js/curso/bash-proyecto.js?v=1.12.0"></script>
+  <script src="js/curso/en/bash-temas.js?v=1.12.0"></script>
+  <script src="js/curso/en/bash-proyecto.js?v=1.12.0"></script>
+  <script src="js/curso/bash-progreso.js?v=1.12.0"></script>
+  <script src="js/curso/bash-validar.js?v=1.12.0"></script>
+  <script src="js/comun/shebang.js?v=1.12.0"></script>
+  <script src="js/curso/bash-pantalla.js?v=1.12.0"></script>
 </body>
 </html>

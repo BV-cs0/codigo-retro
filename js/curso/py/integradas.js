@@ -96,7 +96,7 @@
       if (Array.isArray(x)) return x.length;
       if (x?.tipo === 'range') return x.longitud;
       if (x?.tipo === 'tuple') return x.items.length;
-      if (x?.tipo === 'dict' || x?.base?.tipo === 'dict') return (x.base || x).pares.size;
+      if (x?.tipo === 'dict' || x?.tipo === 'set' || x?.base?.tipo === 'dict') return (x.base || x).pares.size;
       e('TypeError', traducir("curso.este_valor_no_tiene_longitud"));
     }],
     str: [0, 1, ([x = ''], e) => V.str(x, e)],
@@ -112,9 +112,12 @@
     min: [1, Infinity, (a, e) => extremo(a, e, -1)],
     sum: [1, 2, sumar],
     round: [1, 2, redondear],
-    type: [1, 1, ([x]) => x?.tipo === 'excepcion' ?
-      { tipo: 'clase', nombre: x.error.tipo, excepcion: true } : { tipo: 'clase', nombre: V.tipo(x) }],
+    type: [1, 1, ([x]) => x?.tipo === 'excepcion' ? { tipo: 'clase', nombre: x.error.tipo, excepcion: true } :
+      x?.tipo === 'objeto' ? x.clase : { tipo: 'clase', nombre: x?.tipo === 'generador' ? x.clase : V.tipo(x) }],
     list: [0, 1, ([x = []], e) => lista(x, e)],
+    tuple: [0, 1, ([x = []], e) => V.tupla(lista(x, e))],
+    set: [0, 1, ([x = []], e) => V.conjunto(lista(x, e), e)],
+    dict: [0, 0, () => V.dict()],
     ord: [1, 1, ([x], e) => {
       if (typeof x !== 'string' || [...x].length !== 1) e('TypeError', traducir("curso.ord_necesita_un_solo_caracter"));
       return x.codePointAt(0);
@@ -251,6 +254,18 @@
     get: [1, 2, (x, [k, d = null], e) => V.obtener(x, k, e, d)],
     pop: [1, 2, (x, [k, d], e) => V.obtener(x, k, e, d, true)]
   };
+  const otro = (x, e) => V.conjunto(lista(x, e), e);
+  const metodosConjunto = {
+    add: [1, 1, (x, [v], e) => { x.pares.set(V.clave(v, e), v); V.limite([...x.pares], e); return null; }],
+    remove: [1, 1, (x, [v], e) => {
+      if (!x.pares.delete(V.clave(v, e))) e('KeyError', traducir("curso.no_se_encontro_ese_valor"), V.repr(v));
+      return null;
+    }],
+    discard: [1, 1, (x, [v], e) => { x.pares.delete(V.clave(v, e)); return null; }],
+    union: [1, 1, (x, [y], e) => V.operar('|', x, otro(y, e), e)],
+    intersection: [1, 1, (x, [y], e) => V.operar('&', x, otro(y, e), e)],
+    difference: [1, 1, (x, [y], e) => V.operar('-', x, otro(y, e), e)]
+  };
   const metodosTexto = {
     isupper: [0, 0, x => /\p{Uppercase}/u.test(x) && !/[\p{Lowercase}\p{Lt}]/u.test(x)],
     upper: [0, 0, x => x.toUpperCase()],
@@ -309,7 +324,8 @@
   function metodo(base, nombre, error) {
     if (Array.isArray(base) && nombre === 'sort') return { tipo: 'integrada', nombre, ordenar: true, base };
     if (base?.tipo === 'modulo' && base.attrs.has(nombre)) return base.attrs.get(nombre);
-    const metodos = Array.isArray(base) ? metodosLista : typeof base === 'string' ? metodosTexto : base?.tipo === 'dict' ? metodosDict : {};
+    const metodos = Array.isArray(base) ? metodosLista : typeof base === 'string' ? metodosTexto :
+      base?.tipo === 'dict' ? metodosDict : base?.tipo === 'set' ? metodosConjunto : {};
     if (!Object.hasOwn(metodos, nombre)) error('AttributeError', traducir("curso.este_valor_no_tiene_el") + nombre + '.' + cercana(nombre, Object.keys(metodos)));
     const [min, max, fn] = metodos[nombre];
     return { tipo: 'integrada', nombre, fn: (args, kw, e) => {

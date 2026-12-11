@@ -4,8 +4,11 @@
   const { fallo, palabra, numero, tokens, leer } = typeof module !== 'undefined' ? require('./lexico') : window.CR.PyLexico;
   const reservada = /^(if|elif|else|and|or|not|in|while|for|break|continue|return|def|pass|True|False|None|as|assert|async|await|class|del|except|finally|from|global|import|is|lambda|nonlocal|raise|try|with|yield)$/;
 
+  // Las comparaciones valen 4. Por encima van |, ^, &, las sumas, los productos y las potencias.
   const precedencia = { or: 1, and: 2, '==': 4, '!=': 4, '<': 4, '>': 4, '<=': 4, '>=': 4, in: 4,
-    'not in': 4, '+': 5, '-': 5, '*': 6, '/': 6, '//': 6, '%': 6, '**': 8 };
+    'not in': 4, is: 4, 'is not': 4, '|': 5, '^': 6, '&': 7, '+': 8, '-': 8, '*': 9, '/': 9, '//': 9, '%': 9, '**': 11 };
+  const dobles = { not: 'in', is: 'not' };
+  const SIGNO = 10;
   const nodo = (tipo, partes = {}) => ({ tipo, ...partes });
   const decodificar = s => s.replace(/\\([nt\\'"])/g, (_, c) => ({ n: '\n', t: '\t' })[c] || c);
   class Expresiones {
@@ -59,23 +62,94 @@
         return nodo(flotante ? 'float' : 'int', { valor: flotante ? Number(s) : s });
       }
       if (s === 'True' || s === 'False' || s === 'None') return nodo('constante', { valor: { True: true, False: false, None: null }[s] });
-      if (s === '(') {
-        const expr = this.ver() === ')' ? nodo('tupla', { items: [] }) : this.secuencia([')']);
-        this.pedir(')');
-        return expr;
+      if (s === '(') return this.parentesis();
+      if (s === '[') return this.corchetes();
+      if (s === '{') return this.llaves();
+      if (s === 'lambda') {
+        const params = this.parametros(':');
+        return nodo('lambda', { params, cuerpo: this.expr() });
       }
-      if (s === '[') return nodo('lista', { items: this.items(']', () => this.expr()) });
-      if (s === '{') return nodo('dict', { items: this.items('}', () => {
+      if (['+', '-', 'not'].includes(s)) return nodo('unario', { op: s, expr: this.expr(s === 'not' ? 4 : SIGNO) });
+      if (palabra.test(s) && !reservada.test(s)) return nodo('nombre', { nombre: s });
+      this.error(traducir("curso.se_esperaba_una_expresion"));
+    }
+    // Lo que sigue a un «for» dentro de (), [] o {}.
+    comprension(clase, partes) {
+      const clausulas = [];
+      while (this.ver() === 'for' || clausulas.length && this.ver() === 'if') {
+        if (this.tomar().valor === 'if') clausulas.push({ tipo: 'if', expr: this.expr(1) });
+        else {
+          const destino = this.secuencia(['in'], () => this.expr(5));
+          if (!asignable(destino)) this.error(traducir("curso.no_puedes_asignar_un_valor"));
+          this.pedir('in');
+          clausulas.push({ tipo: 'for', destino, expr: this.expr(1) });
+        }
+      }
+      return nodo('comprension', { clase, ...partes, clausulas });
+    }
+    cerrar(fin, expr) {
+      this.pedir(fin);
+      return expr;
+    }
+    parentesis() {
+      if (this.aceptar(')')) return nodo('tupla', { items: [] });
+      const primero = this.expr();
+      if (this.ver() === 'for') return this.cerrar(')', this.comprension('generador', { elemento: primero }));
+      let leido = false;
+      return this.cerrar(')', this.secuencia([')'], () => {
+        if (leido) return this.expr();
+        leido = true;
+        return primero;
+      }));
+    }
+    resto(primero, fin, leer) {
+      if (!this.aceptar(',')) return this.cerrar(fin, [primero]);
+      return [primero, ...this.items(fin, leer)];
+    }
+    corchetes() {
+      if (this.aceptar(']')) return nodo('lista', { items: [] });
+      const primero = this.expr();
+      if (this.ver() === 'for') return this.cerrar(']', this.comprension('lista', { elemento: primero }));
+      return nodo('lista', { items: this.resto(primero, ']', () => this.expr()) });
+    }
+    llaves() {
+      if (this.aceptar('}')) return nodo('dict', { items: [] });
+      const primero = this.expr();
+      if (!this.aceptar(':')) {
+        if (this.ver() === 'for') return this.cerrar('}', this.comprension('conjunto', { elemento: primero }));
+        return nodo('conjunto', { items: this.resto(primero, '}', () => this.expr()) });
+      }
+      const par = { clave: primero, valor: this.expr() };
+      if (this.ver() === 'for') return this.cerrar('}', this.comprension('dict', par));
+      return nodo('dict', { items: this.resto(par, '}', () => {
         const clave = this.expr();
         this.pedir(':');
         return { clave, valor: this.expr() };
       }) });
-      if (['+', '-', 'not'].includes(s)) return nodo('unario', { op: s, expr: this.expr(s === 'not' ? 4 : 7) });
-      if (palabra.test(s) && !reservada.test(s)) return nodo('nombre', { nombre: s });
-      this.error(traducir("curso.se_esperaba_una_expresion"));
+    }
+    parametros(fin) {
+      const params = this.items(fin, () => {
+        const estrellas = this.aceptar('**') ? 'doble' : this.aceptar('*') ? 'estrella' : null;
+        const nombre = this.nombre();
+        if (estrellas) return { nombre, defecto: null, [estrellas]: true };
+        return { nombre, defecto: this.aceptar('=') ? this.expr() : null };
+      });
+      const corte = params.findIndex(p => p.estrella || p.doble);
+      const antes = corte < 0 ? params : params.slice(0, corte);
+      if (new Set(params.map(p => p.nombre)).size !== params.length ||
+          antes.some((p, i) => !p.defecto && antes.slice(0, i).some(previo => previo.defecto)) ||
+          params.filter(p => p.estrella).length > 1 || params.some((p, i) => p.doble && i !== params.length - 1)) {
+        this.error(traducir("curso.revisa_los_nombres_y_el"));
+      }
+      return params;
     }
     argumento() {
-      if (this.tokens[this.i + 1]?.valor !== '=') return { valor: this.expr() };
+      if (this.aceptar('*')) return { estrella: true, valor: this.expr() };
+      if (this.aceptar('**')) return { doble: true, valor: this.expr() };
+      if (this.tokens[this.i + 1]?.valor !== '=') {
+        const valor = this.expr();
+        return { valor: this.ver() === 'for' ? this.comprension('generador', { elemento: valor }) : valor };
+      }
       const nombre = this.nombre();
       this.pedir('=');
       return { nombre, valor: this.expr() };
@@ -101,16 +175,26 @@
       }
       return nodo('tupla', { items });
     }
-    expr(minimo = 1) {
+    // Sin mínimo es una expresión completa y admite «a if condición else b».
+    expr(minimo = 0) {
+      const valor = this.operaciones(minimo || 1);
+      if (minimo || !this.aceptar('if')) return valor;
+      const condicion = this.expr(1);
+      this.pedir('else');
+      return nodo('ternario', { condicion, si: valor, no: this.expr() });
+    }
+    operaciones(minimo) {
       let izq = this.inicial();
       let comparacion = null;
       while (['.', '(', '['].includes(this.ver())) izq = this.postfijo(izq);
       for (;;) {
-        const op = this.ver() === 'not' && this.tokens[this.i + 1]?.valor === 'in' ? 'not in' : this.ver();
+        const seguido = this.tokens[this.i + 1]?.valor;
+        const doble = Object.hasOwn(dobles, this.ver()) && dobles[this.ver()] === seguido;
+        const op = doble ? this.ver() + ' ' + seguido : this.ver();
         const nivel = Object.hasOwn(precedencia, op) ? precedencia[op] : 0;
         if (!nivel || nivel < minimo) return izq;
         this.tomar();
-        if (op === 'not in') this.tomar();
+        if (doble) this.tomar();
         const der = this.expr(op === '**' ? nivel : nivel + 1);
         if (nivel === 4) {
           if (!comparacion) comparacion = izq = nodo('comparacion', { izq, pares: [] });
@@ -132,6 +216,11 @@
       return nodo(tipo, { expr: tipo === 'return' && p.ver() ? p.secuencia(['']) : null });
     }
     if (tipo === 'import' || tipo === 'from') return importar(p);
+    if (tipo === 'yield') {
+      p.tomar();
+      if (!contexto.funcion) p.error(traducir("curso.yield_debe_estar_dentro_de"), "'yield' outside function");
+      return nodo('yield', { expr: p.ver() ? p.secuencia(['']) : null });
+    }
     if (tipo === 'raise' || tipo === 'del') {
       p.tomar();
       return nodo(tipo, { expr: p.ver() ? p.expr() : null });
@@ -144,7 +233,7 @@
     return nodo('asigna', { destino, op, expr: p.secuencia(['']) });
   }
   function asignable(n) {
-    return ['nombre', 'indice'].includes(n.tipo) || (n.tipo === 'tupla' && n.items.every(asignable));
+    return ['nombre', 'indice', 'atributo'].includes(n.tipo) || (n.tipo === 'tupla' && n.items.every(asignable));
   }
   function importar(p) {
     const desde = p.tomar().valor === 'from' ? p.nombre() : null;
@@ -167,12 +256,16 @@
     if (tipo === 'def') {
       const nombre = p.nombre();
       p.pedir('(');
-      const params = p.items(')', () => ({ nombre: p.nombre(), defecto: p.aceptar('=') ? p.expr() : null }));
-      if (new Set(params.map(param => param.nombre)).size !== params.length ||
-          params.some((param, i) => !param.defecto && params.slice(0, i).some(prev => prev.defecto))) {
-        p.error(traducir("curso.revisa_los_nombres_y_el"));
+      return { nombre, params: p.parametros(')') };
+    }
+    if (tipo === 'class') {
+      const nombre = p.nombre();
+      let base = null;
+      if (p.aceptar('(')) {
+        if (p.ver() !== ')') base = p.expr();
+        p.pedir(')');
       }
-      return { nombre, params };
+      return { nombre, base };
     }
     if (tipo === 'except') {
       const expr = p.ver() === ':' ? null : p.expr();
@@ -187,7 +280,8 @@
       const { partes: tokens, linea } = lineas[i++];
       const p = new Expresiones(tokens, linea);
       const tipo = p.ver();
-      if (!['if', 'elif', 'else', 'for', 'while', 'def', 'try', 'except', 'finally'].includes(tipo)) {
+      if (tipo === '@') return decorada(p, linea, contexto);
+      if (!['if', 'elif', 'else', 'for', 'while', 'def', 'class', 'try', 'except', 'finally'].includes(tipo)) {
         const s = sencilla(p, contexto);
         p.pedir('');
         return { ...s, linea };
@@ -195,7 +289,7 @@
       p.tomar();
       const partes = cabecera(p, tipo);
       p.pedir(':');
-      const dentro = tipo === 'def' ? { funcion: true, bucle: false } :
+      const dentro = tipo === 'def' ? { funcion: true, bucle: false } : tipo === 'class' ? { funcion: false, bucle: false } :
         { ...contexto, bucle: contexto.bucle || tipo === 'for' || tipo === 'while' };
       let cuerpo;
       if (p.ver()) {
@@ -208,6 +302,15 @@
         i++;
       }
       return nodo(tipo, { linea, cuerpo, ...partes });
+    }
+    // «@decorador» se guarda junto a la función o clase que viene debajo.
+    function decorada(p, linea, contexto) {
+      p.tomar();
+      const decorador = p.expr();
+      p.pedir('');
+      const s = lineas[i] && !['INDENT', 'DEDENT'].includes(lineas[i].tipo) ? instruccion(contexto) : null;
+      if (!['def', 'class'].includes(s?.tipo)) fallo('SyntaxError', s?.linea ?? linea, traducir("curso.despues_del_decorador_va"), 'invalid syntax');
+      return { ...s, decoradores: [decorador, ...(s.decoradores || [])] };
     }
     function bloque(contexto) {
       const partes = [];

@@ -36,9 +36,11 @@ function patron(glob, comodin = () => true, ruta = true) {
   catch { return /(?!)/; }
 }
 class SFA {
-  constructor(arbol = {}, { home, usuario } = identidad()) {
+  constructor(arbol = {}, { home, usuario, grupos } = identidad()) {
     this.home = home;
     this.usuario = usuario;
+    // Solo el curso de Linux da grupos al usuario; sin ellos, los permisos del grupo no cuentan.
+    this.grupos = grupos;
     this.nodos = new Map();
     for (const ruta of ['/', '/home', home, '/dev', '/dev/null']) this.inicial(ruta, ruta === '/dev/null' ? '' : null);
     for (const [ruta, dato] of Object.entries(arbol)) this.inicial(rutaAbsoluta(ruta, home, home), dato, ruta.endsWith('/'));
@@ -47,7 +49,8 @@ class SFA {
     if (!nodo) return false;
     // root lee y escribe todo; solo ejecuta archivos que tengan alguna x (como en Linux).
     if (this.usuario === 'root') return modo !== 'x' || nodo.carpeta || nodo.permisos.includes('x');
-    return nodo.permisos[(nodo.dueno === this.usuario ? 0 : 6) + 'rwx'.indexOf(modo)] === modo;
+    const clase = nodo.dueno === this.usuario ? 0 : this.grupos?.includes(nodo.grupo) ? 3 : 6;
+    return nodo.permisos[clase + 'rwx'.indexOf(modo)] === modo;
   }
   inicial(ruta, dato, carpeta = dato === null) {
     if (ruta !== '/' && !this.nodos.has(padre(ruta))) this.inicial(padre(ruta), null);

@@ -2,6 +2,10 @@
 .curso-bash input { min-width: 0; max-width: 100%; font: inherit; }
 .curso-bash .guia canvas { flex: 0 0 47px; image-rendering: pixelated; }
 .curso-bash .bocadillo strong { color: #eaa03f; }
+.curso-bash .cartucho.siguiente-curso { border-color: #7fdca0; background: #142a1e; }
+.curso-bash .cartucho.siguiente-curso:hover { border-color: #c4f5d6; }
+.curso-bash .cartucho.siguiente-curso strong { color: #7fdca0; }
+.curso-bash .cartucho.siguiente-curso progress { accent-color: #7fdca0; }
 .curso-bash #final-curso canvas { margin-inline: auto; }
 .curso-bash #lumen-final { width: 192px; max-width: 100%; }
 .curso-bash #progreso-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }

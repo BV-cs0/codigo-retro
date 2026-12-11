@@ -1,10 +1,16 @@
 (function () {
   'use strict';
   const traducir = typeof module !== 'undefined' ? require('../comun/idioma').t : globalThis.CR.t;
-  window.CR.Idioma.registrar('es', 'curso', window.CR.Temas);
-  window.CR.Idioma.registrar('en', 'curso', window.CR.TemasEn);
-  const Temas = window.CR.Idioma.contenido('curso');
-  const { ProgresoCurso: P, ValidarCurso: V, Py, Editor, MapaCurso, Sonido, Progreso } = window.CR;
+  // La misma pantalla sirve a Python básico (curso.html) y a Python avanzado (avanzado.html),
+  // que es la única página que carga el temario avanzado.
+  const curso = window.CR.TemasAvanzado ?
+    { id: 'avanzado', es: window.CR.TemasAvanzado, en: window.CR.TemasAvanzadoEn, progreso: window.CR.ProgresoAvanzado } :
+    { id: 'curso', es: window.CR.Temas, en: window.CR.TemasEn, progreso: window.CR.ProgresoCurso };
+  window.CR.Idioma.registrar('es', curso.id, curso.es);
+  window.CR.Idioma.registrar('en', curso.id, curso.en);
+  const Temas = window.CR.Idioma.contenido(curso.id);
+  const P = curso.progreso;
+  const { ValidarCurso: V, Py, Editor, MapaCurso, Sonido, Progreso } = window.CR;
   const $ = id => document.getElementById(id);
   const nodo = (tipo, texto) => Object.assign(document.createElement(tipo), { textContent: texto });
   const boton = (texto, accion) => Object.assign(nodo('button', texto), { onclick: accion });
@@ -21,11 +27,24 @@
     texto.split('\x60').forEach((s, i) => elemento.append(i % 2 ? nodo('code', s) : s));
     return elemento;
   }
+  // Python básico cierra su lista de temas con una tarjeta que lleva a Python avanzado,
+  // que vive en su propia página para no cargar más esta.
+  function tarjetaAvanzado() {
+    const avanzado = window.CR.ProgresoAvanzado;
+    const total = avanzado.total();
+    const enlace = Object.assign(nodo('a', ''), { href: 'avanzado.html', className: 'boton cartucho siguiente-curso' });
+    const barra = Object.assign(nodo('progress', ''), { value: total, max: avanzado.cantidad });
+    barra.setAttribute('aria-label', traducir("curso.progreso_de") + traducir("avanzado.titulo"));
+    enlace.append(nodo('strong', traducir("avanzado.continua")), nodo('span', traducir("avanzado.frase")), barra,
+      nodo('span', total + ' / ' + avanzado.cantidad + traducir("curso.pasos")), nodo('small', traducir("avanzado.aparte")));
+    return enlace;
+  }
   function indice(enfocar = true) {
     detener();
     $('indice').hidden = false;
     $('final-curso').hidden = true;
     $('paso-curso').hidden = $('temas').hidden = true;
+    const extra = curso.id === 'curso' ? [tarjetaAvanzado()] : [];
     $('cartuchos').replaceChildren(...Temas.map((t, i) => {
       const b = boton('', () => abrir(i, 0));
       const total = t.pasos.filter((_, j) => P.completo(i, j)).length;
@@ -35,7 +54,7 @@
       b.append(nodo('strong', (i + 1) + ' · ' + t.nombre), nodo('span', t.frase), barra,
         nodo('span', total + ' / ' + t.pasos.length + traducir("curso.pasos")), nodo('small', traducir("curso.necesitas") + t.necesita));
       return b;
-    }));
+    }), ...extra);
     if (enfocar) $('continuar').focus();
   }
   const permitido = (t, i) => window.CR.Avance.permitido(i, j => P.completo(t, j));
@@ -210,7 +229,8 @@
     const error = estado.error;
     if (error) {
       $('error-consola').textContent = error.tipo + traducir("curso.linea") + error.linea + ')\n' + error.mensaje;
-      $('error-original').textContent = error.tipo + ': ' + (error.original ?? error.mensaje);
+      const original = error.original ?? error.mensaje;
+      $('error-original').textContent = error.tipo + (original ? ': ' + original : '');
       editor.destacar(error.linea, error.tipo);
       Sonido.tocar('choque');
     }

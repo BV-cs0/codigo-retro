@@ -65,6 +65,8 @@ for (const nombre of ['md5', 'sha256']) {
   });
 }
 function sudo(c) {
+  // En el curso de Linux, sudo es el de verdad: ejecuta cualquier orden como root.
+  if (c.sesion.sistema) return S.Sistema.sudo(c);
   const { usuario, maquina } = c.sesion.identidad;
   const reglas = c.sesion.reto?.sudo ?? {};
   const [ruta] = c.args;
