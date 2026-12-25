@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Código Retro ahora es Modo Root</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://bv-cs0.github.io/modo-root/">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #171221; color: #fff0a9;
+      font: 18px/1.5 ui-monospace, Consolas, monospace; text-align: center; padding: 24px; box-sizing: border-box; }
+    a { color: #9ee6ff; }
+  </style>
+  <script>
+    // Lleva a la misma página en la dirección nueva, con su ?lang= y su #, si los trae.
+    (function () {
+      var ruta = location.pathname.replace(/^\/codigo-retro/, '');
+      location.replace('https://bv-cs0.github.io/modo-root' + (ruta || '/') + location.search + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <p><strong>Código Retro</strong> ahora se llama <strong>Modo Root</strong>.<br>
+    <em>Código Retro</em> is now <em>Root Mode</em>.</p>
+    <p><a href="https://bv-cs0.github.io/modo-root/">bv-cs0.github.io/modo-root</a></p>
+    <p>Tu progreso sigue ahí. / Your progress is still there.</p>
+  </main>
+</body>
+</html>
